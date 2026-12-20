@@ -20,12 +20,22 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
      return ()=>q;
    }});return q;
   }
-  window.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>({data:{session:location.search?null:{user:a}}}),signInWithOtp:async()=>window.mockSuccess?(window.sent++,{error:null}):({error:{code:'over_email_send_rate_limit',status:429}}),
+  window.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>{
+     if(location.search==='?offline'&&!window.reconnected)throw Error('offline');
+     return {data:{session:location.search==='?loggedOut'?null:{user:a}}};
+    },signInWithOtp:async()=>window.mockSuccess?(window.sent++,{error:null}):({error:{code:'over_email_send_rate_limit',status:429}}),
     verifyOtp:async({email,token,type})=>email===a.email&&token==='12345678'&&type==='email'?{data:{session:{user:a}}}:{error:{code:'otp_expired'}}},from,channel:from,rpc:async()=>{
    data.conversations=[{id:'abc',kind:'dm'}];data.conversation_members=[a,b].map(m=>({email:m.email,conversation_id:'abc'}));return {data:'abc'};
   }})};
  });
  const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../index.html')).href;
+ await page.goto(url+'?offline');
+ await page.waitForSelector('#resumeLogin',{timeout:4500});
+ assert.equal(await page.isVisible('#gtForm'),false);
+ await page.evaluate(()=>{window.reconnected=true;window.dispatchEvent(new Event('online'))});
+ await page.waitForSelector('#gate',{state:'hidden',timeout:4500});
+ assert.equal(await page.innerText('#user'),'Миша');
+ console.log('PASS saved login after network recovery');
  await page.goto(url+'?loggedOut');await page.fill('#gtE','a@example.invalid');await page.click('#gtForm button',{timeout:3000});
  assert.match(await page.innerText('#gtMsg'),/лимит/);
  page.setDefaultTimeout(4500);

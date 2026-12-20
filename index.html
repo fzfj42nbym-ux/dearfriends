@@ -721,7 +721,7 @@ html.fx .hero h1 span{animation:none;opacity:1;transform:none}
 html.fx .hero h1 .grad{background:none;animation:none}
 html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),var(--c));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 6s linear infinite}
 </style>
-<link rel="stylesheet" href="house.css"><link rel="stylesheet" href="polish.css?v=push1"></head>
+<link rel="stylesheet" href="house.css"><link rel="stylesheet" href="polish.css?v=push2"></head>
 <body>
 <!-- Общие иконки: локальный SVG, единая сетка 24 × 24. -->
 <svg class="icon-defs" data-stroke-width="1.8" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
@@ -872,7 +872,9 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 </div>
 <p class="note" id="note"></p></section>
 <div id="lb" role="dialog" aria-modal="true" aria-label="Просмотр фото"><button class="mini icon-action" id="lbClose" type="button" aria-label="Закрыть фото"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg></button><img alt=""></div>
-<div id="gate"><div class="postcard" aria-hidden="true"><strong>dear friends</strong><span>Дом друзей</span></div><div class="gate-card" data-lenis-prevent><span class="logo">◐ dear friends</span><h2>Вход для своих</h2><form id="gtForm">
+<div id="gate"><div class="postcard" aria-hidden="true"><strong>dear friends</strong><span>Дом друзей</span></div><div class="gate-card" data-lenis-prevent><span class="logo">◐ dear friends</span><h2 id="gateTitle">Открываем дом…</h2>
+<button class="mini" id="resumeLogin" type="button" hidden>Повторить подключение</button>
+<form id="gtForm" hidden>
 <p>Введи почту из списка жильцов. Пришлём одноразовый код для входа.</p>
 <span class="ui-field"><svg class="ui-icon" data-icon="mail" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-mail"></use></svg><input id="gtE" type="email" placeholder="твоя@почта" aria-label="Почта участника клуба" required></span><button class="btn icon-action"><svg class="ui-icon" data-icon="mail" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-mail"></use></svg><span>Прислать код</span></button>
 </form>
@@ -1021,7 +1023,7 @@ $('#lb').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();$('
 const SB_URL='https://dlvjdnligiizwnpibwin.supabase.co';
 const SB_KEY='sb_publishable_FIV_gWZaY8E2MY9AiiNP9Q_dKO47wgS'; // publishable key — публичный, публиковать можно
 const clubClient=(typeof supabase!=='undefined')&&SB_KEY!=='PASTE_ANON_KEY_HERE'
-  ?supabase.createClient(SB_URL,SB_KEY):null;
+  ?supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
 let SB=clubClient,liveChannel=null;
 let myEmail='';
 const local={ev:[],ch:[],help:[],helpResponses:[]};
@@ -1961,7 +1963,38 @@ const clubSocial=(()=>{
 // --- вход/выход и запуск
 const gate=$('#gate');
 function showGate(msg){document.documentElement.classList.add('auth-open');gate.hidden=false;closeSection({history:false,focus:false});syncOverlayBackground();if(msg)uiStatus('#gtMsg',msg,true)}
-let started=false;
+let started=false,restoring=false;
+function gateState(mode,message=''){
+ const retry=mode==='retry',login=mode==='login';
+ $('#gateTitle').textContent=login?'Вход для своих':retry?'Нет соединения':'Открываем дом…';
+ $('#resumeLogin').hidden=!retry;
+ $('#gtForm').hidden=!login;
+ $('#otpForm').hidden=true;
+ uiStatus('#gtMsg',message,!!message);
+}
+async function resumeClub(){
+ if(restoring||started||!SB)return;
+ restoring=true;
+ gateState('loading');
+ try{
+  const {data,error}=await SB.auth.getSession();
+  if(started)return;
+  if(error)throw error;
+  if(data.session){await startClub(data.session);return}
+  const badLink=location.hash.includes('error=');
+  if(badLink)history.replaceState(null,'',location.pathname);
+  gateState('login',badLink?'Ссылка не сработала. Запроси код и введи его здесь.':'');
+ }catch{
+  if(!started)gateState('retry','Не удалось проверить сохранённый вход. Проверь интернет и повтори подключение.');
+ }finally{restoring=false}
+}
+function retryOnReturn(){
+ if(!document.hidden&&!$('#resumeLogin').hidden&&!gate.hidden)resumeClub();
+}
+$('#resumeLogin').onclick=()=>SB?resumeClub():location.reload();
+window.addEventListener('online',retryOnReturn);
+window.addEventListener('pageshow',retryOnReturn);
+document.addEventListener('visibilitychange',retryOnReturn);
 async function startClub(session){
  if(!session||started)return;
  started=true;
@@ -1970,7 +2003,7 @@ async function startClub(session){
   const {data:me,error}=await SB.from('members').select('name').eq('email',email).maybeSingle();
   if(error)throw error;
   if(!me){
-    showGate('Этой почты пока нет в списке жильцов. Попроси организатора добавить тебя.');
+    gateState('login');showGate('Этой почты пока нет в списке жильцов. Попроси организатора добавить тебя.');
     await SB.auth.signOut({scope:'local'});started=false;return;
   }
   myEmail=email;nick=me.name||email;
@@ -1978,21 +2011,23 @@ async function startClub(session){
   gate.hidden=true;document.documentElement.classList.remove('auth-open');
   appReady();subscribeClub();clubLife.start();
   const pushScript=document.createElement('script');
-  pushScript.src='push.js?v=1';document.head.append(pushScript);
+  pushScript.src='push.js?v=2';document.head.append(pushScript);
   loadEvents();loadPhotos();loadHelp();initMessenger();initLibrary();initClubFeatures();
- } catch(err){started=false;showGate('Не удалось открыть дом. Проверь соединение и обнови страницу.');console.error(err)}
+ } catch(err){
+  started=false;showGate();
+  gateState('retry','Не удалось загрузить данные дома. Проверь интернет и повтори подключение.');
+  if(myEmail)$('#resumeLogin').onclick=()=>location.reload();
+ }
 }
 async function boot(){
  showGate();
- if(!SB){$('#gtForm button').disabled=true;showGate('Сервис входа недоступен. Проверь интернет и обнови страницу.');return}
+ if(!SB){gateState('retry','Сервис входа недоступен. Проверь интернет и повтори подключение.');return}
  SB.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT'&&myEmail){showGate();location.reload();return}
   if(session&&myEmail&&session.user.email?.toLowerCase()!==myEmail){location.reload();return}
-  if(session)setTimeout(()=>startClub(session),0);
+  if(session&&!started&&event!=='INITIAL_SESSION')setTimeout(()=>startClub(session),0);
  });
- const {data,error}=await SB.auth.getSession();
- if(error)showGate('Не удалось восстановить вход. Запроси код.');
- else if(data.session)startClub(data.session);else if(location.hash.includes('error=')){history.replaceState(null,'',location.pathname);showGate('Ссылка не сработала. Запроси код и введи его здесь.');}
+ await resumeClub();
 }
 let otpEmail='',nextSend=0;
 const otpForm=$('#otpForm'),otpCode=$('#otpCode'),emailForm=$('#gtForm');
@@ -2012,7 +2047,7 @@ otpForm.onsubmit=async e=>{
   if(error||!data.session)throw error;
   otpForm.reset();otpEmail='';uiStatus('#gtMsg');
   await startClub(data.session);
-  otpForm.hidden=true;emailForm.hidden=false;
+  if(gate.hidden){otpForm.hidden=true;emailForm.hidden=false}
  }catch(err){
   uiStatus('#gtMsg',err?.status===429?'Слишком много попыток. Подожди минуту.':err?.code==='otp_expired'?'Код неверный или устарел. Проверь последнее письмо.':'Не удалось проверить код. Проверь связь и попробуй снова.',true);
   otpCode.select();

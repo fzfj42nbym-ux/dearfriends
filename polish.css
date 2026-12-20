@@ -108,3 +108,7 @@
 #pushPanel button{min-height:44px;font:14px Tahoma,sans-serif}
 #pushPanel [hidden]{display:none!important}
 #pushPanel p{color:#293d57;font:14px/1.4 Tahoma,sans-serif;margin:6px 0 0}
+[data-style=house] #mainNav #accountNav #pushBell{position:relative;display:grid;place-items:center;flex:none;width:38px;height:38px;padding:0;margin:0}
+#pushBell[data-active=true]::after{content:'';position:absolute;right:3px;top:3px;width:7px;height:7px;background:#a6f69c;border:1px solid #163d56}
+#pushPanel strong{font:700 15px Tahoma,sans-serif}
+@media(max-width:800px){[data-style=house] #mainNav #accountNav #pushBell{width:44px;height:44px}#mainNav #user{margin-left:0}}

@@ -1,0 +1,42 @@
+[data-style=house] #mainNav #sectionNav.club-tools{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));flex:1;gap:2px}
+[data-style=house] #mainNav #sectionNav.club-tools a{display:flex;flex-direction:column;justify-content:center;align-items:center;font:12px Tahoma,Arial,sans-serif;padding:4px 0;margin:0;gap:4px;min-width:0;white-space:nowrap;letter-spacing:0}
+#sectionNav .nav-mobile-label{display:none}
+#sectionNav .nav-label{display:inline}
+@media(max-width:1350px){
+ #sectionNav .nav-mobile-label{display:inline}
+ #sectionNav .nav-label{display:none}
+}
+@media(max-width:1120px){
+ [data-style=house] #mainNav #sectionNav.club-tools{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ [data-style=house] #mainNav #sectionNav.club-tools a{font-size:clamp(9px,2.7vw,12px);min-height:44px}
+ [data-style=house] #mainNav #sectionNav.club-tools{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+}
+.tower .flat canvas,.visitScene canvas{image-rendering:auto;filter:saturate(.72)}
+.visitScene canvas{max-height:65dvh;object-fit:contain}
+[data-style=house] #homeVisit{width:min(1098px,96vw,137dvh)}
+[data-style=house] #sectionWindowBody :is(h2,h3,h4,label,input,button,select,textarea,.ev,.mini),#gate :is(input,button,p){font-family:Tahoma,Arial,sans-serif;letter-spacing:normal}
+#sectionWindowBody .club-pixel-icon{vertical-align:middle;flex:none}
+[data-style=house] #sectionWindowBody :is(input:not([type=checkbox],[type=radio]),select,textarea),#gate input{color:#152640;background:white;border:2px inset #d6d5cd;border-radius:1px!important;padding:8px;max-width:100%}
+[data-style=house] #sectionWindowBody :is(.ev,.club-feature,.wish-book,.stickerDesk){border-radius:1px;background:#f8f8f2;border:1px solid #b5b3aa;color:#17233b;box-shadow:inset 1px 1px white}
+.wish-book,.stickerDesk{margin:12px auto;max-width:700px;padding:16px}
+.wish-toolbar,#wishForm,.wish-feedback,#wishList li,.stickerDesk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#wishText{flex:1;min-width:155px}
+.wish-paper{background:repeating-linear-gradient(#fffdf1 0 27px,#cad9e8 27px 28px);padding:16px;border:1px solid #c9c0a1}
+#wishEmpty:not([hidden]),.stickerDesk{display:flex;flex-direction:column;align-items:center;gap:12px}
+#wishList{padding:0;overflow-wrap:anywhere}
+#wishStorage{font-size:13px;margin-top:12px}
+.stickerDesk .pixelFigure{height:clamp(130px,32vh,300px);width:auto}
+.buildingBody .yardSignal{position:absolute;top:15%;left:10%;z-index:4;border:none;background:none;display:grid;justify-items:center;gap:3px;padding:0;cursor:pointer}
+.buildingBody .yardSignal.help{top:auto;bottom:17%;left:auto;right:9%}
+.yardSignal.help svg{width:32px;height:32px}
+.buildingBody .yardSignal[hidden]{display:none}
+.yardSignal span{font:12px Tahoma;color:#202538;background:#fffbd6;border:1px solid #413a36;padding:3px;box-shadow:2px 2px #302b4266}
+@media(prefers-reduced-motion:no-preference){.yardSignal.events{animation:drift 5s ease-in-out infinite alternate}}
+@keyframes drift{to{translate:4px -11px}}
+@media(max-aspect-ratio:6/5){.buildingBody .yardSignal{left:1%;top:5%}.buildingBody .yardSignal.help{right:1%;bottom:22%}.yardSignal.events svg{width:32px;height:46px}}
+[data-style=house] #residence:not(.overview) .yardSignal{display:none}
+[data-style=house] #gate #gtE,[data-style=house] #sectionWindowBody .ui-field>input:not([type=checkbox],[type=radio]){padding-left:38px}
+@media(max-width:800px){.buildingBody .yardSignal.events{top:48px;left:2%}.buildingBody .yardSignal.help{bottom:4%}}
+#load{display:none}

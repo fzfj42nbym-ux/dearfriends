@@ -663,3 +663,4 @@ do $$ begin alter publication supabase_realtime add table public.challenges; exc
 do $$ begin alter publication supabase_realtime add table public.challenge_join; exception when duplicate_object then null; end $$;
 do $$ begin alter publication supabase_realtime add table public.receipts; exception when duplicate_object then null; end $$;
 do $$ begin alter publication supabase_realtime add table public.fund; exception when duplicate_object then null; end $$;
+do $$ begin alter publication supabase_realtime add table public.help_resp; exception when duplicate_object then null; end $$;

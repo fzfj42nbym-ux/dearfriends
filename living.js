@@ -58,6 +58,7 @@ window.clubLife=(()=>{
    }
    for(const el of viewer.querySelectorAll('[data-light]')){
      const m=byChar(el.dataset.light);
+     el.classList.toggle('online',hot(m));
      el.textContent=(m?' '+presence(m):'')+(celebrate(m)?' · день рождения':'');
    }
    const list=panel.querySelector('.neighbors');
@@ -85,8 +86,8 @@ window.clubLife=(()=>{
  function message(p,all){
    if(p.eventType!=='INSERT')return;
    const row=p.new,id=all?'all':row.conversation_id;
-   const sender=all?memberByName(row.name):msgr.mem.get(row.author_email);
-   const email=all?sender?.email:row.author_email;
+   const sender=row.author_email?msgr.mem.get(String(row.author_email).toLowerCase()):(all?memberByName(row.name):null);
+   const email=row.author_email||sender?.email;
    if(email===myEmail||(!document.hidden&&appNavigation.active==='chat'&&msgr.active===id))return;
    const index=tenants.indexOf(sender?.char);
    const flat=index>=0&&document.querySelector('.resident[data-person="'+index+'"]')?.closest('.flat');
@@ -96,7 +97,7 @@ window.clubLife=(()=>{
      flat.querySelector('.talkBubble')?.remove();flat.append(bubble);
      setTimeout(()=>bubble.remove(),5200);
    }
-   unread.set(id,{name:sender?.name||'Новое сообщение',email,count:1+(unread.get(id)?.count||0)});
+   unread.set(id,{name:sender?memberName(sender):'Новое сообщение',email,count:1+(unread.get(id)?.count||0)});
    update();
  }
  function birthdays(rows){

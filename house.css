@@ -47,8 +47,6 @@ html:root[data-style=house] body,html:root[data-style=house]{--bg:#1e2429;--card
 .flat .resident svg.pixelFigure{width:auto;height:100%;flex:none;pointer-events:none;filter:drop-shadow(0 1px 1px #20182499);transition:translate .18s}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.resident:hover svg.pixelFigure{translate:0 -1px}}
 .frontDoor{width:3.26%;height:6.36%;display:flex;align-items:flex-start;justify-content:center}
-.frontDoor span{background:#2c2529;padding:0 .2cqw;min-width:1.75cqw;margin-top:1cqw;font:bold 1.15cqw/1.26 monospace;pointer-events:none}
-.frontDoor:hover span{background:#ffd293;color:#302831}
 .enter{left:46.4%;top:86%;width:7%;height:8.4%}
 .tower :is(.frontDoor,.enter):is(:hover,:focus-visible){outline:1px solid #ffdc8d}
 .lift{position:absolute;right:2%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;max-height:99%;overflow:auto;background:#202632ce;padding:6px;border-radius:8px}

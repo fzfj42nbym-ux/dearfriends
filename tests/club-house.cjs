@@ -1,6 +1,6 @@
 const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/strict');
 (async()=>{
- const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({channel:'chrome',headless:true});
+ const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({channel:'chrome',headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  try {
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
  const errors=[];
@@ -8,24 +8,34 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  await page.route(/^https?:/,r=>r.abort());
  await page.addInitScript(()=>{
   const a={email:'a@example.invalid',name:'Миша',char:'misha'},b={email:'b@example.invalid',name:'Диана',char:'diana'};
-  const c={email:'c@example.invalid',name:'Офлайн друг',char:null};
-  const data=window.tables={members:[a,b,c],club_lights:[{owner:b.email,touched:new Date().toISOString()}],club_wishes:[{id:'b',owner:b.email,body:'Книга'}],fund:[{amount:'200.10',by:a.email}],receipts:[{amount:'10.01',from_fund:true,by:b.email},{amount:'50.00',by:a.email}],chat:[],messages:[],conversation_members:[],conversations:[]};
+  const c={email:'c@example.invalid',name:'Офлайн друг',char:null},demo={email:'demo@example.invalid',name:'Creator'},primer={email:'primer@example.com',name:'Пример'};
+  const data=window.tables={members:[a,b,c,demo,primer],message_hides:[],club_lights:[{owner:b.email,touched:new Date().toISOString()}],club_wishes:[{id:'b',owner:b.email,body:'Книга'}],fund:[{amount:'200.10',by:a.email}],receipts:[{amount:'10.01',from_fund:true,by:b.email},{amount:'50.00',by:a.email}],chat:[],messages:[],conversation_members:[],conversations:[]};
+  let serial=1000;const uploads=new Map();
   function from(table){
-   let rows=data[table]||[],result=rows;
+   let rows=data[table]||[],result=rows,filters=[],op='read',patch;
+   const selected=()=>rows.filter(r=>filters.every(([k,v])=>r[k]===v));
    const q=new Proxy({}, {get:(_,key)=>{
-     if(key==='then')return resolve=>resolve({data:result});
+     if(key==='then')return resolve=>{
+      if(op==='update'){selected().forEach(r=>Object.assign(r,patch));result=selected()}
+      if(op==='delete'){selected().forEach(r=>rows.splice(rows.indexOf(r),1));result=[]}
+      if(op==='read'&&['chat','messages'].includes(table)){result=selected().filter(r=>!data.message_hides.some(h=>h.message_id===r.id&&h.scope===(table==='chat'?'all':r.conversation_id))).sort((a,b)=>b.ts-a.ts)}
+      return resolve({data:result})};
      if(key==='maybeSingle')return ()=>({data:a});
-     if(key==='single')return ()=>({data:result[0]});
-     if(key==='insert')return row=>{row.id='z';row.owner=a.email;rows.push(row);result=[row];return q};
+     if(key==='single')return ()=>{if(op==='update')selected().forEach(r=>Object.assign(r,patch));return {data:selected()[0]}};
+     if(key==='eq')return (k,v)=>{filters.push([k,v]);return q};
+     if(key==='update')return row=>{op='update';patch=row;return q};
+     if(key==='delete')return ()=>{op='delete';return q};
+     if(key==='insert')return row=>{op='insert';row.id??=++serial;row.ts??=Date.now();row.owner=a.email;rows.push(row);result=[row];return q};
      if(key==='subscribe')return cb=>{setTimeout(()=>cb('SUBSCRIBED'),100);return q};
      return ()=>q;
    }});return q;
   }
+  window.mockUploads=uploads;
   window.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>{
      if(location.search==='?offline'&&!window.reconnected)throw Error('offline');
      return {data:{session:location.search==='?loggedOut'?null:{user:a}}};
     },signInWithOtp:async()=>window.mockSuccess?(window.sent++,{error:null}):({error:{code:'over_email_send_rate_limit',status:429}}),
-    verifyOtp:async({email,token,type})=>email===a.email&&token==='12345678'&&type==='email'?{data:{session:{user:a}}}:{error:{code:'otp_expired'}}},from,channel:from,rpc:async(_fn,input)=>{
+    verifyOtp:async({email,token,type})=>email===a.email&&token==='12345678'&&type==='email'?{data:{session:{user:a}}}:{error:{code:'otp_expired'}}},storage:{from:()=>({upload:async(path,f)=>{uploads.set(path,f);return {data:{path}}},download:async path=>({data:uploads.get(path),error:uploads.has(path)?null:Error('missing')})})},from,channel:from,rpc:async(_fn,input)=>{
    data.conversations=[{id:'abc',kind:'dm'}];data.conversation_members=[a,...[b,c].filter(m=>input?.p_emails?.includes(m.email))].map(m=>({email:m.email,conversation_id:'abc'}));return {data:'abc'};
   }})};
  });
@@ -71,6 +81,20 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  console.log('PASS OTP, cooldown, 10 sections x 3 widths');
  await page.setViewportSize({width:390,height:844});
  assert.equal(await page.locator('#outLabel').isVisible(),false);
+ assert.equal(await page.locator('.frontDoor').count(),18);
+ assert.equal(await page.locator('.frontDoor span').count(),0);
+ assert.match(await page.locator('[data-door="13"]').getAttribute('aria-label'),/13/);
+ assert.equal(await page.locator('.yardAnimal').count(),2);
+ assert.equal(await page.locator('.yardLamp').count(),2);
+ assert.equal(await page.locator('.shootingStar').count(),1);
+ assert.equal(await page.locator('.shootingStar').isVisible(),false);
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ assert.equal(await page.locator('.shootingStar').evaluate(el=>getComputedStyle(el).animationName),'star-pass');
+ assert.equal(await page.locator('.yardLamp .lamp-light').first().evaluate(el=>getComputedStyle(el).animationName),'lamp-dip');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ assert.equal(await page.locator('.yardAnimal').first().evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+ assert.doesNotMatch(await page.locator('.flat canvas').first().evaluate(el=>getComputedStyle(el).filter),/saturate\(0.48\)/);
+ console.log('PASS 18 labelled doors and decorative animals; original room colors retained');
  assert.equal(await page.locator('#who').textContent(),'');
  assert.equal(await page.locator('#who').isVisible(),false);
  const bounds=await page.evaluate(()=>({body:document.querySelector('.buildingBody').getBoundingClientRect().bottom,bar:document.querySelector('.buildingBar').getBoundingClientRect().top,dock:document.querySelector('#sectionNav').getBoundingClientRect().top,end:document.querySelector('.buildingBar').getBoundingClientRect().bottom}));
@@ -131,23 +155,50 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  await page.selectOption('.wish-book:first-child select','b@example.invalid');
  assert.equal(await page.locator('.sharedList button').count(),0);
  await close();
- assert.equal(await page.evaluate(()=>parseSticker('::sticker::mix:misha:2:1')),'mix:misha:2:1');
- assert.equal(await page.evaluate(()=>parseSticker('::sticker::mix:misha:7:1')),null);
+ assert.equal(await page.locator('#stkBtn,#stkPanel').count(),0);
  await click('[href="#chat"]');await click('#convBack');await click('#newDm');
  await page.fill('#pickDmSearch','Офлайн');
  const offline=page.locator('#pickDmList [data-em="c@example.invalid"]');
  assert.equal(await offline.count(),1);assert.equal(await offline.isEnabled(),true);
  await offline.click();await page.waitForFunction(()=>msgr.active==='abc');
  assert.equal(await page.evaluate(()=>tables.conversation_members.some(r=>r.email==='c@example.invalid')),true);
- assert.equal(await page.evaluate(()=>composeSticker('mix:misha:2:1').includes('mixSticker')),true);
+ assert.equal(await page.evaluate(()=>typeof characterPortrait('misha')==='string'&&characterPortrait('misha').includes('<svg')),true);
  await page.fill('#msgrT','Тест для офлайн друга');await click('#msgrSend');
  await page.waitForFunction(()=>tables.messages?.some(m=>m.text==='Тест для офлайн друга'));
- console.log('PASS offline recipient, search, message and existing sticker rendering');
+ console.log('PASS offline recipient, search and message');
+ await click('#convBack');await click('#chatProfile');await page.fill('#chatNick','Сосед');await click('#chatNickForm button[type=submit]');
+ await page.waitForFunction(()=>tables.members[0].nickname==='Сосед');await page.waitForFunction(()=>!document.querySelector('#chatNickDialog').open);
+ await click('#newDm');assert.equal(await page.locator('#pickDmList [data-em="demo@example.invalid"],#pickDmList [data-em="primer@example.com"]').count(),0);await click('#pickDmClose');
+ await click('[data-cid="abc"]');await page.locator('#chatFiles').setInputFiles({name:'заметка.txt',mimeType:'text/plain',buffer:Buffer.from('attachment test')});
+ assert.equal(await page.locator('.chat-pending-item').count(),1);await click('#msgrSend');
+ await page.waitForFunction(()=>tables.messages.some(m=>m.attachments?.length));
+ await page.waitForSelector('.chat-attachment');await click('[data-chat-file]');await page.waitForSelector('.chat-download');assert.match(await page.locator('.chat-download').getAttribute('download'),/заметка/);await click('#chatMediaDialog [data-chat-close]');
+ await click('#chatFind');await page.fill('#chatSearch','заметка');assert.equal(await page.locator('#msgrMsgs .mm').count(),1);await click('#chatSearchClose');
+ await page.locator('.mm:has(.chat-attachment) [data-delete-message]').click();await click('#chatDeleteAll');await page.waitForFunction(()=>!tables.messages.some(m=>m.attachments?.length));
+ await page.evaluate(async()=>{tables.messages.push({id:9000,conversation_id:'abc',author_email:'c@example.invalid',author_name:'Офлайн друг',text:'Входящее',ts:Date.now()});await refreshActive()});
+ await page.locator('.mm').filter({hasText:'Входящее'}).locator('[data-delete-message]').click();assert.equal(await page.locator('#chatDeleteAll').isVisible(),false);await click('#chatDeleteSelf');await page.waitForFunction(()=>tables.message_hides.some(h=>h.message_id===9000));await page.waitForFunction(()=>!document.querySelector('#msgrMsgs').textContent.includes('Входящее'));assert(await page.evaluate(()=>tables.messages.some(m=>m.id===9000)));
+ console.log('PASS nickname, excluded demo users, upload/download, search, delete for self/everyone');
+ if(!process.env.WEBKIT){
+  await click('#chatMic');await page.waitForFunction(()=>document.querySelector('#voiceStop').disabled===false,null,{timeout:10000});
+  assert.equal(await page.locator('#msgrSend').isEnabled(),false);await page.waitForTimeout(1200);
+  await click('#voiceStop');await page.waitForSelector('[data-voice-preview]',{timeout:10000});
+  assert(await page.evaluate(()=>chatFilesFor()[0].voiceDuration>=1&&chatFilesFor()[0].size>0&&chatFilesFor()[0].type.startsWith('audio/')));
+  assert.equal(await page.evaluate(()=>tables.messages.some(m=>m.attachments?.some(a=>a.kind==='voice'))),false);
+  await click('[data-voice-preview]');await page.waitForSelector('#chatMediaContent audio');await click('#chatMediaDialog [data-chat-close]');
+  await click('#msgrSend');await page.waitForFunction(()=>tables.messages.some(m=>m.attachments?.some(a=>a.kind==='voice')));
+  await page.waitForSelector('.chat-attachment:has-text("Голосовое сообщение")');await page.locator('.chat-attachment:has-text("Голосовое сообщение") [data-chat-file]').click();await page.waitForSelector('#chatMediaContent audio');await click('#chatMediaDialog [data-chat-close]');
+  await click('#chatMic');await page.waitForFunction(()=>!document.querySelector('#voiceStop').disabled);
+  await click('#voiceCancel');assert.equal(await page.locator('#voiceRecording').isVisible(),false);assert.equal(await page.evaluate(()=>chatFilesFor().length),0);
+  await click('#chatMic');await page.waitForFunction(()=>!document.querySelector('#voiceStop').disabled);
+  await click('#convBack');assert.equal(await page.evaluate(()=>chatVoice.busy()),false);await click('[data-cid="abc"]');
+  console.log('PASS native synthetic microphone recording, preview, voice delivery and cancellation');
+ }
+
  await close();await click('[href="#fund"]');await click('#spend');
  assert.equal(await page.inputValue('#payment'),'fund');await close();
  await click('#mainNav .logo');await page.setViewportSize({width:1366,height:850});await click('#neighbors');
  await click('[data-home-library-kind]');await page.waitForTimeout(200);
  assert.equal(await page.evaluate(()=>appNavigation.active),'library');
- assert.deepEqual(errors,[]);console.log('PASS auth, fund, messages, wishes, sticker, recommendations');
+ assert.deepEqual(errors,[]);console.log('PASS auth, fund, messages, wishes, recommendations');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message.slice(0,550));process.exit(1)})

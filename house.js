@@ -23,9 +23,22 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
        <div class="apartments"></div>
        <canvas class="elevation" width="676" height="676" aria-hidden="true"></canvas>
        <button class="enter" aria-label="Войти в подъезд" title="Войти в подъезд"></button>
+       <span class="yardLamp yardLampLeft" aria-hidden="true"><svg viewBox="0 0 30 88" shape-rendering="crispEdges"><path fill="#4a494b66" d="M4 85h21v2H4z"/><path fill="#353944" d="M12 82V7h5V3h9v5H17v74h4v3H8v-3z"/><path fill="#85877a" d="M14 9h1v73h-1zM18 5h8v2h-8z"/><path fill="#4b4945" d="M21 7h8v4h-9z"/><path class="lamp-light" fill="#d5b875" d="M21 11h7v2h-7z"/></svg></span>
+       <span class="yardLamp yardLampRight" aria-hidden="true"><svg viewBox="0 0 30 88" shape-rendering="crispEdges"><path fill="#4a494b66" d="M4 85h21v2H4z"/><path fill="#353944" d="M12 82V7h5V3h9v5H17v74h4v3H8v-3z"/><path fill="#85877a" d="M14 9h1v73h-1zM18 5h8v2h-8z"/><path fill="#4b4945" d="M21 7h8v4h-9z"/><path class="lamp-light" fill="#d5b875" d="M21 11h7v2h-7z"/></svg></span>
+       <svg class="yardAnimal yardCat" aria-hidden="true" viewBox="0 0 32 24" shape-rendering="crispEdges">
+         <path fill="#35313a66" d="M3 21h25v2H3z"/><path class="cat-tail" fill="#675043" d="M18 18h6v-2h3V9h3v8h-3v3h-9z"/>
+         <path fill="#564339" d="M6 22v-3H4v-7h4V6H6V2h3l4 4h3l4-4h3v7h2v7h-3v6z"/>
+         <path fill="#af9068" d="M7 13h6v-3H9V7h5v2h5V7h2v5h2v4h-3v5h-5v-4h-3v4H8z"/><path fill="#d5bb91" d="M13 13h7v3h-4v3h-3z"/><path fill="#4b4439" d="M10 10h3v2h-3zm9 0h3v2h-3z"/><path fill="#cfc879" d="M11 10h1v1h-1zm9 0h1v1h-1z"/><path fill="#715b46" d="M13 7h3v2h-3zm-5 9h4v2H8zm8 4h4v1h-4z"/>
+       </svg>
+       <svg class="yardAnimal yardDog" aria-hidden="true" viewBox="0 0 44 26" shape-rendering="crispEdges">
+         <path fill="#35313a66" d="M3 24h37v2H3z"/><path class="dog-tail" fill="#655247" d="M6 13H3V8h3v3h6v3H6z"/>
+         <path fill="#463b39" d="M7 12h4V9h16V6h5V3h8v3h3v8h-4v3H29v7h-5v-7H15v7H9v-9H7z"/>
+         <path fill="#b49a7b" d="M9 12h4v-2h15v3h6v4h-7v6h-3v-7H14v7h-3v-8H9z"/>
+         <path fill="#d6c3a5" d="M29 5h8v3h4v4h-4v3h-8v-4h-2V7h2zM15 14h8v3h-8z"/><path fill="#6b5043" d="M30 4h4v7h-4zM16 11h7v3h-7z"/><path fill="#282936" d="M38 8h2v2h-2zm3 3h3v2h-3z"/><path fill="#52796c" d="M28 13h3v4h-3z"/>
+       </svg>
      </div>
    </div>
- </div>`;
+ </div><span class="shootingStar" aria-hidden="true"></span>`;
  const find=s=>host.querySelector(s),tower=find('.tower'),well=find('.well'),who=find('#who');
  const px=v=>v*100/676+'%';
  const sources=new Map();
@@ -61,7 +74,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    const art='<canvas width="156" height="68" aria-hidden="true"></canvas>';
    const figures=residents.map(i=>'<span class="resident" data-person="'+i+'" title="'+names[i]+' · '+occupations[i]+'"></span>').join('');
    return '<button class="flat" data-apt="'+n+'" aria-label="'+label+'" title="'+label+'" style="left:'+px(side?421:127)+';top:'+px(y+2)+'">'+art+figures+'</button>'+
-     '<button class="frontDoor" data-door="'+n+'" aria-label="Дверь. '+label+'" title="'+label+'" style="left:'+px(side?392:265)+';top:'+px(y+11)+'"><span>'+n+'</span></button>'
+     '<button class="frontDoor" data-door="'+n+'" aria-label="Дверь. '+label+'" title="'+label+'" style="left:'+px(side?392:265)+';top:'+px(y+11)+'"></button>'
  }
  find('.apartments').innerHTML=rooms.map((pair,r)=>pair.map((people,l)=>apartment(people,r,l)).join('')).join('');
  host.querySelectorAll('.flat canvas').forEach(roomArt);
@@ -313,12 +326,28 @@ function paintBuilding(canvas, closed) {
    }
  }
  function wing(x,y,n){
-   panel(x,y,62,60,pick(['#918a91','#999298','#999299','#a09ba2']));
-   panel(x+62,y,60,60,'#787785');
-   windowUnit(x+11,y+12,40,31,[1,5,6,9,11,14,16].includes(n));
-   if([1,4,9,12,17].includes(n))ac(x+4,y+47);
-   if(n>2)loggia(x+64,y,n);else windowUnit(x+73,y+12,39,31,false);
-   box(x,y,3,60,'#393849');box(x+3,y,1,60,'#b4acaa')
+   // The former outer window column is gone. One irregular balcony/window bay remains.
+   const bay=x+62;
+   const variants=['window','glazed','open','window','open','glazed','window','window','open','glazed','window','open','glazed','open','window','glazed','open','window'];
+   const kind=variants[(n-1)%variants.length];
+   panel(bay,y,60,60,pick(['#9b9091','#a69b96','#9a9799','#96909a']));
+   if(kind==='window'){
+     const w=29+(n%3)*7,h=29+(n%2)*5;
+     windowUnit(bay+Math.round((60-w)/2)+(n%3-1)*3,y+10+(n%3)*2,w,h,[3,6,8,11,15,18].includes(n),n%3+2);
+     if(n%4===0)ac(bay+8,y+46);
+     if(n%5===1){box(bay+19,y+44,27,3,'#63544d');for(let i=0;i<8;i++)box(bay+21+roll(24),y+39+roll(6),3,3,pick(['#777b56','#a38b67','#786356']))}
+   }else if(kind==='glazed'){
+     loggia(bay,y,n%4===0?n+1:n);
+   }else{
+     // A shallow, open balcony with independent railing, locally repaired paint and plants.
+     box(bay+4,y+4,52,48,'#564e57');windowUnit(bay+12,y+9,35,29,n%3===0,2);
+     box(bay+1,y+38,58,2,'#bdb2a4');box(bay+1,y+39,58,2,'#5c5960');
+     for(let k=3;k<57;k+=6)box(bay+k,y+39,1,16,'#3c4650');
+     box(bay+1,y+55,58,4,'#615662');box(bay+1,y+55,58,1,'#c7b9aa');
+     if(n%2){box(bay+7,y+49,10,6,'#946d5a');for(let k=0;k<8;k++)box(bay+8+roll(9),y+42+roll(7),3,3,pick(['#627353','#87916a','#ac9b72']))}
+     else {line(bay+7,y+24,bay+51,y+28,'#797779');for(let k=0;k<3;k++)box(bay+10+k*11,y+25+k,7,9,pick(['#b9a59b','#788394','#969b82']))}
+   }
+   box(bay,y,2,60,'#514b55');box(bay+2,y,1,60,'#bdb1a5');
  }
  function roof(){
    // Lift housing, ventilation stacks, television aerials and parapet.
@@ -342,18 +371,40 @@ function paintBuilding(canvas, closed) {
    for(let i=0;i<10;i++)box(36+i*65,58,8,4,'#484154')
  }
  function entranceDoor(x,y,n){
-   const door=pick(['#72483c','#513b3d','#424353','#485657','#674b43']);
-   box(x-1,y-1,24,44,'#392f34');box(x,y,22,43,'#99725a');
+   // Different generations of doors: timber, lacquer, olive steel, leather and veneer.
+   const doors=[['#886047','#bd9065','wood'],['#687568','#829282','metal'],['#695252','#986b62','padded'],['#8d846f','#bcad93','panels'],['#4d5668','#78818b','metal'],['#785849','#a87c65','wood']];
+   const [door,trim,kind]=doors[(n-1)%doors.length];
+   box(x-1,y-1,24,44,'#392f34');box(x,y,22,43,trim);
    box(x+1,y+1,20,42,'#2e2831');box(x+2,y+2,18,40,door);
    box(x+3,y+3,16,1,'#ffffff25');
-   for(let p=0;p<2;p++){box(x+4,y+6+p*21,14,12,'#2317276b');box(x+5,y+7+p*21,12,10,door)}
-   box(x+10,y+17,2,1,'#c7af78');box(x+(n%2?15:3),y+23,4,2,'#d7ad6c');
+   if(kind==='wood'){
+     for(let k=0;k<3;k++){const a=x+4+k*5;line(a,y+4,a+roll(3)-1,y+39,'#543e394d');line(a+1,y+5,a+1,y+39,'#e1ba7d24')}
+     box(x+5,y+7,12,10,'#49362e45');box(x+6,y+8,10,8,door);
+     box(x+5,y+27,12,10,'#49362e45');box(x+6,y+28,10,8,door);
+   }else if(kind==='panels'){
+     for(const k of [6,17,28]){box(x+4,y+k,14,9,'#4e473f');box(x+5,y+k+1,12,7,trim);box(x+6,y+k+2,10,5,door)}
+   }else if(kind==='padded'){
+     for(let k=5;k<39;k+=8){line(x+4,y+k,x+17,y+k+5,'#352f3699');line(x+17,y+k,x+4,y+k+5,'#b384774d');box(x+10,y+k+3,1,1,'#d7ad8a')}
+   }else{
+     box(x+4,y+5,14,34,'#343c431f');box(x+4,y+5,14,1,'#c0c4b740');box(x+17,y+5,1,34,'#30363e66');
+     if(n%4===0){box(x+6,y+30,9,4,'#b0a09055');grain(x+6,y+30,9,4,6)}
+   }
+   box(x+10,y+17,2,1,'#c7af78');box(x+(n%2?15:3),y+23,4,2,n%2?'#d7ad6c':'#b8beb9');
    box(x-1,y+43,24,2,'#4e3834');box(x+1,y+44,19,1,'#967356')
  }
  function lobby(y,f){
    ctx.save();ctx.translate(256,y);
    box(0,0,164,60,'#514c51');
-   box(3,2,158,51,'#c1ad92');box(3,27,158,26,'#546961');box(3,26,158,2,'#414d4c');
+   const paints=[['#c8b49a','#687c6e'],['#beb8a0','#617b84'],['#c5b7a0','#7e706b'],['#c2baa7','#727d6a'],['#c7b9a8','#68767f'],['#c1b19b','#8b7b62'],['#cdbb9e','#5e756b'],['#cbc1ab','#727b82'],['#c8b6a3','#847a70']];
+   const [upper,lower]=paints[f-1];
+   box(3,2,158,51,upper);box(3,27,158,26,lower);box(3,26,158,2,'#4f544f');
+   // Uneven layers of old corridor paint, exposed plaster and local touch-ups.
+   for(let k=0;k<16;k++){const xx=5+roll(149),yy=8+roll(42),ww=3+roll(13),hh=1+roll(4);box(xx,yy,Math.min(ww,160-xx),hh,pick(['#f3e5cb22','#655b5129','#d5d1b53b','#514c4524']));}
+   if(f===2||f===5||f===8){line(77,30,87,32,'#d4c6a755',2);line(76,31,76,45,'#9b998373',2);box(75,45,11,2,'#c2b79a44')}
+   // A little hand-drawn heart / tag on the wall; not repeated on every landing.
+   if(f===4||f===7){const c=f===4?'#806061':'#4c6874';line(77,12,79,10,c);line(79,10,82,12,c);line(82,12,85,10,c);line(85,10,87,12,c);line(87,12,82,17,c);line(82,17,77,12,c);line(75,20,89,18,c);}
+   if(f===3||f===9){box(75,8,10,12,'#8e8879');box(76,9,8,10,'#ded4b5');line(77,12,82,12,'#9c8b79');line(77,15,82,15,'#9c8b79')}
+
    box(3,51,158,2,'#394143');box(2,53,160,5,'#867b71');box(2,55,160,2,'#ac9480');
    box(3,2,158,5,'#483b3d66');box(3,7,158,3,'#49373926');
    box(0,0,3,60,'#39313a');box(161,0,3,60,'#39313a');
@@ -381,34 +432,38 @@ function paintBuilding(canvas, closed) {
    }
    for(const a of [9,136]){
      entranceDoor(a,11,2*f-(a===9?1:0));
-     box(a+6,4,10,3,'#614f43');box(a+7,5,8,2,'#fff6bc');glow(a+11,7,18,'#ffb45275')
+     // Distinct door mats; dim, uneven fixtures rather than uniform glowing lamps.
+     const mat=pick(['#69665b','#8d6958','#546b64','#847365']);box(a+2,54,18,3,mat);for(let z=0;z<4;z++)box(a+4+z*4,55,2,1,'#413e3a65');
+     if((f+(a===9?0:1))%3!==0){box(a+6,4,10,3,'#665d51');box(a+7,5,8,1,'#d6c19a');glow(a+11,7,10,'#d5a96c2d')}
    }
+   if(f===1||f===6){box(74,49,10,5,'#806452');for(let k=0;k<8;k++)box(73+roll(13),41+roll(8),3,3,pick(['#657354','#87936a','#a09b69']))}
+
    ctx.restore()
  }
  function steps(){
-   // Every floor has a rear flight up to an intermediate platform and
-   // a forward flight back to the full landing. No slab through the flights.
+   // Two concrete flights and broad intermediate landings, with iron rails and visible depth.
+   // A consistent switchback layout is architecturally credible without identical glowing strips.
+   function flight(ax,ay,bx,by,back){
+     const fill=back?'#6a6a67':'#95938b',edge=back?'#aaa59a':'#c0b9a9',shade=back?'#4b4d51':'#666864';
+     ctx.fillStyle=shade;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(bx,by+5);ctx.lineTo(ax,ay+7);ctx.closePath();ctx.fill();
+     const n=7,sgn=bx>ax?1:-1;
+     for(let k=0;k<n;k++){
+       const xx=ax+(bx-ax)*k/n, yy=ay+(by-ay)*k/n;
+       const w=Math.ceil(Math.abs(bx-ax)/n)+1;box(sgn===1?xx:xx-w,yy-3,w,5,fill);box(sgn===1?xx:xx-w,yy-3,w,1,edge);box(sgn===1?xx:xx-w,yy+1,w,1,shade);
+       if(k%2===0)box(xx,yy-13,1,13,back?'#495753':'#394744');
+     }
+     box(bx,by-13,1,13,'#394744');line(ax,ay-14,bx,by-14,back?'#566560':'#465b51',2);
+   }
    for(let f=1;f<=8;f++){
      const y=66+(9-f)*60+55;
-     box(332,y-64,57,9,'#51605b');
-     box(332,y-60,57,4,'#59645e');
-     box(332,y-58,57,5,'#706d62');
-     for(let pass=0;pass<2;pass++){
-       ctx.save();ctx.translate(pass?380:333,y-pass*30);if(pass)ctx.scale(-1,1);
-       line(0,1,46,-29,'#34313a',4);line(0,0,46,-30,pass?'#8f7970':'#514c50',3);
-       for(let s=0;s<8;s++){
-         const a=Math.round(s*5.75),b=-Math.round((s+1)*3.75);
-         box(a,b,6,5,pass?'#897266':'#665b53');box(a,b,6,1,pass?'#f0d7b5':'#b8a790');
-         box(a,b+1,1,3,pass?'#b8a38e':'#564d46');
-         if(s%2===0)box(a,b-13,1,14,pass?'#282636':'#433d40');
-       }
-       box(46,-43,1,14,ink);
-       line(-1,-17,46,-44,pass?'#212537':'#433c42',2);line(-1,-18,46,-45,pass?'#cc9257':'#90674b');
-       ctx.restore()
-     }
-     box(378,y-30,11,5,'#483f43');box(378,y-30,11,2,'#c5b29d');
-     box(379,y-45,10,2,'#3f3338');box(379,y-45,10,1,'#ab794e');box(386,y-44,1,14,ink);
-     box(328,y-60,9,4,'#a59581');box(328,y-60,10,1,'#dfcdb5')
+     // Rear run starts at lower landing, forward run passes back to upper landing.
+     box(332,y-3,13,6,'#77766d');box(332,y-3,13,1,'#bcb3a3');
+     flight(342,y,382,y-30,true);
+     box(380,y-33,13,6,'#77776f');box(380,y-33,13,1,'#c0b5a2');
+     flight(382,y-30,342,y-60,false);
+     box(331,y-63,17,6,'#929187');box(331,y-63,17,1,'#c9c1b0');
+     // Straight landing rail with a deliberately simple vertical picket pattern.
+     box(381,y-46,11,2,'#40534d');for(let k=0;k<3;k++)box(382+k*4,y-44,1,12,'#43554e');
    }
  }
  function streetFacade(y,f){
@@ -443,13 +498,13 @@ function paintBuilding(canvas, closed) {
    for(let j=0;j<w/2;j++)box(x+roll(w),y-roll(6),2,2,pick(['#878b50','#af805e','#c77c7c','#dbbc89','#475238']))
  }
  function street(){
-   box(4,606,668,22,'#544f5a');
-   for(let i=0;i<11;i++)panel(8+i*60,606,60,21,'#74707b');
-   for(let i=0;i<8;i++){
-     const x=28+84*i;box(x,610,23,9,'#aca19a');box(x+1,611,21,7,'#292938');
+   box(64,606,548,22,'#544f5a');
+   for(let i=0;i<9;i++)panel(68+i*60,606,60,21,'#74707b');
+   for(let i=0;i<6;i++){
+     const x=88+84*i;box(x,610,23,9,'#aca19a');box(x+1,611,21,7,'#292938');
      for(let j=2;j<21;j+=3)box(x+j,611,1,7,'#615964')
    }
-   box(3,605,670,3,'#353444');box(5,608,666,6,'#332b4244');
+   box(63,605,550,3,'#353444');box(65,608,546,6,'#332b4244');
    box(0,627,676,18,'#727073');box(0,645,676,5,'#45404c');box(0,645,676,1,'#a49b91');
    grain(3,628,665,15,1200);
    for(const x of [1,388]){
@@ -491,12 +546,12 @@ function paintBuilding(canvas, closed) {
    }
  }
  if(!closed)steps();
- roof();
+ ctx.save();ctx.translate(62,0);ctx.scale(552/676,1);roof();ctx.restore();
  // Cool shade under the projecting edge of each precast slab.
  for(let i=0;i<9;i++){
    const y=66+i*60;
-   for(const x of [4,550]){
-     box(x,y,122,4,'#34345027');box(x,y,122,1,'#332b4361')
+   for(const x of [66,550]){
+     box(x,y,60,4,'#34345027');box(x,y,60,1,'#332b4361')
    }
  }
  street()

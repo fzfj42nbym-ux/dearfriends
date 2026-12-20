@@ -1,0 +1,71 @@
+/* Dear Friends chat: a quiet retro desktop messenger. */
+#chat :is(.msgr-main,.msgr-side){min-height:0}
+#chat .msgr-head{gap:7px;min-height:46px}
+#chat .chat-peer{display:flex;align-items:center;gap:8px;min-width:0;margin-right:auto}
+#chat .chat-peer>span:last-child{min-width:0}
+#chat .chat-peer b,#chat .chat-peer small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chat .chat-peer small,.chat-profile small{font-size:11px;color:var(--mut)}
+#chat .mava.face{border-radius:3px;border:1px solid var(--line);background:var(--card)}
+#chat .mava.face svg{width:100%;height:100%;display:block}
+#chat .msgr-list .mava,#chat .chat-peer .mava{width:38px;height:38px}
+#chat .chat-profile{background:var(--card);color:var(--fg);border:0;border-top:1px solid var(--line);display:flex;align-items:center;gap:9px;padding:8px;text-align:left;cursor:pointer;min-height:52px}
+#chat .chat-profile>span:nth-child(2){min-width:0;flex:1}
+#chat .chat-profile b,#chat .chat-profile small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chat .chat-profile:hover{background:var(--line)}
+#chatFind,#chatSearchClose{min-width:38px;min-height:36px;padding:6px;flex:none}
+#chatSearchRow{display:flex;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);flex:none}
+#chatSearchRow[hidden],#chatPending[hidden],#chatDeleteAll[hidden],#chatFiles[hidden]{display:none!important}
+#chatSearch{min-width:0;flex:1;margin:0}
+#chat .chat-date{align-self:center;flex:none;position:relative;font-size:11px;color:var(--mut);padding:3px 8px;border:1px solid var(--line);background:var(--card);border-radius:3px}
+#chat #msgrMsgs{gap:8px;background:var(--card)}
+#chat #msgrMsgs .mm{align-self:flex-start;border:1px solid var(--line);background:var(--bg);color:var(--fg);max-width:min(86%,550px);min-width:120px;padding:7px 10px;border-radius:4px;box-shadow:none;animation:none}
+#chat #msgrMsgs .mm.me{align-self:flex-end;background:var(--line);color:var(--fg)}
+#chat #msgrMsgs .mm b{gap:6px;min-width:0;font-size:12px;opacity:1;color:var(--fg)}
+#chat #msgrMsgs .mm b>span:not(.mava){min-width:0;overflow-wrap:anywhere;flex:1}
+#chat #msgrMsgs .mm .mava{width:29px;height:29px}
+#chat #msgrMsgs .mm .mava.face svg{height:100%;width:100%}
+#chat #msgrMsgs .mm time{text-align:right;font-size:10px;color:var(--mut);opacity:1}
+#chat .chat-more{min-height:30px;min-width:32px;padding:0 6px;font-size:20px;line-height:1;border:1px solid transparent;flex:none;color:var(--mut)}
+#chat .chat-more:hover,#chat .chat-more:focus-visible{border-color:var(--line);color:var(--fg)}
+#chat #msgrMsgs .rxbar{position:static;opacity:1;box-shadow:none;padding:0;border:0;background:transparent;gap:5px;width:fit-content;margin-top:3px}
+#chat #msgrMsgs .rxbar button{font-size:13px;min-width:24px;min-height:24px;opacity:.7}
+#chat #msgrMsgs .rxbar button:hover{opacity:1}
+#chatPending{display:flex;flex-direction:column;max-height:min(132px,22dvh);overflow-y:auto;gap:4px;padding:6px 10px;border-top:1px solid var(--line);flex:none}
+.chat-pending-item,.chat-attachment{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:3px;padding:6px;max-width:100%;background:var(--card);color:var(--fg);margin-top:4px}
+.chat-pending-item>span:nth-child(2),.chat-attachment>span:nth-child(2){min-width:0;flex:1}
+#chat .chat-pending-item b,#chat .chat-attachment b{display:block;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:12px}
+.chat-pending-item small,.chat-attachment small{display:block;color:var(--mut);font-size:10px}
+.chat-file-icon{font:700 10px Tahoma,sans-serif;background:var(--line);border:1px solid var(--mut);color:var(--fg);min-width:36px;text-align:center;padding:8px 3px;border-radius:2px;flex:none}
+.chat-pending-item button,.chat-attachment button{flex:none;padding:5px 7px;min-height:32px}
+#chat .chat-clip{min-width:42px;padding:8px}
+.chat-dialog{color:var(--fg);background:var(--card);border:2px solid var(--line);box-shadow:4px 4px 0 #0003;width:min(92vw,440px);max-width:92vw;max-height:86dvh;overflow:auto;padding:16px;margin:auto;border-radius:4px}
+.chat-dialog::backdrop{background:#0007}
+.chat-dialog h3{margin:0 0 12px;font:700 17px Tahoma,sans-serif;overflow-wrap:anywhere}
+.chat-dialog form{display:grid;gap:9px}
+.chat-dialog small,.chat-dialog p{color:var(--mut);font-size:13px}
+.chat-dialog-actions,.chat-delete-actions{display:grid;gap:7px;margin-top:9px}
+.chat-dialog button,.chat-download{min-height:40px;padding:8px 12px}
+.chat-dialog .chat-danger{color:#ac322b;border-color:#ac322b}
+.chat-media-dialog{width:min(92vw,640px)}
+#chatMediaContent{display:grid;gap:8px;justify-items:start;margin-bottom:12px}
+#chatMediaContent :is(img,video,audio){max-width:100%;width:100%;max-height:54dvh;object-fit:contain}
+.chat-download{display:inline-flex;text-decoration:none;align-items:center}
+[data-style=house] #chat #msgrMsgs{background:#f8fafc}
+[data-style=house] #chat #msgrMsgs .mm{background:#fff;border-color:#ccd3de;color:#243148}
+[data-style=house] #chat #msgrMsgs .mm.me{background:#dce9fa;border-color:#afc5e0;color:#243148}
+[data-style=house] #chat #msgrMsgs .mm b{color:#745244}
+[data-style=house] #chat #msgrMsgs .mm.me b{color:#254e80}
+[data-style=house] #chat .chat-profile{background:#e8edf5}
+[data-style=house] #chat #chatNickDialog,[data-style=house] #chat #chatMediaDialog,[data-style=house] #chat #chatDeleteDialog{box-shadow:var(--raised);border-color:#78879c}
+@media(max-width:800px){#chat #msgrMsgs{padding:9px;gap:6px}#chat #msgrMsgs .mm{max-width:95%;min-width:110px}#chat .msgr-head{padding:6px 8px}#chat .chat-peer .mava{width:30px;height:30px}#chat .chat-attachment{gap:4px;padding:4px}#chat .chat-attachment button{font-size:11px}}
+.chat-thumb{width:37px;height:37px;object-fit:cover;border:1px solid var(--line);border-radius:2px;flex:none}
+/* Voice capture is an explicit, compact retro control. */
+#chat .chat-mic{min-width:42px;padding:8px;flex:none}
+#voiceRecording{display:flex;align-items:center;gap:8px;flex:none;padding:7px 10px;background:var(--card);border-top:1px solid var(--line);font-size:12px}
+#voiceRecording[hidden]{display:none!important}
+#voiceState{flex:1;min-width:0}
+#voiceTime{font:700 12px Tahoma,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#voiceRecording .mini{min-height:34px;padding:6px 9px}
+.voice-dot{width:9px;height:9px;border-radius:50%;background:#c64f47;flex:none}
+[data-style=house] #voiceRecording{background:#e8edf5}
+@media(max-width:480px){#chat .chat-mic,#chat .chat-clip{min-width:38px;padding:5px}#chat .msgr-form{gap:5px}#voiceRecording{gap:5px;padding:5px 7px}}

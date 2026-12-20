@@ -99,3 +99,37 @@ html:root[data-style=house],html:root[data-style=house] body{
 [data-style=house] #residence .buildingBar #neighbors:focus-visible{outline:2px solid #315e9a;outline-offset:1px}
 [data-style=house] #residence .buildingBar #neighbors b{background:#a13b30;color:white}
 @media(max-width:800px){[data-style=house] #residence .buildingBar #neighbors{min-height:44px;font-size:12px;padding:4px 8px;gap:4px}}
+
+/* Small, decorative courtyard animals: retain the original building hitboxes. */
+[data-style=house] .yardAnimal{position:absolute;z-index:3;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 1px 1px #34313a66)}
+[data-style=house] .yardCat{left:23%;top:92%;width:4.7%;height:auto}
+[data-style=house] .yardDog{left:72%;top:94%;width:6.5%;height:auto}
+@media(prefers-reduced-motion:no-preference){
+ .cat-tail{animation:cat-tail 4.5s ease-in-out infinite;transform-origin:20px 19px}
+ .dog-tail{animation:dog-tail 1.8s ease-in-out infinite;transform-origin:10px 13px}
+ @keyframes cat-tail{0%,80%,100%{transform:rotate(0)}90%{transform:rotate(-12deg)}}
+ @keyframes dog-tail{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
+}
+[data-style=house] .roomStatus small{color:var(--mut);font-weight:500}
+[data-style=house] .roomStatus small.online{color:#30694e;font-weight:700}
+
+/* Slow environmental motion: no full-screen flashes or continuous sparkle. */
+[data-style=house] .yardLamp{position:absolute;z-index:2;pointer-events:none;width:4%;height:auto;top:82%;--lamp-cycle:33s;--lamp-delay:-7s}
+[data-style=house] .yardLampLeft{left:10%}
+[data-style=house] .yardLampRight{left:86%;transform:scaleX(-1);--lamp-cycle:47s;--lamp-delay:-18s}
+[data-style=house] .yardLamp svg{display:block;width:100%;height:auto}
+[data-style=house] .yardLamp:before{content:'';position:absolute;left:25%;top:-6%;width:115%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffe1a66e 0%,#f1bd6b39 24%,transparent 66%);opacity:.85}
+[data-style=house] .shootingStar{display:none;pointer-events:none;position:absolute;top:7%;left:8%;width:clamp(28px,5vw,65px);height:2px;z-index:1;opacity:0;background:linear-gradient(to right,transparent,#efe5baac 85%,#fffae3);transform-origin:right center}
+@media(prefers-reduced-motion:no-preference){
+ [data-style=house] .yardLamp:before,[data-style=house] .yardLamp .lamp-light{animation:lamp-dip var(--lamp-cycle) linear var(--lamp-delay) infinite}
+ @keyframes lamp-dip{0%,62%,66%,100%{opacity:.9}63%{opacity:.38}64%{opacity:.7}65%{opacity:.52}}
+ [data-style=house] .shootingStar{display:block;animation:star-pass 48s linear infinite}
+ @keyframes star-pass{0%,10%{opacity:0;transform:translate(0,0) rotate(25deg)}10.5%{opacity:.85}12.5%{opacity:0;transform:translate(clamp(80px,11vw,160px),clamp(40px,7vw,100px)) rotate(25deg)}100%{opacity:0;transform:translate(clamp(80px,11vw,160px),clamp(40px,7vw,100px)) rotate(25deg)}}
+}
+[data-style=house] .shootingStar{height:3px;box-shadow:0 0 3px #f4e3b52b}
+[data-style=house] .shootingStar:after{content:'';position:absolute;right:0;top:-1px;width:5px;height:5px;background:#fff3d3;box-shadow:0 0 5px #f9d99b88;border-radius:1px}
+[data-style=house] .shootingStar{left:72%;top:5%;z-index:8}
+@media(max-width:800px){[data-style=house] .shootingStar{left:8%;top:7%}}
+
+[data-style=house] #residence{position:relative}
+[data-style=house] .shootingStar{z-index:12}

@@ -132,11 +132,8 @@ do $$ begin alter publication supabase_realtime add table public.events; excepti
 do $$ begin alter publication supabase_realtime add table public.help;   exception when duplicate_object then null; end $$;
 do $$ begin alter publication supabase_realtime add table public.photos; exception when duplicate_object then null; end $$;
 
--- 8. ПРИГЛАСИТЬ ДРУЗЕЙ: подставьте настоящие почты и выполните.
---    Формат: ('email', 'имя как в чате')
-insert into public.members (email, name) values
-  ('primer@example.com', 'Пример')
-on conflict (email) do update set name = excluded.name;
+-- 8. ПРИГЛАСИТЬ ДРУЗЕЙ: добавьте реальные адреса в public.members вручную.
+--    Демо-участники больше не создаются.
 
 -- ============================================================================
 -- 9. МЕССЕНДЖЕР: личные диалоги, группы, реакции.
@@ -145,8 +142,7 @@ on conflict (email) do update set name = excluded.name;
 
 -- Персонаж-аватар участника (ключ из index.html: kazar, alice, misha, diana,
 -- artemiy, marina, khariton, natasha, yulia, nikita, lena, kira, dima,
--- sasha, vitya, vova, jenya). Пример:
--- update public.members set char = 'kazar' where email = 'primer@example.com';
+-- sasha, vitya, vova, jenya).
 alter table public.members add column if not exists char text;
 
 -- Участники клуба видят адресную книгу (нужно, чтобы добавлять друзей в чаты)
@@ -798,3 +794,189 @@ begin
 end $$;
 revoke all on function public.test_my_push() from public,anon,authenticated;
 grant execute on function public.test_my_push() to authenticated;
+
+-- ============================================================================
+-- 17. ЧАТ V6: никнеймы, приватные вложения и удаление сообщений.
+-- ============================================================================
+begin;
+
+alter table public.members add column if not exists nickname text;
+alter table public.members drop constraint if exists members_chat_nickname_format;
+alter table public.members add constraint members_chat_nickname_format check (
+  nickname is null or (nickname = btrim(nickname) and char_length(nickname) between 1 and 32
+                       and nickname !~ '[[:cntrl:]]'));
+grant update (nickname) on public.members to authenticated;
+
+-- Старые сообщения не сопоставляем с авторами по имени: одинаковые имена возможны.
+alter table public.chat add column if not exists author_email text;
+alter table public.chat alter column author_email set default lower(auth.jwt() ->> 'email');
+alter table public.chat add column if not exists attachments jsonb not null default '[]';
+alter table public.messages add column if not exists attachments jsonb not null default '[]';
+
+insert into storage.buckets(id, name, public, file_size_limit)
+values ('chat-files', 'chat-files', false, 26214400)
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit;
+
+create table if not exists public.message_hides (
+  scope text not null,
+  message_id bigint not null check (message_id > 0),
+  email text not null default lower(auth.jwt() ->> 'email'),
+  primary key (email, scope, message_id),
+  check (scope = 'all' or scope ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$')
+);
+alter table public.message_hides enable row level security;
+revoke all on public.message_hides from public, anon, authenticated;
+grant select on public.message_hides to authenticated;
+grant insert (scope, message_id) on public.message_hides to authenticated;
+
+drop policy if exists "chat v6 hides own" on public.message_hides;
+create policy "chat v6 hides own" on public.message_hides for select to authenticated
+using (email = lower(auth.jwt() ->> 'email') and public.is_member());
+drop policy if exists "chat v6 hide visible" on public.message_hides;
+create policy "chat v6 hide visible" on public.message_hides for insert to authenticated
+with check (
+  email = lower(auth.jwt() ->> 'email') and public.is_member() and
+  (case when scope = 'all' then
+     exists (select from public.chat c where c.id = message_id)
+   else
+     exists (select from public.messages m where m.id = message_id and m.conversation_id::text = scope)
+   end)
+);
+
+-- SQL guard reads the objects already uploaded by the caller before the parent
+-- message is visible. The trigger is not executable by the API role.
+create schema if not exists club_internal;
+revoke all on schema club_internal from public, anon, authenticated;
+-- Keep a spent path even after the message is deleted, so that deleting for
+-- everyone revokes access without permitting the same object to be reattached.
+create table if not exists club_internal.chat_file_claims (
+  path text primary key
+);
+revoke all on club_internal.chat_file_claims from public, anon, authenticated;
+insert into club_internal.chat_file_claims(path)
+select attachment ->> 'path'
+from (select attachments from public.chat union all select attachments from public.messages) as existing
+cross join lateral jsonb_array_elements(existing.attachments) as parts(attachment)
+where jsonb_typeof(attachment -> 'path') = 'string'
+on conflict do nothing;
+create or replace function club_internal.chat_attachment_guard() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  item jsonb; scope text; sender text; path text; bytes numeric;
+  seen text[] := array[]::text[];
+begin
+  if jsonb_typeof(new.attachments) is distinct from 'array' then
+    raise exception using errcode = '22023', message = 'Некорректный список вложений';
+  end if;
+  if jsonb_array_length(new.attachments) > 5 then
+    raise exception using errcode = '22023', message = 'Не больше 5 вложений';
+  end if;
+  if jsonb_array_length(new.attachments) = 0 then return new; end if;
+  if tg_table_name = 'chat' then scope := 'all'; else scope := new.conversation_id::text; end if;
+  sender := lower(new.author_email);
+  if sender is null or sender <> lower(auth.jwt() ->> 'email') or not public.is_member() then
+    raise exception using errcode = '42501', message = 'Вложения доступны только отправителю';
+  end if;
+  for item in select value from jsonb_array_elements(new.attachments) loop
+    if jsonb_typeof(item) is distinct from 'object' or
+       jsonb_typeof(item -> 'path') is distinct from 'string' or
+       jsonb_typeof(item -> 'name') is distinct from 'string' or
+       jsonb_typeof(item -> 'type') is distinct from 'string' or
+       jsonb_typeof(item -> 'size') is distinct from 'number' then
+      raise exception using errcode = '22023', message = 'Некорректное вложение';
+    end if;
+    path := item ->> 'path';
+    bytes := (item ->> 'size')::numeric;
+    if split_part(path, '/', 1) <> sender or split_part(path, '/', 2) <> scope or
+       split_part(path, '/', 3) !~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' or
+       length(path) - length(replace(path, '/', '')) <> 2 or path = any(seen) or
+       char_length(btrim(item ->> 'name')) not between 1 and 255 or
+       (item ->> 'name') ~ '[[:cntrl:]]' or
+       (item ->> 'type') !~ '^[a-zA-Z0-9][a-zA-Z0-9.+_-]{0,62}/[a-zA-Z0-9][a-zA-Z0-9.+_-]{0,95}$' or
+       bytes <> trunc(bytes) or bytes not between 1 and 26214400 or
+       not exists (select from storage.objects o where o.bucket_id = 'chat-files' and o.name = path
+                   and o.owner_id = auth.uid()::text and o.metadata ->> 'size' = bytes::bigint::text
+                   and lower(o.metadata ->> 'mimetype') = lower(item ->> 'type')) then
+      raise exception using errcode = '22023', message = 'Не удалось подтвердить вложение';
+    end if;
+    insert into club_internal.chat_file_claims(path) values (path) on conflict do nothing;
+    if not found then
+      raise exception using errcode = '22023', message = 'Вложение уже использовано';
+    end if;
+    seen := array_append(seen, path);
+  end loop;
+  return new;
+end $$;
+revoke all on function club_internal.chat_attachment_guard() from public, anon, authenticated;
+drop trigger if exists chat_v6_attachment_guard on public.chat;
+create trigger chat_v6_attachment_guard before insert on public.chat
+for each row execute function club_internal.chat_attachment_guard();
+drop trigger if exists chat_v6_attachment_guard on public.messages;
+create trigger chat_v6_attachment_guard before insert on public.messages
+for each row execute function club_internal.chat_attachment_guard();
+
+revoke update on public.chat, public.messages from public, anon, authenticated;
+grant select, insert, delete on public.chat, public.messages to authenticated;
+
+drop policy if exists "chat read" on public.chat;
+create policy "chat read" on public.chat for select to authenticated using (
+  public.is_member() and not exists (select from public.message_hides h where
+    h.email = lower(auth.jwt() ->> 'email') and h.scope = 'all' and h.message_id = chat.id)
+);
+drop policy if exists "chat add" on public.chat;
+create policy "chat add" on public.chat for insert to authenticated with check (
+  public.is_member() and author_email = lower(auth.jwt() ->> 'email')
+);
+drop policy if exists "chat v6 delete own" on public.chat;
+create policy "chat v6 delete own" on public.chat for delete to authenticated
+using (public.is_member() and author_email = lower(auth.jwt() ->> 'email'));
+
+drop policy if exists "msg read" on public.messages;
+create policy "msg read" on public.messages for select to authenticated using (
+  public.is_member() and public.in_conversation(conversation_id)
+  and not exists (select from public.message_hides h where
+    h.email = lower(auth.jwt() ->> 'email') and h.scope = messages.conversation_id::text and h.message_id = messages.id)
+);
+drop policy if exists "msg add" on public.messages;
+create policy "msg add" on public.messages for insert to authenticated with check (
+  public.is_member() and public.in_conversation(conversation_id) and author_email = lower(auth.jwt() ->> 'email')
+);
+drop policy if exists "msg del own" on public.messages;
+create policy "msg del own" on public.messages for delete to authenticated using (
+  public.is_member() and public.in_conversation(conversation_id) and author_email = lower(auth.jwt() ->> 'email')
+);
+
+create index if not exists chat_v6_attachments_gin on public.chat using gin (attachments jsonb_path_ops);
+create index if not exists messages_v6_attachments_gin on public.messages using gin (attachments jsonb_path_ops);
+
+drop policy if exists "chat v6 storage insert" on storage.objects;
+create policy "chat v6 storage insert" on storage.objects for insert to authenticated with check (
+ bucket_id = 'chat-files' and public.is_member()
+ and (storage.foldername(name))[1] = lower(auth.jwt() ->> 'email')
+ and array_length(storage.foldername(name), 1) = 2
+ and split_part(name, '/', 3) ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+ and case when (storage.foldername(name))[2] = 'all' then true
+          when (storage.foldername(name))[2] ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+          then public.in_conversation(((storage.foldername(name))[2])::uuid) else false end
+);
+drop policy if exists "chat v6 storage read" on storage.objects;
+create policy "chat v6 storage read" on storage.objects for select to authenticated using (
+ bucket_id = 'chat-files' and public.is_member() and
+ case when (storage.foldername(name))[2] = 'all' then
+  exists (select from public.chat c where c.attachments @> jsonb_build_array(jsonb_build_object('path', storage.objects.name)))
+ else
+  exists (select from public.messages m where m.conversation_id::text = (storage.foldername(storage.objects.name))[2]
+          and m.attachments @> jsonb_build_array(jsonb_build_object('path', storage.objects.name)))
+ end
+);
+
+-- No direct storage DELETE: Supabase requires SELECT for DELETE, while files
+-- without a visible message must not become readable again even to the sender.
+-- A trusted admin can garbage-collect unreferenced objects via the Storage API.
+
+do $$ begin alter publication supabase_realtime add table public.message_hides;
+exception when duplicate_object then null; end $$;
+do $$ begin alter publication supabase_realtime add table public.members;
+exception when duplicate_object then null; end $$;
+
+commit;

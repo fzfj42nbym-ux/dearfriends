@@ -314,19 +314,10 @@ class MessengerTests(_BrowserCase):
         expect(self.page.locator("#msgrT")).to_have_value("")
         expect(self.page.locator("#msgrMsgs .mm").last).to_contain_text("Отправляется в общий чат")
 
-    def test_failed_sticker_keeps_panel_and_text_draft_for_retry(self):
-        self.page.locator("#msgrT").fill("Сначала стикер, потом этот текст")
-        self.page.locator("#stkBtn").click()
-        self.page.evaluate("__mock.failNext('chat')")
-        self.page.locator('#stkPanel [data-stk="kazar"]').click()
-        expect(self.page.locator("#msgrStatus")).to_contain_text("Стикер не отправлен")
-        expect(self.page.locator("#stkPanel")).to_be_visible()
-        expect(self.page.locator("#msgrT")).to_have_value("Сначала стикер, потом этот текст")
-        expect(self.page.locator("#msgrMsgs .stk-chr-w svg")).to_have_count(0)
-        self.page.locator('#stkPanel [data-stk="kazar"]').click()
-        expect(self.page.locator("#msgrMsgs .stk-chr-w svg")).to_have_count(1)
-        expect(self.page.locator("#stkPanel")).to_be_hidden()
-        expect(self.page.locator("#msgrT")).to_have_value("Сначала стикер, потом этот текст")
+    def test_chat_no_longer_offers_sticker_picker(self):
+        expect(self.page.locator("#stkBtn")).to_have_count(0)
+        expect(self.page.locator("#stkPanel")).to_have_count(0)
+        expect(self.page.locator("#chatAttach")).to_be_visible()
 
     def test_slow_previous_chat_cannot_overwrite_current_chat(self):
         self.page.evaluate("__mock.holdNext('messages', {conversation_id: '" + CHAT_ALICE + "'})")
@@ -466,10 +457,8 @@ class MessengerTests(_BrowserCase):
             page.locator("#msgrT").fill("Локальная проверка")
             page.locator("#msgrT").press("Enter")
             expect(page.locator("#msgrMsgs")).to_contain_text("Локальная проверка")
-            page.locator("#stkBtn").click()
-            expect(page.locator("#stkPanel [data-stk]")).to_have_count(27)
-            page.locator('#stkPanel [data-stk="kazar"]').click()
-            expect(page.locator("#msgrMsgs .stk-chr-w svg")).to_have_count(1)
+            expect(page.locator("#stkBtn")).to_have_count(0)
+            expect(page.locator("#chatAttach")).to_be_disabled()
         finally:
             context.close()
 
@@ -566,7 +555,7 @@ class DemoAccessTests(_BrowserCase):
         finally:
             context.close()
 
-    def test_123_enters_only_local_chat_and_stickers(self):
+    def test_123_enters_only_local_chat_without_attachments(self):
         self.enter_demo()
         self.open_section("chat")
         expect(self.page.locator("#note")).to_contain_text("Демо-режим")
@@ -574,10 +563,8 @@ class DemoAccessTests(_BrowserCase):
         self.page.locator("#msgrT").fill("Сообщение только в демо")
         self.page.locator("#msgrT").press("Enter")
         expect(self.page.locator("#msgrMsgs")).to_contain_text("Сообщение только в демо")
-        self.page.locator("#stkBtn").click()
-        expect(self.page.locator("#stkPanel [data-stk]")).to_have_count(27)
-        self.page.locator('#stkPanel [data-stk="kazar"]').click()
-        expect(self.page.locator("#msgrMsgs .stk-chr-w svg")).to_have_count(1)
+        expect(self.page.locator("#stkBtn")).to_have_count(0)
+        expect(self.page.locator("#chatAttach")).to_be_disabled()
         self.assertEqual(self.page.evaluate("__mock.tables.chat.length"), 105)
         self.assert_no_backend_writes()
 

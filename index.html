@@ -290,17 +290,7 @@ label.chk input{min-width:auto;flex:0}
   body:has(#msgrForm:focus-within) #beastFab{visibility:hidden}
 }
 /* ---- стикеры в чате ---- */
-#stkPanel{padding:10px 14px;border-top:1px solid var(--line);max-height:220px;overflow-y:auto}
-.stk-row{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0}
-.stk-b{background:var(--line);border:0;border-radius:16px;cursor:pointer;padding:4px;transition:transform .15s;font-size:26px;line-height:1.2}
-.stk-b:hover{transform:scale(1.15)}
-.stk-b .mava{background:var(--bg)}
-.stk-hint{color:var(--mut);font-size:11px;margin:2px 0 4px}
-.mm.stk{background:transparent;padding:2px 4px}
-.mm.stk.me{background:transparent;color:var(--fg)}
-.mm.stk .stk-emo{font-size:58px;line-height:1.15}
-.mm.stk .stk-chr-w svg{height:128px;width:auto;display:block}
-.mm.stk b{opacity:.6}
+
 /* ---- бестиарий ---- */
 .fab{position:fixed;right:22px;bottom:22px;z-index:15;width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:24px;cursor:pointer;box-shadow:0 10px 30px -10px rgba(0,0,0,.6);transition:transform .2s}
 .fab:hover{transform:scale(1.12)}
@@ -491,7 +481,6 @@ body{height:100%;height:100dvh;overflow:hidden;padding:0;display:flex;flex-direc
   #sectionWindow #chat .msgr-status{margin:0;min-height:18px}
   #sectionWindow #chat .msgr-form{flex:none;padding:6px}
   #sectionWindow #chat #msgrT{max-height:clamp(48px,calc(var(--chat-height,100dvh)*.22),140px)}
-  #sectionWindow #chat #stkPanel{max-height:calc(var(--chat-height,100dvh)*.3)}
   html.app-keyboard #sectionWindow #chat{padding:4px}
   html.app-keyboard #sectionWindow #chat .msgr-head{padding:4px 8px}
   html.app-keyboard #sectionWindow #chat #note:empty{display:none}
@@ -721,7 +710,8 @@ html.fx .hero h1 span{animation:none;opacity:1;transform:none}
 html.fx .hero h1 .grad{background:none;animation:none}
 html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),var(--c));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 6s linear infinite}
 </style>
-<link rel="stylesheet" href="house.css"><link rel="stylesheet" href="polish.css?v=push2"><link rel="stylesheet" href="retro-ux.css?v=3"></head>
+<link rel="stylesheet" href="house.css"><link rel="stylesheet" href="polish.css?v=push2"><link rel="stylesheet" href="retro-ux.css?v=5"><link rel="stylesheet" href="chat-v6.css?v=2">
+</head>
 <body>
 <!-- Общие иконки: локальный SVG, единая сетка 24 × 24. -->
 <svg class="icon-defs" data-stroke-width="1.8" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
@@ -863,13 +853,16 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 <dialog class="lib-dialog" id="libAddDialog" aria-labelledby="libAddHeading" data-lenis-prevent><div class="lib-dialog-head"><h3 id="libAddHeading">Добавим на полку?</h3><button class="icon-action mini" id="libAddClose" type="button" aria-label="Закрыть добавление"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg></button></div><p class="lib-sub">То самое, о чём стоит рассказать друзьям.</p><form id="libAddForm"><div class="lib-fields"><label>Что это<select id="libType"><option value="movie">Фильм</option><option value="series">Сериал</option><option value="book">Книга</option><option value="game">Игра</option></select></label><label>Жанр<input id="libGenre" maxlength="40" placeholder="Например, фантастика"></label></div><label>Название<input id="libTitle" required maxlength="120" placeholder="Как называется?"></label><label>Автор / режиссёр / студия<input id="libCreator" maxlength="120" placeholder="Кто придумал"></label><label>Почему стоит попробовать<textarea id="libBlurb" maxlength="600" rows="3" placeholder="Пара слов без спойлеров"></textarea></label><div class="lib-fields"><label><span id="libDurationLabel">Минут на фильм</span><input id="libDuration" type="number" min="1" max="10000" placeholder="Необязательно"></label><label>Игроков от<input id="libMinPlayers" type="number" min="1" max="30" placeholder="2"></label><label>до<input id="libMaxPlayers" type="number" min="1" max="30" placeholder="6"></label></div><label class="lib-share"><input id="libShareable" type="checkbox">У меня есть экземпляр книги / игры — могу дать друзьям</label><button class="icon-action btn" id="libAddSave" type="button"><svg class="ui-icon" data-icon="plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-plus"></use></svg><span>Добавить в библиотеку</span></button><p class="lib-message" id="libAddMsg" role="status" aria-live="polite"></p></form></dialog>
 <section id="chat"><h2 class="rv section-title"><span class="section-icon"><svg class="ui-icon" data-icon="chat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-chat"></use></svg></span><span>Чат</span></h2>
 <div class="msgr rv list-mode" id="msgr">
-<aside class="msgr-side"><div class="msgr-head"><b>Чаты</b><span><button class="icon-action mini" id="newDm" type="button"><svg class="ui-icon" data-icon="message-plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-message-plus"></use></svg><span>Написать другу</span></button><button class="icon-action mini" id="newGrp" type="button"><svg class="ui-icon" data-icon="users" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-users"></use></svg><span>группа</span></button></span></div><span class="ui-field msgr-search-field"><svg class="ui-icon" data-icon="search" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-search"></use></svg><input class="msgr-search" id="convSearch" type="search" placeholder="Найти чат…" aria-label="Поиск по чатам" autocomplete="off"></span><div class="msgr-list" id="convList" aria-label="Переписки"></div></aside>
-<div class="msgr-main"><div class="msgr-head"><button class="icon-action mini" id="convBack" type="button"><svg class="ui-icon" data-icon="back" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-back"></use></svg><span>чаты</span></button><b id="convTitle">—</b></div>
+<aside class="msgr-side"><div class="msgr-head"><b>Чаты</b><span><button class="icon-action mini" id="newDm" type="button"><svg class="ui-icon" data-icon="message-plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-message-plus"></use></svg><span>Написать другу</span></button><button class="icon-action mini" id="newGrp" type="button"><svg class="ui-icon" data-icon="users" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-users"></use></svg><span>группа</span></button></span></div><span class="ui-field msgr-search-field"><svg class="ui-icon" data-icon="search" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-search"></use></svg><input class="msgr-search" id="convSearch" type="search" placeholder="Найти чат…" aria-label="Поиск по чатам" autocomplete="off"></span><div class="msgr-list" id="convList" aria-label="Переписки"></div><button id="chatProfile" class="chat-profile" type="button" aria-label="Изменить свой никнейм"><span id="chatOwnAvatar"></span><span><b id="chatOwnName">Мой профиль</b><small>Изменить никнейм</small></span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-user"/></svg></button></aside>
+<div class="msgr-main"><div class="msgr-head"><button class="icon-action mini" id="convBack" type="button"><svg class="ui-icon" data-icon="back" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-back"></use></svg><span>чаты</span></button><span class="chat-peer"><span id="chatPeerAvatar" aria-hidden="true"></span><span><b id="convTitle">—</b><small id="chatPeerStatus"></small></span></span><button class="mini icon-action" id="chatFind" type="button" aria-label="Поиск по переписке" title="Поиск по переписке"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-search"/></svg></button></div><div id="chatSearchRow" hidden><input id="chatSearch" type="search" placeholder="Поиск в последних сообщениях" aria-label="Поиск в последних сообщениях"><button id="chatSearchClose" class="mini" type="button" aria-label="Закрыть поиск">×</button></div>
 <div id="msgrMsgs" role="region" aria-label="Сообщения" tabindex="0"></div>
-<div id="stkPanel" hidden></div>
-<form class="msgr-form" id="msgrForm"><button class="icon-action mini" id="stkBtn" type="button" title="Стикеры" aria-label="Стикеры" aria-controls="stkPanel" aria-expanded="false"><svg class="ui-icon" data-icon="sticker" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-sticker"></use></svg></button><label class="sr-only" for="msgrT">Сообщение</label><textarea id="msgrT" rows="1" maxlength="500" placeholder="Сообщение…" autocomplete="off" aria-describedby="msgrHint msgrStatus"></textarea><button class="icon-action btn" id="msgrSend" type="submit" aria-label="Отправить сообщение" style="margin:0" disabled><svg class="ui-icon" data-icon="send" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-send"></use></svg></button></form><div class="msgr-meta"><span id="msgrHint">Enter — отправить · Shift+Enter — новая строка</span><span id="msgrCount">0/500</span></div><p class="msgr-status" id="msgrStatus" role="status" aria-live="polite" aria-atomic="true"></p></div>
+<div id="voiceRecording" hidden><span class="voice-dot" aria-hidden="true"></span><span id="voiceState" role="status">Запись</span><time id="voiceTime" aria-label="Длительность записи">0:00</time><button id="voiceStop" class="mini" type="button">Готово</button><button id="voiceCancel" class="mini" type="button" aria-label="Отменить запись">×</button></div><div id="chatPending" hidden aria-label="Выбранные вложения"></div>
+<form class="msgr-form" id="msgrForm"><button class="icon-action mini chat-clip" id="chatAttach" type="button" title="Прикрепить файл" aria-label="Прикрепить файл"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13.5 15 6.5a3 3 0 0 1 4.2 4.2L9.5 20.4a5 5 0 0 1-7-7L13 3"/></svg></button><input id="chatFiles" type="file" multiple hidden aria-label="Выбрать файлы"><button class="mini icon-action chat-mic" id="chatMic" type="button" title="Записать голосовое сообщение" aria-label="Записать голосовое сообщение"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button><label class="sr-only" for="msgrT">Сообщение</label><textarea id="msgrT" rows="1" maxlength="500" placeholder="Сообщение…" autocomplete="off" aria-describedby="msgrHint msgrStatus"></textarea><button class="icon-action btn" id="msgrSend" type="submit" aria-label="Отправить сообщение" style="margin:0" disabled><svg class="ui-icon" data-icon="send" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-send"></use></svg></button></form><div class="msgr-meta"><span id="msgrHint">Enter — отправить · Shift+Enter — новая строка</span><span id="msgrCount">0/500</span></div><p class="msgr-status" id="msgrStatus" role="status" aria-live="polite" aria-atomic="true"></p></div>
 </div>
-<p class="note" id="note"></p></section>
+<p class="note" id="note"></p>
+<dialog class="chat-dialog" id="chatNickDialog" aria-labelledby="chatNickTitle"><form id="chatNickForm"><h3 id="chatNickTitle">Твой никнейм</h3><label for="chatNick">Имя в переписке</label><input id="chatNick" maxlength="32" autocomplete="off" placeholder="Оставь пустым для обычного имени"><small>Ник увидят все друзья, персонаж останется прежним.</small><p id="chatNickStatus" role="status"></p><div class="chat-dialog-actions"><button class="mini" type="button" data-chat-close>Отмена</button><button class="btn" type="submit">Сохранить</button></div></form></dialog>
+<dialog class="chat-dialog" id="chatDeleteDialog" aria-labelledby="chatDeleteTitle"><h3 id="chatDeleteTitle">Удалить сообщение?</h3><p>Выбери, у кого оно исчезнет из переписки.</p><p id="chatDeleteStatus" role="status"></p><div class="chat-delete-actions"><button class="mini" id="chatDeleteSelf" type="button">Только у меня</button><button class="mini chat-danger" id="chatDeleteAll" type="button">У всех участников</button><button class="mini" type="button" data-chat-close>Отмена</button></div></dialog>
+<dialog class="chat-dialog chat-media-dialog" id="chatMediaDialog" aria-labelledby="chatMediaTitle"><h3 id="chatMediaTitle">Вложение</h3><div id="chatMediaContent" role="status"></div><button class="mini" type="button" data-chat-close>Закрыть</button></dialog></section>
 <div id="lb" role="dialog" aria-modal="true" aria-label="Просмотр фото"><button class="mini icon-action" id="lbClose" type="button" aria-label="Закрыть фото"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg></button><img alt=""></div>
 <div id="gate"><div class="postcard" aria-hidden="true"><strong>dear friends</strong><span>Дом друзей</span></div><div class="gate-card" data-lenis-prevent><span class="logo">◐ dear friends</span><h2 id="gateTitle">Открываем дом…</h2>
 <button class="mini" id="resumeLogin" type="button" hidden>Повторить подключение</button>
@@ -915,6 +908,7 @@ function openSection(id,trigger=null,{history:writeHistory=true}={}){
   id=resolveSectionId(id);
   const section=appSections.find(node=>node.id===id);if(!section||!$('#gate').hidden)return;
   const previous=appNavigation.active,body=$('#sectionWindowBody'),wasOpen=!$('#sectionWindow').hidden;
+  if(previous==='chat'&&id!=='chat')window.chatVoice?.cancel();
   if(previous===id&&!$('#sectionWindow').hidden)return;
   if(previous)appNavigation.scroll.set(previous,body.scrollTop);
   if(trigger&&!trigger.closest('#sectionWindow'))appNavigation.trigger=trigger;else if(!wasOpen)appNavigation.trigger=trigger||document.activeElement;
@@ -933,6 +927,7 @@ function openSection(id,trigger=null,{history:writeHistory=true}={}){
 }
 function closeSection({history:writeHistory=true,focus=true}={}){
   const opened=!$('#sectionWindow').hidden,previous=appNavigation.active;
+  if(previous==='chat')window.chatVoice?.cancel();
   if(previous)appNavigation.scroll.set(previous,$('#sectionWindowBody').scrollTop);
   document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
   $('#pickDm').classList.remove('on');$('#pickGrp').classList.remove('on');
@@ -1046,7 +1041,7 @@ async function renderGal(rows,client=SB){
 }
 // ---- мессенджер: изюминка — сообщения с персонажами вместо ников
 const RXS=['❤️','😂','🔥','👍','😮'];
-const msgr={convs:[],active:'all',mem:new Map(),rx:{},drafts:new Map(),statuses:new Map(),sending:new Set(),loadSeq:0,listSeq:0,loading:false};
+const msgr={convs:[],active:'all',mem:new Map(),rx:{},drafts:new Map(),statuses:new Map(),sending:new Set(),loadSeq:0,listSeq:0,loading:false,files:new Map(),rows:[],deleteTarget:null};
 function checked(result){if(result.error)throw result.error;return result.data}
 function messageStatus(text='',error=false,id=msgr.active){
   msgr.statuses.set(id,{text,error});
@@ -1054,11 +1049,11 @@ function messageStatus(text='',error=false,id=msgr.active){
   uiStatus('#msgrStatus',text,error);
 }
 function updateComposer(){
-  const input=$('#msgrT'),busy=msgr.sending.has(msgr.active);
-  $('#msgrSend').disabled=busy||msgr.loading||!input.value.trim();
+  const input=$('#msgrT'),busy=msgr.sending.has(msgr.active),recording=!!window.chatVoice?.busy();
+  $('#msgrSend').disabled=recording||busy||msgr.loading||(!input.value.trim()&&!chatFilesFor().length);
   $('#msgrSend').innerHTML=uiIcon(busy?'pending':'send');
   $('#msgrForm').setAttribute('aria-busy',String(busy));
-  $('#stkBtn').disabled=busy||msgr.loading;
+  $('#chatAttach').disabled=!SB||busy||msgr.loading||recording;window.chatVoice?.sync();renderPending();
   $('#msgrCount').textContent=input.value.length+'/500';
   input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px';
 }
@@ -1083,19 +1078,36 @@ $('#msgrT').addEventListener('keydown',e=>{
 });
 async function membersMap(){
   const client=SB;if(!client)return;
-  const result=await client.from('members').select('email,name,char');
+  const result=await client.from('members').select('email,name,char,nickname');
   if(SB!==client)return;
-  const data=checked(result);
+  const data=(checked(result)||[]).filter(m=>!isDemoMember(m));
   msgr.mem=new Map((data||[]).map(m=>[(m.email||'').toLowerCase(),m]));
   msgr.charOf=new Map();
   (data||[]).forEach(m=>{if(m.char)msgr.charOf.set(m.char,(m.email||'').toLowerCase())});
   window.clubLife?.roster();
+  const me=msgr.mem.get(myEmail);
+  if(me){nick=memberName(me);$('#chatOwnName').textContent=nick;$('#chatOwnAvatar').innerHTML=AVA(myEmail);$('#user').textContent=nick}
 }
-function AVA(email){const m=email?msgr.mem.get(email):null;
-  return m&&m.char&&CHARS[m.char]?`<span class="mava">${CHARS[m.char]()}</span>`:`<span class="mava mava-x">${uiIcon('user')}</span>`}
-function memberByName(n){for(const m of msgr.mem.values())if(m.name===n)return m;return null}
-function avaFor(r){const m=r.author_email?msgr.mem.get(r.author_email):memberByName(r.name);
-  return m&&m.char&&CHARS[m.char]?`<span class="mava">${CHARS[m.char]()}</span>`:`<span class="mava mava-x">${uiIcon('user')}</span>`}
+function isDemoMember(m){return ['creator','пример'].includes(String(m?.name||'').trim().toLowerCase())||String(m?.email||'').toLowerCase()==='primer@example.com'}
+function memberName(m){return m?.nickname||m?.name||'Друг клуба'}
+function portrait(m){const face=m?.char&&window.characterPortrait?.(m.char);return face?'<span class="mava face">'+face+'</span>':'<span class="mava mava-x">'+uiIcon('user')+'</span>'}
+function AVA(email){return portrait(msgr.mem.get(String(email||'').toLowerCase()))}
+function memberByName(n){for(const m of msgr.mem.values())if(m.name===n||m.nickname===n)return m;return null}
+function avaFor(r){return portrait(r.author_email?msgr.mem.get(String(r.author_email).toLowerCase()):memberByName(r.name))}
+function chatAuthor(r){return r.author_email?memberName(msgr.mem.get(String(r.author_email).toLowerCase())||{name:r.author_name||r.name}):(r.name||r.author_name||'Друг клуба')}
+function ownMessage(r){return !!r.author_email&&String(r.author_email).toLowerCase()===myEmail}
+function chatFilesFor(id=msgr.active){return msgr.files.get(id)||[]}
+const CHAT_FILE_MAX=25*1024*1024,CHAT_FILE_COUNT=5;
+function fileSize(n){return n>=1048576?(n/1048576).toFixed(1)+' МБ':Math.max(1,Math.ceil(n/1024))+' КБ'}
+function safeMedia(type){return /^(image\/(png|jpeg|gif|webp|avif)|video\/(mp4|webm|ogg|quicktime)|audio\/(mpeg|mp4|wav|wave|x-wav|ogg|webm|aac|flac))$/i.test(type||'')}
+function voiceClock(s){s=Math.max(0,Math.floor(Number(s)||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function fileKind(type){return /^image\//i.test(type)?'Фото':/^video\//i.test(type)?'Видео':/^audio\//i.test(type)?'Аудио':'Файл'}
+let pendingThumbs=[];
+function renderPending(){pendingThumbs.forEach(u=>URL.revokeObjectURL(u));pendingThumbs=[];const files=chatFilesFor(),box=$('#chatPending');box.hidden=!files.length;box.innerHTML=files.map((f,i)=>'<div class="chat-pending-item">'+(safeMedia(f.type)&&f.type.startsWith('image/')?'<img class="chat-thumb" alt="" src="'+(pendingThumbs.push(URL.createObjectURL(f)),pendingThumbs.at(-1))+'">':'<span class="chat-file-icon">'+esc(f.voiceDuration?'Голос':fileKind(f.type))+'</span>')+'<span><b>'+esc(f.voiceDuration?'Голосовое сообщение':f.name)+'</b><small>'+(f.voiceDuration?voiceClock(f.voiceDuration)+' · ':'')+fileSize(f.size)+'</small></span>'+(f.voiceDuration?'<button class="mini" type="button" data-voice-preview="'+i+'">Слушать</button>':'')+'<button class="mini" type="button" data-remove-file="'+i+'" aria-label="Убрать '+esc(f.name)+'" '+(msgr.sending.has(msgr.active)?'disabled':'')+'>×</button></div>').join('')}
+$('#chatAttach').onclick=()=>$('#chatFiles').click();
+$('#chatFiles').onchange=e=>{const files=chatFilesFor().slice();let rejected=0;for(const f of e.target.files){if(!f.size||f.size>CHAT_FILE_MAX||files.length>=CHAT_FILE_COUNT){rejected++;continue}files.push(f)}msgr.files.set(msgr.active,files);e.target.value='';messageStatus(rejected?'До 5 файлов, не более 25 МБ каждый.':'',!!rejected);updateComposer()};
+$('#chatPending').onclick=e=>{const preview=e.target.closest('[data-voice-preview]');if(preview){const f=chatFilesFor()[Number(preview.dataset.voicePreview)];if(f?.voiceDuration)window.chatVoice?.preview(f);return}const b=e.target.closest('[data-remove-file]');if(!b||msgr.sending.has(msgr.active))return;const files=chatFilesFor().slice();files.splice(Number(b.dataset.removeFile),1);msgr.files.set(msgr.active,files);updateComposer()};
+function chatAttachmentHtml(a,i,r){if(!a||typeof a.path!=='string'||typeof a.name!=='string')return '';return '<div class="chat-attachment"><span class="chat-file-icon">'+esc(a.kind==='voice'&&a.type.startsWith('audio/')?'Голос':fileKind(a.type))+'</span><span><b>'+esc(a.kind==='voice'&&a.type.startsWith('audio/')?'Голосовое сообщение':a.name)+'</b><small>'+(a.kind==='voice'&&a.type.startsWith('audio/')?voiceClock(Math.min(300,Number(a.duration)||0))+' · ':'')+fileSize(Number(a.size)||0)+'</small></span><button class="mini" type="button" data-chat-file="'+i+'" data-chat-message="'+esc(r.id)+'" aria-label="Открыть '+esc(a.name)+'">'+(safeMedia(a.type)?(a.type.startsWith('audio/')?'Слушать':'Смотреть'):'Открыть')+'</button></div>'}
 async function loadRx(ids){
   const reactions={};if(!ids.length)return reactions;
   const data=checked(await SB.from('message_reactions').select('message_id,email,emoji').in('message_id',ids));
@@ -1103,38 +1115,25 @@ async function loadRx(ids){
     o.c[r.emoji]=(o.c[r.emoji]||0)+1;if(r.email===myEmail)o.mine.add(r.emoji)});
   return reactions;
 }
-// ---- стикеры: персонажи и эмодзи прямо в переписке (::sticker::код)
-const STICKER_EMOJI=['❤️','😂','🔥','👍','🎂','🎉','😴','🍺','☕','🍕'];
-function stickerHtml(code){
-  if(window.composeSticker?.(code))return window.composeSticker(code);
-  if(code.indexOf('emoji:')===0)return `<span class="stk-emo">${esc(code.slice(6))}</span>`;
-  return `<span class="stk-chr-w">${CHARS[code]?CHARS[code]():'◐'}</span>`;
-}
-function parseSticker(text){
-  const m=/^::sticker::(.+)$/.exec(text||'');if(!m)return null;
-  const code=m[1];
-  if(window.composeSticker?.(code))return code;
-  const ok=code.indexOf('emoji:')===0?STICKER_EMOJI.includes(code.slice(6)):!!CHARS[code];
-  return ok?code:null;
-}
 function renderMsgs(rows,{follow=true,scrollTop=0}={}){
-  rows=rows||[];const box=$('#msgrMsgs');followChat=follow;
-  if(!rows.length){box.innerHTML=`<div class="ev ui-empty">${uiEmpty("chat","Пока пусто — напиши первым →")}</div>`;window.clubLife?.greet();return}
-  const isAll=msgr.active==='all';
-  box.innerHTML=rows.map(r=>{
-    const me=isAll?r.name===(nick||'Гость'):r.author_email===myEmail;
-    const who=isAll?r.name:(r.author_name||'');
-    const ro=msgr.rx[r.id];
-    const rx=!isAll&&ro?Object.entries(ro.c).map(([e,n])=>`<button type="button" data-rx="${r.id}|${e}" aria-label="Реакция ${e}: ${n}" aria-pressed="${ro.mine.has(e)}">${e}${n>1?'&nbsp;'+n:''}</button>`).join(''):'';
+  rows=rows||[];msgr.rows=rows;const box=$('#msgrMsgs');followChat=follow;
+  const query=$('#chatSearch').value.trim().toLocaleLowerCase('ru-RU');
+  const filtered=rows.filter(r=>!isDemoMember({name:r.author_name||r.name,email:r.author_email})&&(!query||[chatAuthor(r),r.text,...(Array.isArray(r.attachments)?r.attachments.map(a=>a.name):[])].join(' ').toLocaleLowerCase('ru-RU').includes(query)));
+  if(!filtered.length){box.innerHTML=`<div class="ev ui-empty">${uiEmpty("chat",query?"Ничего не найдено в последних сообщениях":"Пока пусто — напиши первым")}</div>`;window.clubLife?.greet();return}
+  const isAll=msgr.active==='all';let previous='';
+  box.innerHTML=filtered.map(r=>{
+    const me=ownMessage(r),who=chatAuthor(r),ro=msgr.rx[r.id];
+    const rx=!isAll&&ro?Object.entries(ro.c).map(([e,n])=>`<button type="button" data-rx="${r.id}|${esc(e)}" aria-label="Реакция ${esc(e)}: ${n}" aria-pressed="${ro.mine.has(e)}">${esc(e)}${n>1?'&nbsp;'+n:''}</button>`).join(''):'';
     const bar=isAll?'':`<span class="rxbar">${RXS.map(e=>`<button type="button" aria-label="Реакция ${e}" data-sendrx="${r.id}|${e}">${e}</button>`).join('')}</span>`;
-    const code=parseSticker(r.text);
-    const body=code?stickerHtml(code):`<span class="mm-body">${esc(r.text)}</span>`;
-    const date=new Date(Number(r.ts));
-    const time=r.ts!=null&&Number.isFinite(date.getTime())?`<time datetime="${date.toISOString()}" title="${esc(date.toLocaleString('ru-RU'))}">${date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</time>`:'';
-    return `<div class="mm ${me?'me':''}${code?' stk':''}"><b>${avaFor(r)}${esc(who)}</b>${body}${time}${rx?`<span class="rx">${rx}</span>`:''}${bar}</div>`;
+    const content=/^::sticker::/.test(r.text||'')?'Стикер (старое сообщение)':r.text||'';
+    const body=content?`<span class="mm-body">${esc(content)}</span>`:'';
+    const attachments=Array.isArray(r.attachments)?r.attachments.map((a,i)=>chatAttachmentHtml(a,i,r)).join(''):'';
+    const date=new Date(Number(r.ts)),valid=r.ts!=null&&Number.isFinite(date.getTime()),day=valid?date.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
+    const separator=day&&day!==previous?`<div class="chat-date">${esc(day)}</div>`:'';previous=day;
+    const time=valid?`<time datetime="${date.toISOString()}" title="${esc(date.toLocaleString('ru-RU'))}">${date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</time>`:'';
+    return `${separator}<div class="mm ${me?'me':''}"><b>${avaFor(r)}<span>${esc(who)}</span><button class="chat-more mini" type="button" data-delete-message="${esc(r.id)}" aria-label="Действия с сообщением" title="Действия с сообщением">⋯</button></b>${body}${attachments}${time}${rx?`<span class="rx">${rx}</span>`:''}${bar}</div>`;
   }).join('');
-  window.clubLife?.greet();
-  box.scrollTop=follow?box.scrollHeight:scrollTop;
+  window.clubLife?.greet();box.scrollTop=follow?box.scrollHeight:scrollTop;
 }
 function renderHelp(rows=[],rs=[]){
   window.houseSignal?.('help',rows);
@@ -1176,8 +1175,8 @@ async function loadConvs(){
     const parts=(cms||[]).filter(r=>r.conversation_id===c.id).map(r=>r.email);
     const other=parts.find(e=>e!==myEmail)||parts[0];
     const om=other?msgr.mem.get(other):null;
-    return {...c,parts,who:c.kind==='dm'?(om&&om.name?om.name:'друг'):(c.title||'группа')};
-  });
+    return {...c,parts,who:c.kind==='dm'?memberName(om):(c.title||'группа')};
+  }).filter(c=>c.kind!=='dm'||c.parts.some(e=>e!==myEmail&&msgr.mem.has(String(e).toLowerCase())));
   renderConvList();
 }
 function renderConvList(){
@@ -1200,14 +1199,18 @@ async function refreshConvs(){
 async function openConv(id,{refresh=false,follow=false}={}){
   const box=$('#msgrMsgs');
   if(!refresh){
+    window.chatVoice?.cancel();
     msgr.drafts.set(msgr.active,$('#msgrT').value);msgr.active=id;
     $('#msgrT').value=msgr.drafts.get(id)||'';
     $('#msgr').classList.remove('list-mode');renderConvList();
-    stkP.hidden=true;$('#stkBtn').setAttribute('aria-expanded','false');
+    $('#chatSearch').value='';$('#chatSearchRow').hidden=true;renderPending();
     const status=msgr.statuses.get(id)||{};messageStatus(status.text||'',!!status.error);
   }
   const c=msgr.convs.find(x=>x.id===id);
   $('#convTitle').textContent=id==='all'?'Все друзья':(c?c.who:'Переписка');
+  const peer=c?.kind==='dm'?c.parts.find(e=>e!==myEmail):null;
+  $('#chatPeerAvatar').innerHTML=peer?AVA(peer):'<span class="mava mava-x">'+uiIcon(id==='all'?'chat':'users')+'</span>';
+  $('#chatPeerStatus').textContent=peer?(window.clubLife?.presence(msgr.mem.get(peer))||'Личный чат'):(id==='all'?'Общий чат клуба':(c?.parts?.length||0)+' участников');
   if(!refresh)box.innerHTML=`<div class="ev ui-empty">${uiEmpty('pending','Загружаю…')}</div>`;
   window.clubLife?.reading(id);
   const seq=++msgr.loadSeq;if(!refresh)msgr.loading=true;updateComposer();box.setAttribute('aria-busy','true');
@@ -1235,13 +1238,22 @@ async function openConv(id,{refresh=false,follow=false}={}){
 $('#msgrMsgs').addEventListener('click',e=>{if(e.target.closest('[data-reload]'))openConv(msgr.active)});
 async function refreshActive(){if(!SB||!msgr.active)return;await openConv(msgr.active,{refresh:true})}
 async function postMessage(text,{draft=null}={}){
-  const id=msgr.active;
-  if(!text||text.length>500||msgr.loading||msgr.sending.has(id))return false;
+  const id=msgr.active,files=chatFilesFor(id).slice(),client=SB;
+  if(window.chatVoice?.busy()||(!text&&!files.length)||text.length>500||msgr.loading||msgr.sending.has(id))return false;
   msgr.sending.add(id);messageStatus('Отправляю…',false,id);updateComposer();
+  const attachments=[];
   try{
-    if(!SB)local.ch.push({name:nick||'Гость',text,ts:Date.now()});
-    else if(id==='all')checked(await SB.from('chat').insert({name:nick||'Гость',text}));
-    else checked(await SB.from('messages').insert({conversation_id:id,author_email:myEmail,author_name:nick||'Гость',text}));
+    if(files.length&&!client)throw Error('Для файлов нужен вход');
+    for(let i=0;i<files.length;i++){
+      const f=files[i],path=myEmail+'/'+id+'/'+crypto.randomUUID();
+      messageStatus('Загружаю файл '+(i+1)+' из '+files.length+'…',false,id);
+      checked(await client.storage.from('chat-files').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false}));
+      attachments.push({path,name:f.name.replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,255)||'Файл',type:f.type||'application/octet-stream',size:f.size,...(f.voiceDuration?{kind:'voice',duration:f.voiceDuration}:{})});
+    }
+    if(!client)local.ch.push({id:Date.now(),name:nick||'Гость',text,ts:Date.now()});
+    else if(id==='all')checked(await client.from('chat').insert({name:nick||'Гость',author_email:myEmail,text,attachments}));
+    else checked(await client.from('messages').insert({conversation_id:id,author_email:myEmail,author_name:nick||'Гость',text,attachments}));
+    msgr.files.delete(id);
     if(draft!==null){
       if(msgr.drafts.get(id)===draft)msgr.drafts.delete(id);
       if(msgr.active===id&&$('#msgrT').value===draft)$('#msgrT').value='';
@@ -1249,36 +1261,71 @@ async function postMessage(text,{draft=null}={}){
     messageStatus('Отправлено',false,id);
     if(msgr.active===id)await openConv(id,{refresh:true,follow:true});
     return true;
-  }catch(e){messageStatus(draft===null?'Стикер не отправлен. Попробуй ещё раз.':'Не удалось отправить. Текст сохранён — попробуй ещё раз.',true,id);return false}
+  }catch(e){messageStatus('Не удалось отправить. Текст и файлы сохранены — попробуй ещё раз.',true,id);return false}
   finally{msgr.sending.delete(id);updateComposer()}
 }
 $('#msgrForm').onsubmit=async e=>{e.preventDefault();
   const draft=$('#msgrT').value;msgr.drafts.set(msgr.active,draft);await postMessage(draft.trim(),{draft});
 };
-// панель стикеров: все персонажи + базовые эмодзи
-function stickerPanel(){
-  const ch=Object.keys(CHARS).map(c=>{const svg=CHARS[c](),name=(/aria-label="([^"]+)"/.exec(svg)||[])[1]||'герой';return `<button type="button" class="stk-b" data-stk="${c}" aria-label="Стикер: ${esc(name)}"><span class="mava">${svg}</span></button>`}).join('');
-  const em=STICKER_EMOJI.map(e=>`<button type="button" class="stk-b" data-stk="emoji:${e}" aria-label="Стикер: ${e}">${e}</button>`).join('');
-  return `<div class="stk-hint">Герои клуба — как стикеры:</div><div class="stk-row">${ch}</div><div class="stk-row">${em}</div>`;
-}
-const stkP=$('#stkPanel');
-$('#stkBtn').onclick=()=>{if(stkP.hidden){stkP.innerHTML=stickerPanel();stkP.hidden=false}else stkP.hidden=true;$('#stkBtn').setAttribute('aria-expanded',String(!stkP.hidden))};
-stkP.addEventListener('click',async e=>{const b=e.target.closest('[data-stk]');if(!b)return;const id=msgr.active;
-  if(await sendSticker(b.dataset.stk)&&msgr.active===id){stkP.hidden=true;$('#stkBtn').setAttribute('aria-expanded','false')}
+$('#chatFind').onclick=()=>{$('#chatSearchRow').hidden=!$('#chatSearchRow').hidden;if(!$('#chatSearchRow').hidden)$('#chatSearch').focus();else{$('#chatSearch').value='';renderMsgs(msgr.rows)}};
+$('#chatSearchClose').onclick=()=>{$('#chatSearchRow').hidden=true;$('#chatSearch').value='';renderMsgs(msgr.rows);$('#chatFind').focus()};
+$('#chatSearch').oninput=()=>renderMsgs(msgr.rows);
+document.querySelectorAll('[data-chat-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#chatProfile').onclick=()=>{if(!SB)return;$('#chatNick').value=msgr.mem.get(myEmail)?.nickname||'';$('#chatNickStatus').textContent='';$('#chatNickDialog').showModal()};
+$('#chatNickForm').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('[type=submit]');if(button.disabled||!SB)return;button.disabled=true;try{
+ const value=$('#chatNick').value.trim()||null;
+ checked(await SB.from('members').update({nickname:value}).eq('email',myEmail).select('email,nickname').single());
+ await membersMap();await loadConvs();await refreshActive();$('#chatNickDialog').close();
+ }catch(e){$('#chatNickStatus').textContent='Не удалось сохранить никнейм. Попробуй ещё раз.'}finally{button.disabled=false}};
+$('#msgrMsgs').addEventListener('click',async e=>{
+ const del=e.target.closest('[data-delete-message]'),file=e.target.closest('[data-chat-file]');
+ if(del){const r=msgr.rows.find(r=>String(r.id)===del.dataset.deleteMessage);if(!r||!SB)return;msgr.deleteTarget={scope:msgr.active,row:r};$('#chatDeleteAll').hidden=!ownMessage(r);$('#chatDeleteAll').textContent=msgr.active==='all'?'У всех участников':(msgr.convs.find(c=>c.id===msgr.active)?.kind==='dm'?'У меня и собеседника':'У всех участников');$('#chatDeleteStatus').textContent='';$('#chatDeleteDialog').showModal()}
+ if(file){const r=msgr.rows.find(r=>String(r.id)===file.dataset.chatMessage),a=r?.attachments?.[Number(file.dataset.chatFile)];if(a&&SB)await openChatFile(a)}
 });
-async function sendSticker(code){
-  const text='::sticker::'+code;if(!parseSticker(text))return false;return postMessage(text);
+async function deleteChatMessage(everyone){
+ const target=msgr.deleteTarget,client=SB;if(!target||!client)return;
+ if(everyone&&!ownMessage(target.row))return;
+ const buttons=$('#chatDeleteDialog').querySelectorAll('button');if(buttons[0].disabled)return;buttons.forEach(b=>b.disabled=true);
+ try{
+  if(everyone){
+    const table=target.scope==='all'?'chat':'messages';let q=client.from(table).delete().eq('id',target.row.id).eq('author_email',myEmail);
+    if(table==='messages')q=q.eq('conversation_id',target.scope);
+    checked(await q);
+  }else checked(await client.from('message_hides').insert({scope:target.scope,message_id:target.row.id}));
+  $('#chatDeleteDialog').close();if(msgr.active===target.scope)await refreshActive();
+ }catch(e){$('#chatDeleteStatus').textContent='Не получилось удалить сообщение. Попробуй ещё раз.'}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+$('#chatDeleteSelf').onclick=()=>deleteChatMessage(false);
+$('#chatDeleteAll').onclick=()=>deleteChatMessage(true);
+let chatMediaUrl='',chatMediaSequence=0;
+$('#chatMediaDialog').addEventListener('close',()=>{chatMediaSequence++;if(chatMediaUrl)URL.revokeObjectURL(chatMediaUrl);chatMediaUrl='';$('#chatMediaContent').replaceChildren()});
+async function openChatFile(a){
+ const seq=++chatMediaSequence,dialog=$('#chatMediaDialog'),content=$('#chatMediaContent');
+ $('#chatMediaTitle').textContent=a.name;content.textContent='Загружаю файл…';dialog.showModal();
+ try{
+  const blob=checked(await SB.storage.from('chat-files').download(a.path));
+  if(seq!==chatMediaSequence||!dialog.open)return;
+  // Only vetted MIME types are ever rendered; arbitrary files are downloads.
+  const type=safeMedia(a.type)?a.type:'application/octet-stream';
+  chatMediaUrl=URL.createObjectURL(new Blob([blob],{type}));content.replaceChildren();
+  if(safeMedia(a.type)){
+   const tag=a.type.startsWith('image/')?'img':a.type.startsWith('video/')?'video':'audio',media=document.createElement(tag);media.src=chatMediaUrl;
+   if(tag==='img')media.alt=a.name;else{media.controls=true;media.preload='metadata'}content.append(media);
+  }
+  const link=document.createElement('a');link.className='mini chat-download';link.href=chatMediaUrl;link.download=a.name;link.textContent='Скачать · '+fileSize(a.size);content.append(link);
+ }catch(e){if(seq===chatMediaSequence)content.textContent='Файл недоступен. Возможно, сообщение удалено.'}
 }
 $('#convList').addEventListener('click',e=>{const v=e.target.closest('.mv');if(v&&v.dataset.cid)openConv(v.dataset.cid)});
-$('#convBack').onclick=()=>{$('#msgr').classList.add('list-mode');const active=$('#convList .mv.on');if(active)active.focus({preventScroll:true})};
+$('#convBack').onclick=()=>{window.chatVoice?.cancel();$('#msgr').classList.add('list-mode');const active=$('#convList .mv.on');if(active)active.focus({preventScroll:true})};
 // --- адресная книга: личный диалог или группа в любом составе
 function pickRows(mode,query=''){
   const q=query.trim().toLocaleLowerCase('ru-RU');
-  const rows=[...msgr.mem.values()].filter(m=>(m.email||'').toLowerCase()!==myEmail && (!q||String(m.name||m.email).toLocaleLowerCase('ru-RU').includes(q))).sort((a,b)=>String(a.name||a.email).localeCompare(String(b.name||b.email),'ru'))
-    .map(m=>{const ava=m.char&&CHARS[m.char]?`<span class="mava">${CHARS[m.char]()}</span>`:`<span class="mava mava-x">${uiIcon('user')}</span>`;
+  const rows=[...msgr.mem.values()].filter(m=>(m.email||'').toLowerCase()!==myEmail && (!q||[m.name,m.nickname].filter(Boolean).join(' ').toLocaleLowerCase('ru-RU').includes(q))).sort((a,b)=>memberName(a).localeCompare(memberName(b),'ru'))
+    .map(m=>{const ava=portrait(m);
       return mode==='dm'
-        ?`<button class="pick-person" type="button" data-em="${esc(m.email)}">${ava}<span><b>${esc(m.name||m.email)}</b><small>${esc(window.clubLife?.presence(m)||'Статус неизвестен')}</small></span></button>`
-        :`<label><input type="checkbox" value="${esc(m.email)}">${ava}<span><b>${esc(m.name||m.email)}</b></span></label>`;
+        ?`<button class="pick-person" type="button" data-em="${esc(m.email)}">${ava}<span><b>${esc(memberName(m))}</b><small>${esc(window.clubLife?.presence(m)||'Статус неизвестен')}</small></span></button>`
+        :`<label><input type="checkbox" value="${esc(m.email)}">${ava}<span><b>${esc(memberName(m))}</b></span></label>`;
     });
   return rows.join('')||(q?'<small>Никого не нашли. Попробуй другое имя.</small>':'<small>Пока нет других участников клуба</small>');
 }
@@ -2001,13 +2048,13 @@ async function startClub(session){
  started=true;
  const email=session.user.email?.toLowerCase();
  try {
-  const {data:me,error}=await SB.from('members').select('name').eq('email',email).maybeSingle();
+  const {data:me,error}=await SB.from('members').select('name,nickname').eq('email',email).maybeSingle();
   if(error)throw error;
-  if(!me){
+  if(!me||isDemoMember({...me,email})){
     gateState('login');showGate('Этой почты пока нет в списке жильцов. Попроси организатора добавить тебя.');
     await SB.auth.signOut({scope:'local'});started=false;return;
   }
-  myEmail=email;nick=me.name||email;
+  myEmail=email;nick=me.nickname||me.name||email;
   $('#user').textContent=nick;$('#out').hidden=false;
   gate.hidden=true;document.documentElement.classList.remove('auth-open');
   appReady();subscribeClub();clubLife.start();
@@ -2086,7 +2133,7 @@ function submitHandledForm(form){
   if(!form.noValidate&&!form.reportValidity())return;
   form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
 }
-$('#out').onclick=async()=>{try{await Promise.race([window.stopHousePush?.(),new Promise(resolve=>setTimeout(resolve,3000))])}catch{}if(SB)await SB.auth.signOut({scope:'local'});location.reload()};
+$('#out').onclick=async()=>{window.chatVoice?.cancel();try{await Promise.race([window.stopHousePush?.(),new Promise(resolve=>setTimeout(resolve,3000))])}catch{}if(SB)await SB.auth.signOut({scope:'local'});location.reload()};
 [$('#msgrForm'),$('#evForm'),$('#hpForm'),$('#fdForm'),$('#rcForm'),$('#bdForm'),$('#chForm')].forEach(form=>{
   form.addEventListener('click',e=>{
     const button=e.target.closest('button');
@@ -2098,7 +2145,8 @@ function subscribeClub(){if(liveChannel)return;
  const live=fn=>payload=>{if(myEmail)fn(payload)};
   liveChannel=SB.channel('df')
     .on('postgres_changes',{event:'*',schema:'public',table:'chat'},live(p=>{clubLife.message(p,true);if(msgr.active==='all')refreshActive()}))
-    .on('postgres_changes',{event:'*',schema:'public',table:'messages'},live(p=>{clubLife.message(p,false);if(p.new&&p.new.conversation_id===msgr.active)refreshActive()}))
+    .on('postgres_changes',{event:'*',schema:'public',table:'messages'},live(p=>{clubLife.message(p,false);if(p.eventType==='DELETE'||p.new?.conversation_id===msgr.active)refreshActive()}))
+    .on('postgres_changes',{event:'*',schema:'public',table:'message_hides'},live(()=>refreshActive()))
     .on('postgres_changes',{event:'*',schema:'public',table:'message_reactions'},live(()=>{if(msgr.active!=='all')refreshActive()}))
     .on('postgres_changes',{event:'*',schema:'public',table:'conversations'},live(()=>refreshConvs()))
     .on('postgres_changes',{event:'*',schema:'public',table:'conversation_members'},live(()=>refreshConvs()))
@@ -2113,7 +2161,7 @@ function subscribeClub(){if(liveChannel)return;
     .on('postgres_changes',{event:'*',schema:'public',table:'receipts'},live(()=>clubFinance.load()))
     .on('postgres_changes',{event:'*',schema:'public',table:'challenges'},live(()=>clubSocial.load()))
     .on('postgres_changes',{event:'*',schema:'public',table:'challenge_join'},live(()=>clubSocial.load()))
-    .on('postgres_changes',{event:'*',schema:'public',table:'members'},live(()=>{membersMap();clubSocial.load();clubFinance.load()}))
+    .on('postgres_changes',{event:'*',schema:'public',table:'members'},live(()=>{membersMap().then(()=>loadConvs()).then(()=>refreshActive()).catch(()=>{});clubSocial.load();clubFinance.load()}))
     .on('postgres_changes',{event:'*',schema:'public',table:'club_wishes'},live(()=>clubWishes.load()))
     .on('postgres_changes',{event:'*',schema:'public',table:'club_lights'},live(p=>clubLife.light(p.new)))
     .subscribe(status=>clubLife.connection(status));
@@ -2132,10 +2180,12 @@ if(matchMedia('(hover:hover)').matches){
 new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains('ev')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)n.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)',delay:[...n.parentNode.children].indexOf(n)*80,fill:'backwards'})}))).observe($('#evList'),{childList:true});
 (()=>{const w=document.querySelector('.scene-wrap');if(w)w.scrollLeft=(w.scrollWidth-w.clientWidth)/2})();
 </script>
-<script src="house.js?v=retro-ux2"></script>
+<script src="chat-portraits.js?v=1"></script>
+<script src="chat-voice.js?v=1"></script>
+<script src="house.js?v=retro-ux5"></script>
 <script src="club-nav.js?v=retro-ux1"></script>
 <script src="wishes.js?v=house2"></script>
 <script src="signals.js?v=retro-ux1"></script>
-<script src="living.js?v=retro-ux3"></script>
+<script src="living.js?v=retro-ux4"></script>
 <script>boot()</script></body>
 </html>

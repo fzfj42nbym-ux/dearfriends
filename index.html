@@ -1995,7 +1995,7 @@ emailForm.onsubmit=async e=>{
   if(error)throw error;
   otpEmail=email;nextSend=Date.now()+60000;
   emailForm.hidden=true;otpForm.hidden=false;otpCode.focus();
-  uiStatus('#gtMsg','Письмо отправлено. Введи код здесь или открой ссылку в браузере.',false,'check');
+  uiStatus('#gtMsg','Введи здесь код из последнего письма. На другом устройстве запроси отдельный код.',false,'check');
  }catch(error){
   const messages={
    over_email_send_rate_limit:'Почтовый сервис исчерпал лимит. Письмо не отправлено. Повтори через час или свяжись с организатором.',

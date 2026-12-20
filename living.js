@@ -1,11 +1,11 @@
 // Only members with an active, visible page refresh their apartment lights.
 window.clubLife=(()=>{
- const scene=$('.buildingBody'),viewer=$('#homeVisit');
+ const statusBar=$('#residence .buildingBar'),viewer=$('#homeVisit');
  const lights=new Map(),unread=new Map();
- let today=[],current=[],connected=false,lastDay='',running=false;
+ let today=[],current=[],connected=false,lastDay='',running=false,lightsLoaded=false;
  const hub=document.createElement('button');
  hub.type='button';hub.id='neighbors';hub.setAttribute('aria-haspopup','dialog');
- scene.append(hub);
+ statusBar.prepend(hub);
  const panel=document.createElement('dialog');
  panel.id='doorphone';panel.setAttribute('aria-label','Соседи');
  panel.innerHTML='<header class="visitHead">'+dfIcon('home')+'<strong>Домофон</strong><button aria-label="Закрыть">×</button></header><div class="neighbors"></div>';
@@ -18,6 +18,7 @@ window.clubLife=(()=>{
  });
  hub.onclick=()=>{update();panel.showModal()};
  const hot=m=>Date.now()-(lights.get(m?.email)||0)<90000;
+ const presence=m=>!m||!lightsLoaded&&!hot(m)?'Статус неизвестен':hot(m)?'● Дома':'Не в сети';
  const byChar=id=>msgr.mem.get(msgr.charOf?.get(id));
  const celebrate=m=>m&&today.some(b=>b.email===m.email);
  function chatButton(m){
@@ -26,7 +27,7 @@ window.clubLife=(()=>{
    b.onclick=async()=>{
      if(viewer.open)viewer.close();
      if(panel.open)panel.close();
-     await charToDm(m.char);
+     if(await startDm(m.email))openSection('chat');
    };
    return b;
  }
@@ -44,8 +45,8 @@ window.clubLife=(()=>{
    update();
  }
  function update(){
-   const people=[...msgr.mem.values()].filter(m=>m.char);
-   const count=people.filter(hot).length;
+   const people=[...msgr.mem.values()];
+   const count=people.filter(m=>m.char&&hot(m)).length;
    const total=[...unread.values()].reduce((s,r)=>s+r.count,0);
    hub.innerHTML=dfIcon('home')+'<span>Дома · '+count+'</span>'+(total?'<b>✉ '+total+'</b>':'')+(today.length?'<b>🎂</b>':'');
    hub.title='Домофон · кто дома, сообщения и выбор месяца';
@@ -57,7 +58,7 @@ window.clubLife=(()=>{
    }
    for(const el of viewer.querySelectorAll('[data-light]')){
      const m=byChar(el.dataset.light);
-     el.textContent=(hot(m)?' ● дома':'')+(celebrate(m)?' · день рождения':'');
+     el.textContent=(m?' '+presence(m):'')+(celebrate(m)?' · день рождения':'');
    }
    const list=panel.querySelector('.neighbors');
    if(panel.open&&document.activeElement?.closest('.neighbors'))return;
@@ -70,7 +71,7 @@ window.clubLife=(()=>{
    }
    for(const m of people){
      const line=document.createElement('div');
-     line.innerHTML=AVA(m.email)+'<span>'+esc(m.name)+(m.email===myEmail?' · ты':'')+(celebrate(m)?' 🎂':'')+'</span><small class="'+(hot(m)?'online':'')+'">'+(hot(m)?'● дома':'не в сети')+'</small>';
+     line.innerHTML=AVA(m.email)+'<span>'+esc(m.name)+(m.email===myEmail?' · ты':'')+(celebrate(m)?' 🎂':'')+'</span><small class="'+(hot(m)?'online':'')+'">'+presence(m)+'</small>';
      if(m.email!==myEmail)line.append(chatButton(m));
      list.append(line);
    }
@@ -119,7 +120,7 @@ window.clubLife=(()=>{
      const res=await SB.from('club_lights').upsert({owner:myEmail},{onConflict:'owner'});
      if(res.error)throw res.error;
      const rows=checked(await SB.from('club_lights').select('owner,touched'));
-     for(const r of rows||[])lights.set(r.owner,Date.parse(r.touched));
+     lights.clear();for(const r of rows||[])lights.set(r.owner,Date.parse(r.touched));lightsLoaded=true;
      const day=homeCalendar().today;
      if(lastDay&&day!==lastDay){clubSocial.load();loadEvents();renderHomeMonth()}
      lastDay=day;
@@ -147,5 +148,5 @@ window.clubLife=(()=>{
  }
  function roster(){clubWishes.roster();if(viewer.open)visit(current);update()}
  update();
- return {start,roster,light,visit,message,reading,birthdays,connection,greet:()=>birthdays(today)};
+ return {start,roster,light,visit,message,reading,birthdays,connection,presence,greet:()=>birthdays(today)};
 })();

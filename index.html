@@ -721,7 +721,7 @@ html.fx .hero h1 span{animation:none;opacity:1;transform:none}
 html.fx .hero h1 .grad{background:none;animation:none}
 html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),var(--c));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 6s linear infinite}
 </style>
-<link rel="stylesheet" href="house.css"><link rel="stylesheet" href="polish.css?v=push2"></head>
+<link rel="stylesheet" href="house.css"><link rel="stylesheet" href="polish.css?v=push2"><link rel="stylesheet" href="retro-ux.css?v=3"></head>
 <body>
 <!-- Общие иконки: локальный SVG, единая сетка 24 × 24. -->
 <svg class="icon-defs" data-stroke-width="1.8" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
@@ -832,7 +832,6 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
   <div id="expenses"></div><button class="mini" id="spend">Записать расход из фонда</button>
   <div class="events club-finance-list" id="fdList"></div>
 </div></section>
-<section id="sticker-studio" data-future-section data-section-title="Мастерская стикеров" data-section-icon="sticker" hidden><div class="future-placeholder"><div class="future-welcome"><span class="future-feature-icon"><svg class="ui-icon" data-icon="sticker" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-sticker"></use></svg></span><span class="future-badge">Скоро</span><h3>Раздел готовим</h3><p>Здесь можно будет собирать свои стикеры с героями клуба.</p></div><div class="future-plan"><h4>Что здесь появится</h4><ul><li><svg class="ui-icon" data-icon="clock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-clock"></use></svg><span>Выбор любимого героя</span></li><li><svg class="ui-icon" data-icon="clock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-clock"></use></svg><span>Эмоции и детали</span></li><li><svg class="ui-icon" data-icon="clock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-clock"></use></svg><span>Свои стикеры для чата</span></li></ul></div></div></section>
 <section id="receipts" data-future-section data-section-title="Чеки" data-section-icon="photo" hidden><div class="club-feature">
 
   <div class="club-section-head"><div><p class="home-eyebrow">ОБЩИЕ ПОКУПКИ БЕЗ ПУТАНИЦЫ</p><h3>Чеки</h3><p>Сохраняй общие покупки и смотри, кто сколько внёс.</p></div><button class="mini icon-action" type="button" data-club-finance-action="refresh"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-clock"></use></svg><span>Обновить</span></button></div>
@@ -864,7 +863,7 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 <dialog class="lib-dialog" id="libAddDialog" aria-labelledby="libAddHeading" data-lenis-prevent><div class="lib-dialog-head"><h3 id="libAddHeading">Добавим на полку?</h3><button class="icon-action mini" id="libAddClose" type="button" aria-label="Закрыть добавление"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg></button></div><p class="lib-sub">То самое, о чём стоит рассказать друзьям.</p><form id="libAddForm"><div class="lib-fields"><label>Что это<select id="libType"><option value="movie">Фильм</option><option value="series">Сериал</option><option value="book">Книга</option><option value="game">Игра</option></select></label><label>Жанр<input id="libGenre" maxlength="40" placeholder="Например, фантастика"></label></div><label>Название<input id="libTitle" required maxlength="120" placeholder="Как называется?"></label><label>Автор / режиссёр / студия<input id="libCreator" maxlength="120" placeholder="Кто придумал"></label><label>Почему стоит попробовать<textarea id="libBlurb" maxlength="600" rows="3" placeholder="Пара слов без спойлеров"></textarea></label><div class="lib-fields"><label><span id="libDurationLabel">Минут на фильм</span><input id="libDuration" type="number" min="1" max="10000" placeholder="Необязательно"></label><label>Игроков от<input id="libMinPlayers" type="number" min="1" max="30" placeholder="2"></label><label>до<input id="libMaxPlayers" type="number" min="1" max="30" placeholder="6"></label></div><label class="lib-share"><input id="libShareable" type="checkbox">У меня есть экземпляр книги / игры — могу дать друзьям</label><button class="icon-action btn" id="libAddSave" type="button"><svg class="ui-icon" data-icon="plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-plus"></use></svg><span>Добавить в библиотеку</span></button><p class="lib-message" id="libAddMsg" role="status" aria-live="polite"></p></form></dialog>
 <section id="chat"><h2 class="rv section-title"><span class="section-icon"><svg class="ui-icon" data-icon="chat" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-chat"></use></svg></span><span>Чат</span></h2>
 <div class="msgr rv list-mode" id="msgr">
-<aside class="msgr-side"><div class="msgr-head"><b>Чаты</b><span><button class="icon-action mini" id="newDm" type="button"><svg class="ui-icon" data-icon="message-plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-message-plus"></use></svg><span>диалог</span></button><button class="icon-action mini" id="newGrp" type="button"><svg class="ui-icon" data-icon="users" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-users"></use></svg><span>группа</span></button></span></div><span class="ui-field msgr-search-field"><svg class="ui-icon" data-icon="search" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-search"></use></svg><input class="msgr-search" id="convSearch" type="search" placeholder="Найти чат…" aria-label="Поиск по чатам" autocomplete="off"></span><div class="msgr-list" id="convList" aria-label="Переписки"></div></aside>
+<aside class="msgr-side"><div class="msgr-head"><b>Чаты</b><span><button class="icon-action mini" id="newDm" type="button"><svg class="ui-icon" data-icon="message-plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-message-plus"></use></svg><span>Написать другу</span></button><button class="icon-action mini" id="newGrp" type="button"><svg class="ui-icon" data-icon="users" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-users"></use></svg><span>группа</span></button></span></div><span class="ui-field msgr-search-field"><svg class="ui-icon" data-icon="search" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-search"></use></svg><input class="msgr-search" id="convSearch" type="search" placeholder="Найти чат…" aria-label="Поиск по чатам" autocomplete="off"></span><div class="msgr-list" id="convList" aria-label="Переписки"></div></aside>
 <div class="msgr-main"><div class="msgr-head"><button class="icon-action mini" id="convBack" type="button"><svg class="ui-icon" data-icon="back" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-back"></use></svg><span>чаты</span></button><b id="convTitle">—</b></div>
 <div id="msgrMsgs" role="region" aria-label="Сообщения" tabindex="0"></div>
 <div id="stkPanel" hidden></div>
@@ -886,7 +885,7 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 </form>
 <p class="note" id="gtMsg" role="status"></p>
 </div></div>
-<div class="pick" id="pickDm"><form onsubmit="return false"><b>Кому напишем?</b><div class="pick-list" id="pickDmList"></div><button class="icon-action mini" type="button" id="pickDmClose" style="align-self:flex-start"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg><span>закрыть</span></button></form></div>
+<div class="pick" id="pickDm"><form onsubmit="return false"><b>Написать другу</b><p class="pick-hint">Сообщение сохранится в личном чате, даже если друг не в сети.</p><input id="pickDmSearch" type="search" placeholder="Найти друга…" aria-label="Поиск по друзьям" autocomplete="off"><div class="pick-list" id="pickDmList"></div><button class="icon-action mini" type="button" id="pickDmClose" style="align-self:flex-start"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg><span>закрыть</span></button></form></div>
 <div class="pick" id="pickGrp"><form id="pickGrpF"><b>Новая группа</b><input id="grpT" placeholder="Название группы" aria-label="Название группы" maxlength="80" required><div class="pick-list" id="pickGrpList"></div><p class="note" id="pickGrpStatus" role="status"></p><button class="btn icon-action" type="submit" style="margin:4px 0 0"><svg class="ui-icon" data-icon="users" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-users"></use></svg><span>Создать группу</span></button><button class="icon-action mini" type="button" id="pickGrpClose"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg><span>закрыть</span></button></form></div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -910,7 +909,7 @@ function syncOverlayBackground(){
   $('#homeDashboard').inert=blocked;$('#mainNav').inert=blocked;
 }
 function usableFocus(node){return node&&node.isConnected&&!node.closest('[hidden],[inert]')&&node.getClientRects().length}
-function restoreSectionFocus(trigger){requestAnimationFrame(()=>{const replacement=trigger?.dataset?.homeLibraryKind?[...document.querySelectorAll('[data-home-library-kind]')].find(button=>button.dataset.homeLibraryKind===trigger.dataset.homeLibraryKind):null;const fallback=usableFocus(replacement)?replacement:$('#mainNav .logo');(usableFocus(trigger)?trigger:fallback).focus({preventScroll:true})})}
+function restoreSectionFocus(trigger){requestAnimationFrame(()=>{const replacement=trigger?.dataset?.homeLibraryKind?[...document.querySelectorAll('[data-home-library-kind]')].find(button=>button.dataset.homeLibraryKind===trigger.dataset.homeLibraryKind):null;const fallback=usableFocus(replacement)?replacement:(trigger?.closest('#clubStartPanel')&&usableFocus($('#clubStart'))?$('#clubStart'):$('#mainNav .logo'));(usableFocus(trigger)?trigger:fallback).focus({preventScroll:true})})}
 function canWriteNavigation(){return !document.documentElement.hasAttribute('data-demo-preview')&&!document.URL.startsWith('about:')}
 function openSection(id,trigger=null,{history:writeHistory=true}={}){
   id=resolveSectionId(id);
@@ -1273,16 +1272,18 @@ async function sendSticker(code){
 $('#convList').addEventListener('click',e=>{const v=e.target.closest('.mv');if(v&&v.dataset.cid)openConv(v.dataset.cid)});
 $('#convBack').onclick=()=>{$('#msgr').classList.add('list-mode');const active=$('#convList .mv.on');if(active)active.focus({preventScroll:true})};
 // --- адресная книга: личный диалог или группа в любом составе
-function pickRows(mode){
-  const rows=[...msgr.mem.values()].filter(m=>(m.email||'').toLowerCase()!==myEmail)
+function pickRows(mode,query=''){
+  const q=query.trim().toLocaleLowerCase('ru-RU');
+  const rows=[...msgr.mem.values()].filter(m=>(m.email||'').toLowerCase()!==myEmail && (!q||String(m.name||m.email).toLocaleLowerCase('ru-RU').includes(q))).sort((a,b)=>String(a.name||a.email).localeCompare(String(b.name||b.email),'ru'))
     .map(m=>{const ava=m.char&&CHARS[m.char]?`<span class="mava">${CHARS[m.char]()}</span>`:`<span class="mava mava-x">${uiIcon('user')}</span>`;
       return mode==='dm'
-        ?`<button class="pick-person" type="button" data-em="${esc(m.email)}">${ava}<span><b>${esc(m.name||m.email)}</b></span></button>`
+        ?`<button class="pick-person" type="button" data-em="${esc(m.email)}">${ava}<span><b>${esc(m.name||m.email)}</b><small>${esc(window.clubLife?.presence(m)||'Статус неизвестен')}</small></span></button>`
         :`<label><input type="checkbox" value="${esc(m.email)}">${ava}<span><b>${esc(m.name||m.email)}</b></span></label>`;
     });
-  return rows.join('')||'<small>Пока нет других участников клуба</small>';
+  return rows.join('')||(q?'<small>Никого не нашли. Попробуй другое имя.</small>':'<small>Пока нет других участников клуба</small>');
 }
-$('#newDm').onclick=()=>{if(!SB)return;$('#pickDmList').innerHTML=pickRows('dm');$('#pickDm').classList.add('on')};
+$('#newDm').onclick=()=>{if(!SB)return;$('#pickDmSearch').value='';$('#pickDmList').innerHTML=pickRows('dm');$('#pickDm').classList.add('on');$('#pickDmSearch').focus()};
+$('#pickDmSearch').addEventListener('input',e=>{$('#pickDmList').innerHTML=pickRows('dm',e.target.value)});
 $('#pickDmClose').onclick=()=>$('#pickDm').classList.remove('on');
 $('#pickDmList').onclick=async e=>{const button=e.target.closest('[data-em]');if(!button)return;
   button.disabled=true;try{if(await startDm(button.dataset.em))$('#pickDm').classList.remove('on')}finally{button.disabled=false}};
@@ -2131,10 +2132,10 @@ if(matchMedia('(hover:hover)').matches){
 new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains('ev')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)n.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)',delay:[...n.parentNode.children].indexOf(n)*80,fill:'backwards'})}))).observe($('#evList'),{childList:true});
 (()=>{const w=document.querySelector('.scene-wrap');if(w)w.scrollLeft=(w.scrollWidth-w.clientWidth)/2})();
 </script>
-<script src="house.js?v=house2"></script>
-<script src="club-nav.js?v=11"></script>
+<script src="house.js?v=retro-ux2"></script>
+<script src="club-nav.js?v=retro-ux1"></script>
 <script src="wishes.js?v=house2"></script>
-<script src="signals.js?v=house2"></script>
-<script src="living.js?v=house2"></script>
+<script src="signals.js?v=retro-ux1"></script>
+<script src="living.js?v=retro-ux3"></script>
 <script>boot()</script></body>
 </html>

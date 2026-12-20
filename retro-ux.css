@@ -1,0 +1,101 @@
+/* Retro PC chrome, contemporary usability. Keeps the illustration untouched. */
+html:root[data-style=house],html:root[data-style=house] body{
+ --bg:#f1eee5;--chrome:#f1eee5;--card:#fffdf7;--fg:#1b2b40;--mut:#46566b;
+ --line:#9ca8b5;--a:#a03831;--b:#28558c;--c:#30694e;
+ --bar:linear-gradient(#4673a7 0%,#345e91 10%,#244b7b 100%);
+ --retro-selection:#dce9f7;--retro-focus:#eeba54;--retro-shadow:#142b4650;
+}
+[data-style=house] #mainNav{gap:14px;padding-block:6px;min-height:60px}
+[data-style=house] #mainNav #sectionNav.club-tools{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;position:relative;align-items:stretch;
+ max-width:860px;margin-inline:auto;
+}
+[data-style=house] #mainNav #sectionNav.club-tools>a,
+[data-style=house] #mainNav #clubStart{
+ grid-column:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+ min-width:0;width:auto;height:auto;min-height:48px;padding:5px 3px;margin:0;
+ font:600 13px/1.15 Tahoma,Arial,sans-serif;letter-spacing:0;border:1px solid transparent;
+ border-radius:4px;color:#fff;text-shadow:none;background:transparent;cursor:pointer;
+}
+[data-style=house] #mainNav #clubStart{background:#193e6d44;border-color:#acc4e480}
+[data-style=house] #mainNav #clubStart[aria-expanded=true],[data-style=house] #mainNav #sectionNav.club-tools>a:hover{background:#ffffff24;border-color:#dbe8f9}
+.start-symbol{font:bold 23px/20px Tahoma,sans-serif}
+[data-style=house] #clubStartPanel[hidden]{display:none!important}
+[data-style=house] #clubStartPanel{
+ position:absolute;z-index:45;right:0;top:calc(100% + 6px);width:min(310px,86vw);text-align:left;
+ border:2px solid #244b7b;border-radius:6px;padding:0 6px 6px;background:var(--chrome);color:var(--fg);
+ box-shadow:0 8px 26px var(--retro-shadow);
+}
+.start-heading{margin:0 -6px 6px;padding:9px 12px;color:white;background:var(--bar);font-size:14px;font-weight:bold}
+.start-group h3{margin:8px 8px 4px;color:var(--mut);font:700 12px/1.25 Tahoma,Arial,sans-serif}
+[data-style=house] #mainNav #sectionNav.club-tools #clubStartPanel a{
+ display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;
+ min-height:44px;width:100%;margin:0;padding:7px 10px;color:var(--fg);text-shadow:none;
+ font:600 14px/1.2 Tahoma,Arial,sans-serif;background:transparent;border:1px solid transparent;border-radius:3px;
+}
+[data-style=house] #clubStartPanel .nav-label{display:inline}
+[data-style=house] #clubStartPanel .nav-mobile-label{display:none}
+[data-style=house] #mainNav #sectionNav.club-tools #clubStartPanel a:is(:hover,:focus-visible){background:var(--retro-selection);border-color:#8ba9ca}
+[data-style=house] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #b06b14;outline-offset:2px}
+[data-style=house] #mainNav :is(button,a):focus-visible{outline-color:var(--retro-focus)}
+[data-style=house] #mainNav #clubStartPanel a:focus-visible{outline-color:#28558c;outline-offset:-2px}
+[data-style=house] #sectionWindowBody :is(input:not([type=checkbox],[type=radio]),select,textarea),[data-style=house] #gate input{font-size:16px;min-height:44px}
+[data-style=house] #sectionWindowBody :is(.btn,button[type=submit]),[data-style=house] #gate .btn{min-height:44px}
+[data-style=house] .section-window-head{min-height:48px;padding:5px 8px}
+[data-style=house] .section-window-head #sectionWindowClose{width:auto;min-width:44px;min-height:38px;display:flex;gap:6px;padding:4px 9px;font:600 13px Tahoma,Arial,sans-serif}
+[data-style=house] #sectionWindowClose span{display:inline}
+[data-style=house] #sectionWindowTitle{font-size:16px;line-height:1.2}
+[data-style=house] #mainNav #accountNav #pushBell{min-width:44px;min-height:44px}
+@media(max-width:800px){
+ [data-style=house] #mainNav{min-height:54px;padding:4px 10px}
+ [data-style=house] #mainNav #sectionNav.club-tools{position:fixed;inset:auto 0 0;max-width:none;gap:2px;padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));background:var(--chrome);border-top:1px solid #8296b1}
+ [data-style=house] #mainNav #sectionNav.club-tools>a,[data-style=house] #mainNav #clubStart{color:var(--fg);font-size:clamp(10px,2.9vw,12px);min-height:52px;padding:4px 1px;line-height:1.2}
+ [data-style=house] #mainNav #clubStart{background:var(--retro-selection);border-color:#8ea7c3}
+ [data-style=house] #mainNav #clubStart[aria-expanded=true]{background:#c2d7ef;border-color:#28558c}
+ [data-style=house] #clubStartPanel{top:auto;bottom:calc(100% + 5px);right:6px;max-height:calc(100dvh - 135px);overflow:auto;overscroll-behavior:contain}
+ [data-style=house] .section-window-head #sectionWindowClose{min-height:44px}
+ [data-style=house] #residence :is(.buildingBar,.lift) button{min-height:44px}
+ [data-style=house] #neighbors{min-height:44px}
+ [data-style=house] #mainNav #sectionNav.club-tools>a:focus-visible{outline-color:#28558c;outline-offset:-2px}
+}
+@media(prefers-reduced-motion:reduce){[data-style=house] #sectionNav *{transition:none!important}}
+
+[data-style=house] .pick-person{min-height:48px;display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid transparent;border-radius:4px}
+[data-style=house] .pick-person:is(:hover,:focus-visible){background:var(--retro-selection);border-color:#8ba9ca}
+[data-style=house] .pick-hint{margin:0;color:var(--mut);font:14px/1.45 Tahoma,Arial,sans-serif}
+[data-style=house] #pickDmSearch{min-height:44px;font-size:16px}
+[data-style=house] #newDm{min-height:40px;padding:6px 10px;color:#fff;background:var(--b);border:1px solid #214986;white-space:nowrap}
+[data-style=house] #newDm .club-pixel-icon{background:var(--card);border-radius:3px;padding:1px}
+@media(max-width:800px){[data-style=house] #newDm{min-height:44px}}
+[data-style=house] #pickDm form{border:2px solid #244b7b;border-radius:6px 6px 2px 2px;background:var(--chrome);color:var(--fg);font-family:Tahoma,Arial,sans-serif;padding:0 12px 12px;box-shadow:0 12px 40px var(--retro-shadow);gap:10px}
+[data-style=house] #pickDm form>b{display:block;margin:0 -12px;padding:12px;background:var(--bar);color:white;font:700 16px/1.3 Tahoma,Arial,sans-serif}
+[data-style=house] #pickDmClose{min-height:44px;background:linear-gradient(#fffefa,#e4e3db);box-shadow:var(--raised);border:1px solid #7d8999;color:var(--fg);border-radius:3px}
+
+/* A slim Windows-style status bar sits below the artwork, above the mobile dock. */
+[data-style=house] #residence>.buildingBody{order:0;min-height:0}
+[data-style=house] #residence>.buildingBar{order:1;display:flex;flex:none;align-items:center;justify-content:flex-end;gap:8px;min-height:39px;padding:4px 10px;border-top:1px solid #aeb8c3;border-bottom:0;box-shadow:inset 0 1px #fff}
+[data-style=house] #residence #who{flex:1;min-width:0;width:auto;margin:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:none}
+[data-style=house] #residence #who:empty{display:none}
+[data-style=house] #residence .systemTray{margin-left:auto;justify-content:flex-end;flex:none}
+[data-style=house] #residence .systemTray time{display:inline}
+[data-style=house] #mainNav #accountNav #out{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;flex:none}
+[data-style=house] #mainNav #accountNav #out[hidden]{display:none}
+[data-style=house] #mainNav #accountNav #outLabel{display:none}
+@media(max-width:800px){
+ [data-style=house] #residence>.buildingBar{padding:3px 6px;min-height:39px}
+ [data-style=house] #residence .buildingBar #who{font-size:12px;max-width:100%}
+ [data-style=house] #residence .buildingBar #visit:not([hidden]){min-height:44px;padding:4px 9px}
+ [data-style=house] #residence .buildingBar #fx{min-height:32px;min-width:32px}
+}
+
+/* Presence belongs on the far left of the taskbar, like a retro status indicator. */
+[data-style=house] #residence .buildingBar #neighbors{
+ position:static;inset:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
+ min-height:34px;padding:4px 10px;margin:0;color:#204632;border:1px solid #6b9674;
+ background:linear-gradient(#e1eddc,#c3d9bd);box-shadow:inset 1px 1px #eff7eb,inset -1px -1px #94b594;
+ font:600 13px/1.2 Tahoma,Arial,sans-serif;white-space:nowrap;border-radius:3px;
+}
+[data-style=house] #residence .buildingBar #neighbors:hover{background:#d6e8d0;border-color:#48764e;color:#173c26}
+[data-style=house] #residence .buildingBar #neighbors:focus-visible{outline:2px solid #315e9a;outline-offset:1px}
+[data-style=house] #residence .buildingBar #neighbors b{background:#a13b30;color:white}
+@media(max-width:800px){[data-style=house] #residence .buildingBar #neighbors{min-height:44px;font-size:12px;padding:4px 8px;gap:4px}}

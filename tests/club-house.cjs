@@ -8,7 +8,8 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  await page.route(/^https?:/,r=>r.abort());
  await page.addInitScript(()=>{
   const a={email:'a@example.invalid',name:'Миша',char:'misha'},b={email:'b@example.invalid',name:'Диана',char:'diana'};
-  const data=window.tables={members:[a,b],club_lights:[{owner:b.email,touched:new Date().toISOString()}],club_wishes:[{id:'b',owner:b.email,body:'Книга'}],fund:[{amount:'200.10',by:a.email}],receipts:[{amount:'10.01',from_fund:true,by:b.email},{amount:'50.00',by:a.email}],chat:[],conversation_members:[],conversations:[]};
+  const c={email:'c@example.invalid',name:'Офлайн друг',char:null};
+  const data=window.tables={members:[a,b,c],club_lights:[{owner:b.email,touched:new Date().toISOString()}],club_wishes:[{id:'b',owner:b.email,body:'Книга'}],fund:[{amount:'200.10',by:a.email}],receipts:[{amount:'10.01',from_fund:true,by:b.email},{amount:'50.00',by:a.email}],chat:[],messages:[],conversation_members:[],conversations:[]};
   function from(table){
    let rows=data[table]||[],result=rows;
    const q=new Proxy({}, {get:(_,key)=>{
@@ -24,8 +25,8 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
      if(location.search==='?offline'&&!window.reconnected)throw Error('offline');
      return {data:{session:location.search==='?loggedOut'?null:{user:a}}};
     },signInWithOtp:async()=>window.mockSuccess?(window.sent++,{error:null}):({error:{code:'over_email_send_rate_limit',status:429}}),
-    verifyOtp:async({email,token,type})=>email===a.email&&token==='12345678'&&type==='email'?{data:{session:{user:a}}}:{error:{code:'otp_expired'}}},from,channel:from,rpc:async()=>{
-   data.conversations=[{id:'abc',kind:'dm'}];data.conversation_members=[a,b].map(m=>({email:m.email,conversation_id:'abc'}));return {data:'abc'};
+    verifyOtp:async({email,token,type})=>email===a.email&&token==='12345678'&&type==='email'?{data:{session:{user:a}}}:{error:{code:'otp_expired'}}},from,channel:from,rpc:async(_fn,input)=>{
+   data.conversations=[{id:'abc',kind:'dm'}];data.conversation_members=[a,...[b,c].filter(m=>input?.p_emails?.includes(m.email))].map(m=>({email:m.email,conversation_id:'abc'}));return {data:'abc'};
   }})};
  });
  const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../index.html')).href;
@@ -51,19 +52,37 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  for(const width of [320,390,1366]){
   await page.setViewportSize({width,height:844});
   const links=page.locator('#sectionNav a[href^="#"]');
-  assert.equal(await links.count(),11);
+  assert.equal(await links.count(),10);assert.equal(await page.locator('.lift,[data-level],#sticker-studio,#whole,#closer,#exterior').count(),0);
   assert.equal(await page.locator('#club-room,#clubRoomFrame,[href="#club-room"]').count(),0);
+  assert.equal(await page.locator('#sectionNav > a:visible').count(),5);
+  await page.click('#clubStart');
+  assert.equal(await page.locator('#clubStartPanel a:visible').count(),5);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#clubStartPanel'),false);
+  assert.equal(await page.locator('#clubStart').evaluate(el=>document.activeElement===el),true);
   for(const link of await links.all()){
+   if(!await link.isVisible())await page.click('#clubStart');
    const section=(await link.getAttribute('href')).slice(1);
    await link.click();
    assert.equal(await page.evaluate(()=>appNavigation.active),section);
    await page.click('#sectionWindowClose');
   }
  }
- console.log('PASS OTP, cooldown, 11 sections x 3 widths');
+ console.log('PASS OTP, cooldown, 10 sections x 3 widths');
  await page.setViewportSize({width:390,height:844});
+ assert.equal(await page.locator('#outLabel').isVisible(),false);
+ assert.equal(await page.locator('#who').textContent(),'');
+ assert.equal(await page.locator('#who').isVisible(),false);
+ const bounds=await page.evaluate(()=>({body:document.querySelector('.buildingBody').getBoundingClientRect().bottom,bar:document.querySelector('.buildingBar').getBoundingClientRect().top,dock:document.querySelector('#sectionNav').getBoundingClientRect().top,end:document.querySelector('.buildingBar').getBoundingClientRect().bottom}));
+ assert(bounds.bar>=bounds.body-1&&bounds.end<=bounds.dock+1);
+ await page.click('[data-apt="13"]');assert.equal(await page.locator('#residence').evaluate(el=>el.classList.contains('overview')),false);
+ await page.click('#mainNav .logo');assert.equal(await page.locator('#residence').evaluate(el=>el.classList.contains('overview')),true);
+ const counter=await page.evaluate(()=>({parent:document.querySelector('#neighbors').parentElement.className,left:document.querySelector('#neighbors').getBoundingClientRect().left,bar:document.querySelector('.buildingBar').getBoundingClientRect().left}));
+ assert.equal(counter.parent,'buildingBar');assert(counter.left-counter.bar<16);
+ await page.click('#neighbors');assert.equal(await page.locator('#doorphone').evaluate(el=>el.open),true);await page.click('#doorphone header button');
+ console.log('PASS status bar, icon-only signout, home reset and presence button');
  page.setDefaultTimeout(2800);
- const click=s=>page.locator(s).first().click(),close=()=>click('#sectionWindowClose');
+ const click=async s=>{const target=page.locator(s).first();if(s.startsWith('[href=')&&!await target.isVisible())await page.click('#clubStart');return target.click()},close=()=>click('#sectionWindowClose');
  await click('[href="#chat"]');
  await page.evaluate(async()=>{
   tables.chat=Array.from({length:50},(_,i)=>({id:i,name:'Миша',text:'Сообщение '+i,ts:Date.now()-i}));
@@ -112,15 +131,21 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  await page.selectOption('.wish-book:first-child select','b@example.invalid');
  assert.equal(await page.locator('.sharedList button').count(),0);
  await close();
- await click('[href="#sticker-studio"]');await page.locator('#sticker-studio select').nth(1).selectOption('2');
- await page.locator('#sticker-studio select').nth(2).selectOption('1');
- await click('#sticker-studio button');await page.waitForTimeout(250);
  assert.equal(await page.evaluate(()=>parseSticker('::sticker::mix:misha:2:1')),'mix:misha:2:1');
  assert.equal(await page.evaluate(()=>parseSticker('::sticker::mix:misha:7:1')),null);
- assert.equal(await page.evaluate(()=>appNavigation.active),'chat');
+ await click('[href="#chat"]');await click('#convBack');await click('#newDm');
+ await page.fill('#pickDmSearch','Офлайн');
+ const offline=page.locator('#pickDmList [data-em="c@example.invalid"]');
+ assert.equal(await offline.count(),1);assert.equal(await offline.isEnabled(),true);
+ await offline.click();await page.waitForFunction(()=>msgr.active==='abc');
+ assert.equal(await page.evaluate(()=>tables.conversation_members.some(r=>r.email==='c@example.invalid')),true);
+ assert.equal(await page.evaluate(()=>composeSticker('mix:misha:2:1').includes('mixSticker')),true);
+ await page.fill('#msgrT','Тест для офлайн друга');await click('#msgrSend');
+ await page.waitForFunction(()=>tables.messages?.some(m=>m.text==='Тест для офлайн друга'));
+ console.log('PASS offline recipient, search, message and existing sticker rendering');
  await close();await click('[href="#fund"]');await click('#spend');
  assert.equal(await page.inputValue('#payment'),'fund');await close();
- await click('#whole');await page.setViewportSize({width:1366,height:850});await click('#neighbors');
+ await click('#mainNav .logo');await page.setViewportSize({width:1366,height:850});await click('#neighbors');
  await click('[data-home-library-kind]');await page.waitForTimeout(200);
  assert.equal(await page.evaluate(()=>appNavigation.active),'library');
  assert.deepEqual(errors,[]);console.log('PASS auth, fund, messages, wishes, sticker, recommendations');

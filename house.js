@@ -14,8 +14,6 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
 
  host.innerHTML=`
  <div class="buildingBar">
-  <div class="switches"><button id="whole">Весь дом</button><button id="closer">Крупнее</button></div>
-  <button id="exterior" aria-pressed="false">Фасад</button>
   <span id="who" aria-live="polite"></span><button id="visit" hidden>В гости</button>
  </div>
  <div class="buildingBody">
@@ -27,11 +25,9 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
        <button class="enter" aria-label="Войти в подъезд" title="Войти в подъезд"></button>
      </div>
    </div>
-   <div class="lift" role="group" aria-label="Этажи"></div>
  </div>`;
  const find=s=>host.querySelector(s),tower=find('.tower'),well=find('.well'),who=find('#who');
  const px=v=>v*100/676+'%';
- for(let f=9;f>0;f--)find('.lift').innerHTML+='<button aria-label="Этаж '+f+'" data-level="'+f+'">'+f+'</button>';
  const sources=new Map();
  function roomArt(canvas,k){
    const slot=[0,1,3,4,5,2,6,7,8,9,10,11,12,13,14,15,16,17][k];
@@ -72,14 +68,6 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
  paintBuilding(find('.shell'),false);
  paintBuilding(find('.elevation'),true);
  let floor=0, selected=null;
- function exterior(on){
-   host.classList.toggle('streetView',on);
-   find('#exterior').setAttribute('aria-pressed',String(on));
-   streetButton(on);visit.hidden=on||!selected;
-   find('.apartments').inert=on;
-   if(on)who.textContent='Вид со двора';
-   else who.textContent=floor?floor+' этаж':'9 этажей · 18 квартир'
- }
  function aim(){
    const size=tower.offsetWidth;
    well.scrollTop=!floor?0:floor===1?well.scrollHeight:(96+(9-floor)*60)*size/676-well.clientHeight/2;
@@ -89,11 +77,8 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
  function zoom(f,number=null){
    floor=f;selected=number;visit.hidden=!selected;
    host.classList.toggle('overview',!floor);
-   find('#whole').setAttribute('aria-pressed',!f);
-   find('#closer').setAttribute('aria-pressed',!!f);
-   host.querySelectorAll('[data-level]').forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.level===f));
    host.querySelectorAll('.chosen').forEach(el=>el.classList.remove('chosen'));
-   who.textContent=f?f+' этаж':'9 этажей · 18 квартир';
+   who.textContent='';
    aim()
  }
   // Toolbar artwork and a local clock, active only in the house theme.
@@ -105,12 +90,12 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
  const brand=menu.querySelector('.logo');
  brand.innerHTML='<span class="classicBrand">◐ dear friends</span><span class="yardBrand">'+clubIcon('home')+'dear friends</span>';
  window.dfIcon=id=>clubIcon(id)||clubIcon(({birthdays:'events',challenges:'street',wishlists:'help','sticker-studio':'stickers',fund:'more',receipts:'library',calendar:'events',photo:'gallery',heart:'help',sticker:'stickers',users:'home'})[id]||'more');
- addIcon(find('#whole'),'home');
- addIcon(find('#closer'),'zoom');
- function streetButton(on){
-   find('#exterior').innerHTML=clubIcon('street')+(on?'В разрезе':'Фасад')
- }
- streetButton(false);
+ brand.title='На главную · общий вид дома';
+ brand.setAttribute('aria-label','На главную · общий вид дома');
+ brand.addEventListener('click',()=>zoom(0));
+ document.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&!event.defaultPrevented&&floor&&document.querySelector('#gate')?.hidden&&document.querySelector('#sectionWindow')?.hidden&&!document.querySelector('dialog[open]')&&!document.querySelector('#beast.on'))zoom(0);
+ });
  const tray=document.createElement('div');
  tray.className='systemTray';
  tray.innerHTML='<button id="fx" type="button" aria-label="Звуки интерфейса" aria-pressed="false" title="Включить звуки">'+clubIcon('mute')+'</button><time></time>';
@@ -208,21 +193,15 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
  new ResizeObserver(aim).observe(well);
  host.addEventListener('click',ev=>{
    const b=ev.target.closest('button');
-   if(b?.id==='exterior')return exterior(!host.classList.contains('streetView'));
-   if(b?.id==='whole'){exterior(false);return zoom(0)}
-   if(b?.id==='closer')return zoom(floor||1);
-   if(b?.dataset.level){exterior(false);return zoom(+b.dataset.level)}
-   if(b?.classList.contains('enter')){exterior(false);return zoom(1)}
+   if(b?.classList.contains('enter'))return zoom(1);
    if(!tower.contains(ev.target))return;
    const box=tower.getBoundingClientRect();
-   const x=(ev.clientX-box.left)*676/box.width,y=(ev.clientY-box.top)*676/box.height;
+   const y=(ev.clientY-box.top)*676/box.height;
    const f=Math.min(9,Math.max(1,9-Math.floor((y-66)/60)));
    const apt=Number(b?.dataset.door||b?.dataset.apt);
-   const fromStreet=host.classList.contains('streetView');
-   if(fromStreet)exterior(false);
-   const number=apt||(fromStreet&&y>=66&&y<606&&(x<256||x>420)?2*f-(x<256?1:0):0);
+   const number=apt;
    if(!number)return zoom(f);
-   if(apt&&selected===apt&&!fromStreet)return visit.click();
+   if(apt&&selected===apt)return visit.click();
    playNotes([587,784]);
    const a=find('[data-apt="'+number+'"]'),person=ev.target.closest('[data-person]');
    zoom(Math.ceil(number/2),number);

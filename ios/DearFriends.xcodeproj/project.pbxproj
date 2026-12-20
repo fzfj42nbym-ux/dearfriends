@@ -1,0 +1,188 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		AE0000000000000000000001 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = App.swift;
+			sourceTree = "<group>";
+		};
+		AE0000000000000000000002 = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		AE0000000000000000000003 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		AE0000000000000000000004 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = DearFriends.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		AE0000000000000000000005 = {
+			isa = PBXGroup;
+			children = (AE0000000000000000000001, AE0000000000000000000002, AE0000000000000000000003, );
+			path = DearFriends;
+			sourceTree = "<group>";
+		};
+		AE0000000000000000000006 = {
+			isa = PBXGroup;
+			children = (AE0000000000000000000004, );
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AE0000000000000000000007 = {
+			isa = PBXGroup;
+			children = (AE0000000000000000000005, AE0000000000000000000006, );
+			sourceTree = "<group>";
+		};
+		AE000000000000000000000B = {
+			isa = PBXBuildFile;
+			fileRef = AE0000000000000000000001;
+		};
+		AE000000000000000000000C = {
+			isa = PBXBuildFile;
+			fileRef = AE0000000000000000000002;
+		};
+		AE0000000000000000000008 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (AE000000000000000000000B, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AE0000000000000000000009 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AE000000000000000000000A = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (AE000000000000000000000C, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AE000000000000000000000D = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				SWIFT_VERSION = 5.0;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+		};
+		AE000000000000000000000E = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				SWIFT_VERSION = 5.0;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+		};
+		AE000000000000000000000F = {
+			isa = XCConfigurationList;
+			buildConfigurations = (AE000000000000000000000D, AE000000000000000000000E, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AE0000000000000000000010 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = ru.dearfriends.house;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = "DearFriends/Info.plist";
+				TARGETED_DEVICE_FAMILY = 1;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+		};
+		AE0000000000000000000011 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = ru.dearfriends.house;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = "DearFriends/Info.plist";
+				TARGETED_DEVICE_FAMILY = 1;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+		};
+		AE0000000000000000000012 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (AE0000000000000000000010, AE0000000000000000000011, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AE0000000000000000000013 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AE0000000000000000000012;
+			buildPhases = (AE0000000000000000000008, AE0000000000000000000009, AE000000000000000000000A, );
+			buildRules = ();
+			dependencies = ();
+			name = DearFriends;
+			productName = DearFriends;
+			productReference = AE0000000000000000000004;
+			productType = "com.apple.product-type.application";
+		};
+		AE0000000000000000000014 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				TargetAttributes = {
+					AE0000000000000000000013 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = AE000000000000000000000F;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ru;
+			knownRegions = (ru, Base, );
+			mainGroup = AE0000000000000000000007;
+			productRefGroup = AE0000000000000000000006;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (AE0000000000000000000013, );
+		};
+	};
+	rootObject = AE0000000000000000000014;
+}

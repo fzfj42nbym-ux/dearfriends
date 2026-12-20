@@ -1,3 +1,8 @@
-DearFriends.xcodeproj/
-DearFriends/Info.plist
+xcuserdata/
+*.xcuserstate
 DerivedData/
+*.xcarchive/
+*.ipa
+*.p8
+*.p12
+*.mobileprovision

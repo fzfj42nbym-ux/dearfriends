@@ -1,25 +1,59 @@
 import UIKit
 import WebKit
+import UserNotifications
 
 @main
-final class FriendsApp: UIResponder, UIApplicationDelegate {
+final class FriendsApp: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
         application.shortcutItems = Room.allCases.map { room in
             UIApplicationShortcutItem(type: room.rawValue, localizedTitle: room.title,
                 localizedSubtitle: nil, icon: UIApplicationShortcutIcon(systemImageName: room.icon), userInfo: nil)
         }
         return true
     }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification,
+                                withCompletionHandler completion: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completion([.banner, .list, .sound])
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                didReceive response: UNNotificationResponse,
+                                withCompletionHandler completion: @escaping () -> Void) {
+        let destination = Room.notification(response)
+        DispatchQueue.main.async {
+            defer { completion() }
+            guard let destination else { return }
+            for scene in UIApplication.shared.connectedScenes {
+                (scene.delegate as? HouseScene)?.show(destination)
+            }
+        }
+    }
 }
 
 enum Room: String, CaseIterable {
-    case chat, events, gallery
+    case chat, events, gallery, help
+
+    // Never use arbitrary URLs or JavaScript supplied by a notification.
+    static func notification(_ response: UNNotificationResponse) -> Room? {
+        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+              let kind = response.notification.request.content.userInfo["kind"] as? String else { return nil }
+        switch kind {
+        case "chat", "messages": return .chat
+        case "events": return .events
+        case "help": return .help
+        default: return nil
+        }
+    }
     var title: String {
         switch self {
         case .chat: return "Чат"
         case .events: return "События"
         case .gallery: return "Галерея"
+        case .help: return "Помощь"
         }
     }
     var icon: String {
@@ -27,6 +61,7 @@ enum Room: String, CaseIterable {
         case .chat: return "bubble.left.and.bubble.right"
         case .events: return "calendar"
         case .gallery: return "photo"
+        case .help: return "hand.raised"
         }
     }
 }
@@ -38,7 +73,8 @@ final class HouseScene: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
-        house.room = connectionOptions.shortcutItem.flatMap { Room(rawValue: $0.type) }
+        house.room = connectionOptions.notificationResponse.flatMap { Room.notification($0) }
+            ?? connectionOptions.shortcutItem.flatMap { Room(rawValue: $0.type) }
         let window = UIWindow(windowScene: scene)
         window.rootViewController = house
         self.window = window
@@ -52,14 +88,23 @@ final class HouseScene: UIResponder, UIWindowSceneDelegate {
         completionHandler(true)
     }
 
+    func show(_ destination: Room) { house.open(destination) }
+
     func sceneWillResignActive(_ scene: UIScene) { house.cover.isHidden = false }
-    func sceneDidBecomeActive(_ scene: UIScene) { house.cover.isHidden = true }
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        house.cover.isHidden = true
+        #if DEBUG && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-TestPush") {
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        }
+        #endif
+    }
 }
 
 final class HouseController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     var room: Room?
     let cover = UIImageView()
-    private let web = WKWebView()
+    private let web = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
     private let spinner = UIActivityIndicatorView(style: .large)
     private let retry = UIButton(type: .system)
     private let home = "https://dearfriends.ru/"
@@ -111,6 +156,7 @@ final class HouseController: UIViewController, WKNavigationDelegate, WKUIDelegat
         room = destination
         if web.url == nil || !retry.isHidden { loadHome(); return }
         if !web.isLoading {
+            room = nil
             web.evaluateJavaScript("location.hash = '\(destination.rawValue)'")
         }
     }
@@ -132,6 +178,17 @@ final class HouseController: UIViewController, WKNavigationDelegate, WKUIDelegat
         decisionHandler(.cancel)
         if action.navigationType == .linkActivated, ["https", "mailto", "tel"].contains(url.scheme ?? "") {
             UIApplication.shared.open(url)
+        }
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
+                 decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        if response.isForMainFrame, let http = response.response as? HTTPURLResponse, http.statusCode >= 400 {
+            spinner.stopAnimating()
+            retry.isHidden = false
+            decisionHandler(.cancel)
+        } else {
+            decisionHandler(.allow)
         }
     }
 

@@ -1,0 +1,11 @@
+{
+  "Simulator Target Bundle": "ru.dearfriends.house",
+  "aps": {
+    "alert": {
+      "title": "Дом друзей",
+      "body": "Проверка симулятора. Нажми, чтобы открыть чат."
+    },
+    "sound": "default"
+  },
+  "kind": "messages"
+}

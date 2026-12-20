@@ -103,22 +103,7 @@ class Room3DRuntimeTests(unittest.TestCase):
         self.assertEqual(frame.evaluate('dfRoom3D.state.preset'),'top')
         self.assertEqual(frame.evaluate('document.baseURI'),'about:blank')
 
-    def test_club_menu_opens_embedded_room_and_only_child_can_request_escape(self):
-        sys.path.insert(0,str(ROOT/'scripts'))
-        from export_demo import export_demo
-        document=export_demo((ROOT/'index.html').read_text())
-        self.page.set_content('<iframe id="app" sandbox="allow-scripts" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>')
-        self.page.locator('#app').evaluate('(n,s)=>n.srcdoc=s',document)
-        app=self.page.locator('#app').element_handle().content_frame()
-        app.locator('#demoCode').fill('123');app.locator('#demoCode').press('Enter')
-        app.wait_for_function("document.querySelector('#gate').hidden&&!document.documentElement.classList.contains('auth-open')")
-        app.locator('#moreOpen').click();app.locator('#more [data-open-section="club-room"]').click()
-        # The lazy iframe attaches asynchronously when its section becomes visible.
-        room=app.frame_locator('#clubRoomFrame')
-        expect(room.locator('#roomViewport')).to_have_attribute('data-state','ready')
-        expect(room.locator('body')).to_have_attribute('data-embedded','true')
-        app.evaluate("window.postMessage({type:'dearfriends-room3d-close'},'*')")
-        expect(app.locator('#sectionWindow')).to_be_visible()
-        room.locator('canvas').focus();room.locator('canvas').press('Escape')
-        expect(app.locator('#sectionWindow')).to_be_hidden()
-        expect(app.locator('#moreOpen')).to_be_focused()
+    def test_room_is_separate_from_club(self):
+        html=(ROOT/'index.html').read_text(encoding='utf8')
+        self.assertNotIn('clubRoomFrame',html)
+        self.assertNotIn('id="club-room"',html)

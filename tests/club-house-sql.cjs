@@ -7,7 +7,7 @@ const {PGlite}=require('@electric-sql/pglite'),assert=require('node:assert/stric
  create publication supabase_realtime;
  alter default privileges in schema public grant select,insert,update,delete on tables to authenticated;
  alter default privileges in schema public grant usage on sequences to authenticated;`);
- const schema=require('fs').readFileSync(require('node:path').resolve(__dirname,'../supabase/schema.sql'),'utf8');
+ const schema=require('fs').readFileSync(require('node:path').resolve(__dirname,'../supabase/schema.sql'),'utf8').split('-- 16. Web Push')[0];
  await db.exec(schema);await db.exec(schema);
  await db.exec("insert into public.members(email,name) values('a@test.invalid','А'),('b@test.invalid','Б'),('c@test.invalid','В');set role authenticated;");
  const who=id=>db.exec("set test.email='"+id+"@test.invalid'");

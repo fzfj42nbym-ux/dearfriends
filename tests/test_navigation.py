@@ -15,14 +15,14 @@ from test_messenger import MOCK_SUPABASE, _BrowserCase
 
 
 SECTIONS = ("chat", "library", "gallery", "events", "help")
-FUTURE_SECTIONS = ("challenges", "wishlists", "birthdays", "fund", "sticker-studio", "receipts", "club-room")
+FUTURE_SECTIONS = ("challenges", "wishlists", "birthdays", "fund", "sticker-studio", "receipts")
 READY_CLUB_SECTIONS = {"challenges": "chForm", "birthdays": "bdForm", "fund": "fdForm", "receipts": "rcForm"}
 WINDOW_SECTIONS = SECTIONS + ("more",) + FUTURE_SECTIONS
 TITLES = {"chat": "Чат", "library": "Библиотека", "gallery": "Галерея",
           "events": "События", "help": "Помощь и сборы", "more": "Ещё",
           "challenges": "Челленджи", "wishlists": "Виш-листы", "birthdays": "Дни рождения",
           "fund": "Общий фонд", "sticker-studio": "Мастерская стикеров",
-          "receipts": "Чеки", "club-room": "Комната клуба"}
+          "receipts": "Чеки"}
 
 
 class NavigationTests(_BrowserCase):
@@ -384,10 +384,6 @@ class NavigationTests(_BrowserCase):
                     expect(window.locator("#" + READY_CLUB_SECTIONS[section])).to_be_visible()
                     expect(window).not_to_contain_text("Раздел готовим")
                     expect(self.frame.locator(f'#more [data-open-section="{section}"]')).not_to_contain_text("Скоро")
-                elif section == 'club-room':
-                    expect(window.locator('#clubRoomFrame')).to_be_visible()
-                    expect(window).not_to_contain_text('Раздел готовим')
-                    expect(self.frame.locator('#more [data-open-section="club-room"]')).not_to_contain_text('Скоро')
                 else:
                     expect(window).to_contain_text("Скоро")
                     expect(window.locator("form,input,textarea,select")).to_have_count(0)

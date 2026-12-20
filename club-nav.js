@@ -19,7 +19,6 @@
     ['sticker-studio', 'Стикеры',        'Стикеры'],
     ['fund',           'Фонд',           'Фонд'],
     ['receipts',       'Чеки',           'Чеки'],
-    ['club-room',      'Комната',        'Комната']
   ];
   const links = new Map();
   for (const [id, label, compact] of destinations) {

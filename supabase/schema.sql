@@ -704,3 +704,97 @@ revoke all on function public.touch_club_light() from public,anon,authenticated;
 create or replace trigger touch_light before update or insert on public.club_lights for each row execute function public.touch_club_light();
 do $$ begin alter publication supabase_realtime add table public.club_wishes; exception when duplicate_object then null; end $$;
 do $$ begin alter publication supabase_realtime add table public.club_lights; exception when duplicate_object then null; end $$;
+
+-- 16. Web Push (hosted Supabase with pg_net).
+create extension if not exists pg_net with schema extensions;
+create table if not exists public.push_keys (
+ singleton boolean primary key default true check(singleton),
+ pub text not null, secret text not null
+);
+create table if not exists public.push_devices (
+ endpoint text primary key check(length(endpoint) between 32 and 2048 and endpoint ~ '^https://(web[.]push[.]apple[.]com|fcm[.]googleapis[.]com|updates[.]push[.]services[.]mozilla[.]com|[a-z0-9-]+[.]notify[.]windows[.]com)/'),
+ owner uuid not null default auth.uid() references auth.users(id) on delete cascade,
+ p256dh text not null check(length(p256dh) between 86 and 90),
+ auth_key text not null check(length(auth_key) between 20 and 24)
+);
+create index if not exists push_owner on public.push_devices(owner);
+create table if not exists public.push_jobs (
+ id uuid primary key default gen_random_uuid(),
+ kind text not null, actor uuid not null, thread uuid,
+ created_at timestamptz not null default now()
+);
+alter table public.push_keys enable row level security;
+alter table public.push_devices enable row level security;
+alter table public.push_jobs enable row level security;
+revoke all on public.push_keys, public.push_devices, public.push_jobs from public,anon,authenticated;
+grant select,insert on public.push_keys to service_role;
+grant select,delete on public.push_devices,public.push_jobs to service_role;
+grant select,insert,delete on public.push_devices to authenticated;
+create or replace function public.limit_push_devices() returns trigger
+language plpgsql security definer set search_path='' as $$
+begin
+ perform pg_advisory_xact_lock(hashtext(new.owner::text));
+ if (select count(*) from public.push_devices where owner=new.owner)>=10 then
+   raise exception 'Device limit reached';
+ end if;
+ return new;
+end $$;
+revoke all on function public.limit_push_devices() from public,anon,authenticated;
+create or replace trigger limit_push before insert on public.push_devices for each row execute function public.limit_push_devices();
+drop policy if exists own_push on public.push_devices;
+create policy own_push on public.push_devices to authenticated
+ using (owner=(select auth.uid()) and (select public.is_member()))
+ with check (owner=(select auth.uid()) and (select public.is_member()));
+
+create or replace function public.consume_push(job uuid)
+returns table(kind text,endpoint text,p256dh text,auth_key text)
+language sql security definer set search_path='' as $$
+ with j as (delete from public.push_jobs where id=job returning *)
+ select j.kind,d.endpoint,d.p256dh,d.auth_key from j
+ join public.push_devices d on ((j.kind='test')=(d.owner=j.actor))
+ join auth.users u on u.id=d.owner
+ join public.members m on lower(m.email)=lower(u.email)
+ where j.created_at>now()-interval '5 minutes'
+ and (j.kind<>'messages' or exists (
+  select from public.conversation_members c where c.conversation_id=j.thread and lower(c.email)=lower(u.email)
+ ));
+$$;
+revoke all on function public.consume_push(uuid) from public,anon,authenticated;
+grant execute on function public.consume_push(uuid) to service_role;
+
+create or replace function public.dispatch_push() returns trigger
+language plpgsql security definer set search_path='' as $$
+declare ticket uuid; thread_id uuid; sender uuid:=auth.uid();
+begin
+ if sender is null or not exists(select from public.push_devices where owner<>sender) then return new; end if;
+ if tg_table_name='messages' then thread_id:=new.conversation_id; end if;
+ delete from public.push_jobs where created_at<now()-interval '5 minutes';
+ insert into public.push_jobs(kind,actor,thread) values(tg_table_name,sender,thread_id) returning id into ticket;
+ perform net.http_post(url:='https://dlvjdnligiizwnpibwin.supabase.co/functions/v1/club-push',
+   body:=jsonb_build_object('job',ticket),timeout_milliseconds:=15000);
+ return new;
+exception when others then
+ raise warning 'Push dispatch failed (%)',sqlstate;
+ return new;
+end $$;
+revoke all on function public.dispatch_push() from public,anon,authenticated;
+do $$ declare t text; begin
+ foreach t in array array['chat','messages','events','help'] loop
+  execute format('create or replace trigger club_push after insert on public.%I for each row execute function public.dispatch_push()',t);
+ end loop;
+end $$;
+
+-- Test only the caller's own devices. No caller-supplied payload or recipient.
+create or replace function public.test_my_push() returns void
+language plpgsql security definer set search_path='' as $$
+declare ticket uuid;
+begin
+ if not public.is_member() or not exists(select from public.push_devices where owner=auth.uid()) then
+  raise exception 'No subscription';
+ end if;
+ insert into public.push_jobs(kind,actor) values('test',auth.uid()) returning id into ticket;
+ perform net.http_post(url:='https://dlvjdnligiizwnpibwin.supabase.co/functions/v1/club-push',
+   body:=jsonb_build_object('job',ticket),timeout_milliseconds:=15000);
+end $$;
+revoke all on function public.test_my_push() from public,anon,authenticated;
+grant execute on function public.test_my_push() to authenticated;

@@ -1,6 +1,6 @@
-const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
+const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({channel:'chrome',headless:true});
+ const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({channel:'chrome',headless:true});
  try {
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
  const errors=[];
@@ -20,14 +20,38 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
      return ()=>q;
    }});return q;
   }
-  window.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>({data:{session:location.search?null:{user:a}}}),signInWithOtp:async()=>({error:{code:'over_email_send_rate_limit',status:429}})},from,channel:from,rpc:async()=>{
+  window.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>({data:{session:location.search?null:{user:a}}}),signInWithOtp:async()=>window.mockSuccess?(window.sent++,{error:null}):({error:{code:'over_email_send_rate_limit',status:429}}),
+    verifyOtp:async({email,token,type})=>email===a.email&&token==='12345678'&&type==='email'?{data:{session:{user:a}}}:{error:{code:'otp_expired'}}},from,channel:from,rpc:async()=>{
    data.conversations=[{id:'abc',kind:'dm'}];data.conversation_members=[a,b].map(m=>({email:m.email,conversation_id:'abc'}));return {data:'abc'};
   }})};
  });
  const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../index.html')).href;
  await page.goto(url+'?loggedOut');await page.fill('#gtE','a@example.invalid');await page.click('#gtForm button',{timeout:3000});
  assert.match(await page.innerText('#gtMsg'),/лимит/);
+ page.setDefaultTimeout(4500);
+ await page.evaluate(()=>{window.mockSuccess=true;window.sent=0});
+ await page.click('#gtForm button');
+ await page.click('#changeEmail');await page.click('#gtForm button');
+ assert.equal(await page.evaluate(()=>window.sent),1);
+ await page.fill('#otpCode','123456');await page.click('#otpForm button[type=submit]');
+ assert.match(await page.innerText('#gtMsg'),/устарел/);
+ await page.fill('#otpCode','12345678');await page.click('#otpForm button[type=submit]');
+ await page.waitForSelector('#gate',{state:'hidden'});
  await page.goto(url);await page.waitForTimeout(1400);
+ for(const width of [320,390,1366]){
+  await page.setViewportSize({width,height:844});
+  const links=page.locator('#sectionNav a[href^="#"]');
+  assert.equal(await links.count(),11);
+  assert.equal(await page.locator('#club-room,#clubRoomFrame,[href="#club-room"]').count(),0);
+  for(const link of await links.all()){
+   const section=(await link.getAttribute('href')).slice(1);
+   await link.click();
+   assert.equal(await page.evaluate(()=>appNavigation.active),section);
+   await page.click('#sectionWindowClose');
+  }
+ }
+ console.log('PASS OTP, cooldown, 11 sections x 3 widths');
+ await page.setViewportSize({width:390,height:844});
  page.setDefaultTimeout(2800);
  const click=s=>page.locator(s).first().click(),close=()=>click('#sectionWindowClose');
  console.log('finance',await page.locator('#fundTotal').getAttribute('data-cents'),await page.locator('#rcSettle').getAttribute('data-total-cents'));

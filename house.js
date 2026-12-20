@@ -104,7 +104,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
  menu.querySelectorAll('#sectionNav a').forEach(el=>addIcon(el,el.hash.slice(1)));
  const brand=menu.querySelector('.logo');
  brand.innerHTML='<span class="classicBrand">◐ dear friends</span><span class="yardBrand">'+clubIcon('home')+'dear friends</span>';
- window.dfIcon=id=>clubIcon(id)||clubIcon(({birthdays:'events',challenges:'street',wishlists:'help','sticker-studio':'stickers',fund:'more',receipts:'library','club-room':'home',calendar:'events',photo:'gallery',heart:'help',sticker:'stickers',users:'home'})[id]||'more');
+ window.dfIcon=id=>clubIcon(id)||clubIcon(({birthdays:'events',challenges:'street',wishlists:'help','sticker-studio':'stickers',fund:'more',receipts:'library',calendar:'events',photo:'gallery',heart:'help',sticker:'stickers',users:'home'})[id]||'more');
  addIcon(find('#whole'),'home');
  addIcon(find('#closer'),'zoom');
  function streetButton(on){

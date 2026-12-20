@@ -482,7 +482,20 @@ body{height:100%;height:100dvh;overflow:hidden;padding:0;display:flex;flex-direc
 #sectionWindow .ev:hover{transform:none}
 #sectionWindowBody[data-open-section="chat"]{overflow:hidden}
 #sectionWindow #chat{height:100%;display:flex;flex-direction:column;min-height:0;padding:16px}
-#sectionWindow .msgr{flex:1;height:auto;min-height:0}
+#sectionWindow .msgr{flex:1;height:auto;min-height:0;grid-template-rows:minmax(0,1fr)}
+@media(max-width:800px),(pointer:coarse) and (max-height:500px){
+  html[data-section="chat"] #sectionWindow{top:var(--chat-top,0px);bottom:auto;height:var(--chat-height,100dvh);grid-template-rows:minmax(0,1fr)}
+  html[data-section="chat"] #sectionWindowBody{padding-bottom:0;overflow:clip}
+  #sectionWindow #chat #msgrHint{display:none}
+  #sectionWindow #chat .msgr-meta{justify-content:flex-end;padding-bottom:0}
+  #sectionWindow #chat .msgr-status{margin:0;min-height:18px}
+  #sectionWindow #chat .msgr-form{flex:none;padding:6px}
+  #sectionWindow #chat #msgrT{max-height:clamp(48px,calc(var(--chat-height,100dvh)*.22),140px)}
+  #sectionWindow #chat #stkPanel{max-height:calc(var(--chat-height,100dvh)*.3)}
+  html.app-keyboard #sectionWindow #chat{padding:4px}
+  html.app-keyboard #sectionWindow #chat .msgr-head{padding:4px 8px}
+  html.app-keyboard #sectionWindow #chat #note:empty{display:none}
+}
 #sectionWindow .msgr-side,#sectionWindow .msgr-main{height:100%;min-height:0;max-height:none}
 #sectionWindow #note{flex:none;margin:10px 2px 0;font-size:11px;line-height:1.35}
 body:has(#sectionWindow:not([hidden]),#beast.on,#gate:not([hidden])) #beastFab{visibility:hidden}
@@ -936,6 +949,11 @@ function measureNav(){
 }
 function syncAppKeyboard(){
   const viewport=window.visualViewport,height=viewport?viewport.height:innerHeight,focused=document.activeElement;
+  // Safari pans the visual viewport independently of the layout viewport.
+  const style=document.documentElement.style;
+  const normalZoom=!viewport||viewport.scale<=1.05;
+  style.setProperty('--chat-top',(normalZoom&&viewport?Math.max(0,viewport.offsetTop):0)+'px');
+  style.setProperty('--chat-height',normalZoom?height+'px':'100dvh');
   const editing=focused&&focused.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="submit"]),textarea,select,[contenteditable="true"]');
   if(!editing||Math.abs(innerWidth-appNavigation.width)>20){appNavigation.expandedHeight=Math.max(innerHeight,height);appNavigation.width=innerWidth}
   else appNavigation.expandedHeight=Math.max(appNavigation.expandedHeight,innerHeight,height);
@@ -947,7 +965,11 @@ function appReady(){document.documentElement.classList.add('app-ready');measureN
 function applySectionLocation(){const id=resolveSectionId(location.hash.slice(1));if(sectionMeta[id])openSection(id,null,{history:false});else closeSection({history:false})}
 if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(measureNav);observer.observe($('#mainNav'));observer.observe($('#sectionNav'))}
 addEventListener('resize',()=>{measureNav();syncAppKeyboard()});
-if(window.visualViewport)window.visualViewport.addEventListener('resize',syncAppKeyboard);
+if(window.visualViewport){
+  visualViewport.addEventListener('resize',syncAppKeyboard);
+  visualViewport.addEventListener('scroll',syncAppKeyboard,{passive:true});
+}
+syncAppKeyboard();
 document.addEventListener('focusin',()=>requestAnimationFrame(syncAppKeyboard));document.addEventListener('focusout',()=>requestAnimationFrame(syncAppKeyboard));
 addEventListener('popstate',applySectionLocation);addEventListener('hashchange',applySectionLocation);
 $('#sectionWindowClose').onclick=()=>closeSection();
@@ -1039,6 +1061,21 @@ function updateComposer(){
   $('#msgrCount').textContent=input.value.length+'/500';
   input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px';
 }
+// Keep the newest message visible when the keyboard or composer resizes the log.
+// A reader scrolling through history keeps their place instead.
+const chatLog=$('#msgrMsgs');
+let followChat=true;
+chatLog.addEventListener('scroll',()=>{
+  if(chatLog.clientHeight)followChat=chatLog.scrollHeight-chatLog.clientHeight-chatLog.scrollTop<60;
+},{passive:true});
+if(typeof ResizeObserver!=='undefined'){
+  new ResizeObserver(()=>{
+    if(followChat&&chatLog.clientHeight)chatLog.scrollTop=chatLog.scrollHeight;
+  }).observe(chatLog);
+}
+$('#msgrSend').addEventListener('mousedown',e=>{
+  if(document.activeElement===$('#msgrT'))e.preventDefault();
+});
 $('#msgrT').addEventListener('input',()=>{msgr.drafts.set(msgr.active,$('#msgrT').value);updateComposer()});
 $('#msgrT').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submitHandledForm($('#msgrForm'))}
@@ -1080,7 +1117,7 @@ function parseSticker(text){
   return ok?code:null;
 }
 function renderMsgs(rows,{follow=true,scrollTop=0}={}){
-  rows=rows||[];const box=$('#msgrMsgs');
+  rows=rows||[];const box=$('#msgrMsgs');followChat=follow;
   if(!rows.length){box.innerHTML=`<div class="ev ui-empty">${uiEmpty("chat","Пока пусто — напиши первым →")}</div>`;window.clubLife?.greet();return}
   const isAll=msgr.active==='all';
   box.innerHTML=rows.map(r=>{
@@ -1160,8 +1197,7 @@ async function refreshConvs(){
   try{await loadConvs()}catch(error){messageStatus('Не удалось обновить список чатов. Попробуй позже.',true)}
 }
 async function openConv(id,{refresh=false,follow=false}={}){
-  const box=$('#msgrMsgs'),scrollTop=box.scrollTop;
-  const stick=follow||!refresh||box.scrollHeight-box.clientHeight-scrollTop<60;
+  const box=$('#msgrMsgs');
   if(!refresh){
     msgr.drafts.set(msgr.active,$('#msgrT').value);msgr.active=id;
     $('#msgrT').value=msgr.drafts.get(id)||'';
@@ -1183,6 +1219,8 @@ async function openConv(id,{refresh=false,follow=false}={}){
       if(id!=='all')reactions=await loadRx(rows.map(r=>r.id).filter(Boolean));
     }
     if(seq!==msgr.loadSeq||msgr.active!==id)return;
+    const scrollTop=box.scrollTop;
+    const stick=follow||!refresh||(box.clientHeight?box.scrollHeight-box.clientHeight-scrollTop<60:followChat);
     msgr.rx=reactions;renderMsgs(rows,{follow:stick,scrollTop});
     if(!refresh&&matchMedia('(max-width:800px)').matches)$('#convBack').focus({preventScroll:true});
   }catch(e){

@@ -54,6 +54,36 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  await page.setViewportSize({width:390,height:844});
  page.setDefaultTimeout(2800);
  const click=s=>page.locator(s).first().click(),close=()=>click('#sectionWindowClose');
+ await click('[href="#chat"]');
+ await page.evaluate(async()=>{
+  tables.chat=Array.from({length:50},(_,i)=>({id:i,name:'Миша',text:'Сообщение '+i,ts:Date.now()-i}));
+  await openConv('all');
+ });
+ const viewport=async(height,offsetTop,event='resize')=>page.evaluate(async({height,offsetTop,event})=>{
+  Object.defineProperties(visualViewport,{height:{configurable:true,value:height},offsetTop:{configurable:true,value:offsetTop}});
+  visualViewport.dispatchEvent(new Event(event));
+  for(let i=0;i<3;i++)await new Promise(requestAnimationFrame);
+  const el=id=>document.getElementById(id),log=el('msgrMsgs');
+  return {top:el('sectionWindow').getBoundingClientRect().top,bottom:el('msgrForm').getBoundingClientRect().bottom,
+   gap:log.scrollHeight-log.scrollTop-log.clientHeight,scroll:log.scrollTop,height:log.clientHeight};
+ },{height,offsetTop,event});
+ await page.focus('#msgrT');
+ const raised=await viewport(408,176);
+ console.log('chat keyboard',raised);
+ assert.equal(raised.top,176);assert(raised.bottom<=584&&raised.gap<2&&raised.height>60);
+ await page.fill('#msgrT','проверка\n'.repeat(5));
+ const moved=await viewport(408,220,'scroll');
+ assert.equal(moved.top,220);assert(moved.gap<2&&moved.bottom<=628);
+ await page.click('#msgrSend');
+ await page.waitForFunction(()=>!document.querySelector('#msgrT').value);
+ assert((await viewport(408,220)).gap<2);
+ await page.evaluate(()=>document.querySelector('#msgrMsgs').scrollTop=140);
+ assert.equal((await viewport(375,232)).scroll,140);
+ await page.evaluate(()=>refreshActive());
+ assert.equal((await viewport(375,232)).scroll,140);
+ await page.evaluate(()=>{document.activeElement.blur();delete visualViewport.height;delete visualViewport.offsetTop;visualViewport.dispatchEvent(new Event('resize'));tables.chat=[]});
+ await close();
+ console.log('PASS mobile keyboard, multiline, send and reading position');
  console.log('finance',await page.locator('#fundTotal').getAttribute('data-cents'),await page.locator('#rcSettle').getAttribute('data-total-cents'));
  assert.equal(await page.locator('#fundTotal').getAttribute('data-cents'),'19009');
  assert.equal(await page.locator('#rcSettle').getAttribute('data-total-cents'),'5000');

@@ -1,0 +1,37 @@
+const {PGlite}=require('@electric-sql/pglite'),assert=require('node:assert/strict');
+(async()=>{
+ const db=new PGlite();
+ await db.exec(`create role anon;create role authenticated;create schema auth;grant usage on schema auth to authenticated;
+ create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('email',current_setting('test.email'))$$;
+ create schema storage;create table storage.buckets(id text primary key,name text,public boolean);create table storage.objects(bucket_id text);
+ create publication supabase_realtime;
+ alter default privileges in schema public grant select,insert,update,delete on tables to authenticated;
+ alter default privileges in schema public grant usage on sequences to authenticated;`);
+ const schema=require('fs').readFileSync(require('node:path').resolve(__dirname,'../supabase/schema.sql'),'utf8');
+ await db.exec(schema);await db.exec(schema);
+ await db.exec("insert into public.members(email,name) values('a@test.invalid','А'),('b@test.invalid','Б'),('c@test.invalid','В');set role authenticated;");
+ const who=id=>db.exec("set test.email='"+id+"@test.invalid'");
+ const query=async sql=>(await db.query(sql)).rows;
+ const one=async sql=>Object.values((await query(sql))[0])[0];
+ await who('a');
+ const dm=await one("select create_conversation('dm',null,array['b@test.invalid'])");
+ await query("select create_conversation('group','Друзья',array['b@test.invalid','c@test.invalid'])");
+ await query("insert into messages(conversation_id,author_email,author_name,text) values('"+dm+"','a@test.invalid','А','тест')");
+ await query("insert into club_wishes(body) values('Книга')");
+ await query("update club_wishes set done=true returning id");
+ const beat="insert into club_lights(owner) values ('a@test.invalid') on conflict(owner) do update set owner=excluded.owner";
+ await query(beat);await query(beat);
+ await query("insert into receipts(amount,by,from_fund) values(12.50,'a@test.invalid',true)");
+ await who('b');
+ assert.equal(await one("select create_conversation('dm',null,array['a@test.invalid'])"),dm);
+ assert.equal(await one('select text from messages'),'тест');
+ assert.equal(await one('select done from club_wishes'),true);
+ assert.equal((await query('delete from club_wishes returning id')).length,0);
+ assert.equal((await query('update club_wishes set done=false returning id')).length,0);
+ assert.equal((await query('select * from club_lights')).length,1);
+ await assert.rejects(query(beat));
+ await who('c');assert.equal((await query('select * from messages')).length,0);
+ await who('outside');assert.equal((await query('select * from club_wishes')).length,0);
+ await assert.rejects(query("select create_conversation('dm',null,array['b@test.invalid'])"));
+ console.log('PASS schema x2, DM, group, RLS, wishes, lights, receipts');await db.close();
+})().catch(e=>{console.error(e.message,e.detail,e.where);process.exit(1)})

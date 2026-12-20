@@ -2,6 +2,7 @@ const tenants=['kazar','alice','misha','diana','artemiy','marina','khariton','na
 const occupations=['Нарезает яблоки','Замешивает тесто','Настраивает камеру','Пишет картину','Пьёт чай','Листает фотоальбом','Читает книгу','Выбирает книгу','Играет в настольную игру','Продумывает следующий ход','Читает дневник','Поливает цветы','Шьёт из кожи','Играет на гитаре','Играет в приставку','Завязывает шарики','Упаковывает подарок'];
 const names=['Влад «Казар»','Алиса','Миша «Ягодка»','Диана «Халабуда»','Артемий','Марина','Миша «Харитон»','Наташа','Юля','Никита','Лена','Кира «Жаба»','Дима «Кубарь»','Саша «Тубас»','Витя','Вова','Женя'];
 function pixelFigure(i){
+ if(i===10)return '<svg class="pixelFigure" role="img" aria-label="Лена" viewBox="0 0 50 100"><image href="assets/pixel/lena.png" width="50" height="100"/></svg>';
  const sheet=Math.floor(i/6), cols=sheet===2?5:6;
  return '<svg class="pixelFigure" style="aspect-ratio:'+(300/cols)+'/100" role="img" aria-label="'+names[i]+'" viewBox="'+(i%6*300/cols)+' 0 '+300/cols+' 100" overflow="hidden"><image href="assets/pixel/'+(sheet)+'.png" width="300" height="100" preserveAspectRatio="none"/></svg>'
 }
@@ -35,7 +36,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
  function roomArt(canvas,k){
    const slot=[0,1,3,4,5,2,6,7,8,9,10,11,12,13,14,15,16,17][k];
    const tile=slot%3,sheet=Math.floor(slot/3);
-   const asset='apt'+sheet;
+   const asset=k===7?'lena-room':'apt'+sheet;
    if(!sources.has(asset)){
      const image=new Image();
      image.src='assets/pixel/'+asset+'.png';
@@ -45,7 +46,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    function draw(){
      const w=img.naturalWidth,h=img.naturalHeight;
      const [a,b]=[[535,990],[532,988],[510,977],[535,990],[515,969],[534,990]][sheet];
-     const t=[0,a+3,b+3][tile],bottom=[a-3,b-3,h][tile];
+     const t=k===7?0:[0,a+3,b+3][tile],bottom=k===7?h:[a-3,b-3,h][tile];
      const inHouse=canvas.closest('.flat');
      const width=inHouse?Math.min(w,Math.ceil(inHouse.getBoundingClientRect().width*devicePixelRatio*1.35)||320):w;
      if(canvas.dataset.painted&&canvas.width===width)return;
@@ -162,6 +163,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    roomArt(canvas,currentRoom);
 
    viewer.querySelector('.roomStatus').innerHTML=family.length?family.map(i=>'<div><b>'+names[i]+'</b> · '+occupations[i]+'</div>').join(''):'Свободная квартира';
+   window.clubLife?.visit(family);
    playNotes([523,784]);
    if(!viewer.open)viewer.showModal()
  }

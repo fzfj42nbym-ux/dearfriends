@@ -700,7 +700,7 @@ html.fx .hero h1 span{animation:none;opacity:1;transform:none}
 html.fx .hero h1 .grad{background:none;animation:none}
 html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),var(--c));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 6s linear infinite}
 </style>
-<link rel="stylesheet" href="house.css"><link rel="stylesheet" href="polish.css"></head>
+<link rel="stylesheet" href="house.css"><link rel="stylesheet" href="polish.css?v=house2"></head>
 <body>
 <!-- Общие иконки: локальный SVG, единая сетка 24 × 24. -->
 <svg class="icon-defs" data-stroke-width="1.8" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
@@ -808,6 +808,7 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
   <div class="club-fund-stats" aria-label="Итоги фонда"><div><small>В ОБЩЕМ ФОНДЕ</small><b id="fundTotal" data-cents="0">0 ₽</b></div><div><small>ПОПОЛНЕНИЙ</small><b id="fundCount">0</b></div><div><small>УЧАСТНИКОВ</small><b id="fundPeople">0</b></div></div>
   <form class="club-form club-finance-form" id="fdForm"><label>Сумма, ₽<input id="fdSum" type="number" inputmode="decimal" min="0.01" max="99999999.99" step="0.01" placeholder="Например, 500" required></label><label>Комментарий<input id="fdNote" maxlength="500" placeholder="На что собираем или повод"></label><button class="btn icon-action" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-plus"></use></svg><span>Записать взнос</span></button></form>
   <p class="club-status" id="fdStatus" role="status" aria-live="polite"></p>
+  <div id="expenses"></div><button class="mini" id="spend">Записать расход из фонда</button>
   <div class="events club-finance-list" id="fdList"></div>
 </div></section>
 <section id="sticker-studio" data-future-section data-section-title="Мастерская стикеров" data-section-icon="sticker" hidden><div class="future-placeholder"><div class="future-welcome"><span class="future-feature-icon"><svg class="ui-icon" data-icon="sticker" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-sticker"></use></svg></span><span class="future-badge">Скоро</span><h3>Раздел готовим</h3><p>Здесь можно будет собирать свои стикеры с героями клуба.</p></div><div class="future-plan"><h4>Что здесь появится</h4><ul><li><svg class="ui-icon" data-icon="clock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-clock"></use></svg><span>Выбор любимого героя</span></li><li><svg class="ui-icon" data-icon="clock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-clock"></use></svg><span>Эмоции и детали</span></li><li><svg class="ui-icon" data-icon="clock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-clock"></use></svg><span>Свои стикеры для чата</span></li></ul></div></div></section>
@@ -815,9 +816,9 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 
   <div class="club-section-head"><div><p class="home-eyebrow">ОБЩИЕ ПОКУПКИ БЕЗ ПУТАНИЦЫ</p><h3>Чеки</h3><p>Сохраняй общие покупки и смотри, кто сколько внёс.</p></div><button class="mini icon-action" type="button" data-club-finance-action="refresh"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-clock"></use></svg><span>Обновить</span></button></div>
   <p class="club-demo-note" data-finance-demo hidden>Демо: покупки и участники вымышлены. Твои записи и фото остаются в этой вкладке до перезагрузки.</p>
-  <p class="club-finance-explainer">Все общие покупки делятся поровну между участниками клуба. Положительный баланс означает переплату, отрицательный — сколько осталось внести.</p>
+  <p class="club-finance-explainer">Покупки за свои делятся поровну между жильцами с персонажами. Чеки из фонда вычитаются только из кассы. Положительный баланс означает переплату, отрицательный — сколько осталось внести.</p>
   <div class="club-settlement" id="rcSettle" hidden></div>
-  <form class="club-form club-finance-form" id="rcForm"><label>Сумма, ₽<input id="rcSum" type="number" inputmode="decimal" min="0.01" max="99999999.99" step="0.01" placeholder="Например, 1500" required></label><label>На что потратили<input id="rcNote" maxlength="500" placeholder="Например, продукты на дачу"></label><label class="club-file-label">Фото чека<input id="rcFile" type="file" accept="image/*"><small>Изображение до 10 МБ, по желанию</small></label><button class="btn icon-action" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-plus"></use></svg><span>Добавить чек</span></button></form>
+  <form class="club-form club-finance-form" id="rcForm"><label>Сумма, ₽<input id="rcSum" type="number" inputmode="decimal" min="0.01" max="99999999.99" step="0.01" placeholder="Например, 1500" required></label><label>На что потратили<input id="rcNote" maxlength="500" placeholder="Например, продукты на дачу"></label><label class="club-file-label">Фото чека<input id="rcFile" type="file" accept="image/*"><small>Изображение до 10 МБ, по желанию</small></label><label>Источник оплаты<select id="payment"><option value="own">За свои</option><option value="fund">Из общего фонда</option></select></label><button class="btn icon-action" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-plus"></use></svg><span>Добавить чек</span></button></form>
   <p class="club-status" id="rcStatus" role="status" aria-live="polite"></p>
   <div class="events club-finance-list" id="rcList"></div>
 </div></section>
@@ -896,7 +897,7 @@ function openSection(id,trigger=null,{history:writeHistory=true}={}){
   if(id==='club-room')$('#clubRoomFrame').loading='eager';
   body.scrollTop=appNavigation.scroll.get(id)||0;
   if(id==='chat')updateComposer();
-  $('#sectionWindowClose').focus({preventScroll:true});
+  if(id==='chat'){updateComposer();window.clubLife?.reading(msgr.active)}
   if(writeHistory&&canWriteNavigation()&&location.hash!=='#'+id){
     const depth=history.state?.dfWindow?history.state.dfWindowDepth||1:0;
     if(wasOpen&&!depth)history.replaceState(null,'',location.pathname+location.search);
@@ -1038,6 +1039,7 @@ async function membersMap(){
   msgr.mem=new Map((data||[]).map(m=>[(m.email||'').toLowerCase(),m]));
   msgr.charOf=new Map();
   (data||[]).forEach(m=>{if(m.char)msgr.charOf.set(m.char,(m.email||'').toLowerCase())});
+  window.clubLife?.roster();
 }
 function AVA(email){const m=email?msgr.mem.get(email):null;
   return m&&m.char&&CHARS[m.char]?`<span class="mava">${CHARS[m.char]()}</span>`:`<span class="mava mava-x">${uiIcon('user')}</span>`}
@@ -1054,18 +1056,20 @@ async function loadRx(ids){
 // ---- стикеры: персонажи и эмодзи прямо в переписке (::sticker::код)
 const STICKER_EMOJI=['❤️','😂','🔥','👍','🎂','🎉','😴','🍺','☕','🍕'];
 function stickerHtml(code){
+  if(window.composeSticker?.(code))return window.composeSticker(code);
   if(code.indexOf('emoji:')===0)return `<span class="stk-emo">${esc(code.slice(6))}</span>`;
   return `<span class="stk-chr-w">${CHARS[code]?CHARS[code]():'◐'}</span>`;
 }
 function parseSticker(text){
   const m=/^::sticker::(.+)$/.exec(text||'');if(!m)return null;
   const code=m[1];
+  if(window.composeSticker?.(code))return code;
   const ok=code.indexOf('emoji:')===0?STICKER_EMOJI.includes(code.slice(6)):!!CHARS[code];
   return ok?code:null;
 }
 function renderMsgs(rows,{follow=true,scrollTop=0}={}){
   rows=rows||[];const box=$('#msgrMsgs');
-  if(!rows.length){box.innerHTML=`<div class="ev ui-empty">${uiEmpty("chat","Пока пусто — напиши первым →")}</div>`;return}
+  if(!rows.length){box.innerHTML=`<div class="ev ui-empty">${uiEmpty("chat","Пока пусто — напиши первым →")}</div>`;window.clubLife?.greet();return}
   const isAll=msgr.active==='all';
   box.innerHTML=rows.map(r=>{
     const me=isAll?r.name===(nick||'Гость'):r.author_email===myEmail;
@@ -1079,6 +1083,7 @@ function renderMsgs(rows,{follow=true,scrollTop=0}={}){
     const time=r.ts!=null&&Number.isFinite(date.getTime())?`<time datetime="${date.toISOString()}" title="${esc(date.toLocaleString('ru-RU'))}">${date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</time>`:'';
     return `<div class="mm ${me?'me':''}${code?' stk':''}"><b>${avaFor(r)}${esc(who)}</b>${body}${time}${rx?`<span class="rx">${rx}</span>`:''}${bar}</div>`;
   }).join('');
+  window.clubLife?.greet();
   box.scrollTop=follow?box.scrollHeight:scrollTop;
 }
 function renderHelp(rows=[],rs=[]){
@@ -1155,6 +1160,7 @@ async function openConv(id,{refresh=false,follow=false}={}){
   const c=msgr.convs.find(x=>x.id===id);
   $('#convTitle').textContent=id==='all'?'Все друзья':(c?c.who:'Переписка');
   if(!refresh)box.innerHTML=`<div class="ev ui-empty">${uiEmpty('pending','Загружаю…')}</div>`;
+  window.clubLife?.reading(id);
   const seq=++msgr.loadSeq;if(!refresh)msgr.loading=true;updateComposer();box.setAttribute('aria-busy','true');
   try{
     let rows,reactions={};
@@ -1568,8 +1574,12 @@ const clubFinance=(()=>{
   function deleteButton(row,kind,ctx){if(!owned(row,ctx))return '';const key=kind+':'+row.id;return `<button class="mini icon-action club-finance-remove" type="button" data-club-finance-action="delete-${kind}" data-id="${esc(String(row.id))}"${state.deleting.has(key)?' disabled':''}>${uiIcon('trash')}<span>Удалить свою запись</span></button>`}
   function empty(text){return `<div class="ev ui-empty">${uiIcon('handshake')}<small>${esc(text)}</small></div>`}
   function renderFund(ctx){
-    const total=state.fund.reduce((sum,row)=>sum+(centsOf(row.amount)??0),0);
+    const expenses=state.receipts.filter(r=>r.from_fund);
+    const spent=expenses.reduce((sum,r)=>sum+(centsOf(r.amount)??0),0);
+    const total=-spent+state.fund.reduce((sum,row)=>sum+(centsOf(row.amount)??0),0);
     $('#fundTotal').textContent=money(total);$('#fundTotal').dataset.cents=String(total);
+    $('#expenses').innerHTML='<b>Расходы · '+esc(money(spent))+'</b>'+expenses.map(r=>'<p>−'+esc(money(centsOf(r.amount)))+' · '+esc(r.note||'Покупка')+' · '+esc(person(r.by))+' · '+esc(stamp(r.ts))+'</p>').join('');
+    $('#spend').onclick=()=>{$('#payment').value='fund';openSection('receipts');$('#rcSum').focus()};
     $('#fundCount').textContent=String(state.fund.length);$('#fundPeople').textContent=String(new Set(state.fund.map(r=>normalize(r.by))).size);
     $('#fdList').innerHTML=state.fund.length?state.fund.map(row=>`<article class="ev club-finance-row" data-kind="fund" data-id="${esc(String(row.id))}"><div class="club-finance-amount">${esc(money(centsOf(row.amount)??0))}</div><h4>${esc(person(row.by))}</h4><small>${row.note?esc(row.note)+' · ':''}${esc(stamp(row.ts))}</small>${deleteButton(row,'fund',ctx)}</article>`).join(''):empty('В фонде пока нет записей. Добавь первый взнос.');
   }
@@ -1578,13 +1588,13 @@ const clubFinance=(()=>{
     try{const url=new URL(value);return url.protocol==='https:'||(url.protocol==='blob:'&&state.urls.has(value))?url.href:''}catch(error){return ''}
   }
   function renderSettlement(){
-    const box=$('#rcSettle');box.hidden=!state.receipts.length;
+    const shared=state.receipts.filter(r=>!r.from_fund);const box=$('#rcSettle');box.hidden=!shared.length;
     if(box.hidden){box.innerHTML='';delete box.dataset.totalCents;return}
-    const total=state.receipts.reduce((sum,row)=>sum+(centsOf(row.amount)??0),0);box.dataset.totalCents=String(total);
+    const total=shared.reduce((sum,row)=>sum+(centsOf(row.amount)??0),0);box.dataset.totalCents=String(total);
     if(!state.members?.length){box.innerHTML=`<p>Всего покупок: <b>${esc(money(total))}</b>.</p><small>Список участников пока недоступен. Распределение появится после обновления.</small>`;return}
     const members=[...new Map(state.members.map(m=>[normalize(m.email),{...m,email:normalize(m.email)}])).values()].sort((a,b)=>a.email.localeCompare(b.email,'en'));
     const currentEmails=new Set(members.map(m=>m.email)),paid=new Map();
-    state.receipts.forEach(row=>{const email=normalize(row.by);paid.set(email,(paid.get(email)||0)+(centsOf(row.amount)??0))});
+    shared.forEach(row=>{const email=normalize(row.by);paid.set(email,(paid.get(email)||0)+(centsOf(row.amount)??0))});
     const base=Math.floor(total/members.length),remainder=total%members.length;
     const balances=members.map((member,index)=>({member,share:base+(index<remainder?1:0),paid:paid.get(member.email)||0}));
     const former=[...paid].filter(([email])=>!currentEmails.has(email));
@@ -1593,7 +1603,7 @@ const clubFinance=(()=>{
     box.innerHTML=`<p>Всего <b>${esc(money(total))}</b> · участников <b>${members.length}</b>.</p><small>Расходы делятся поровну. Остаток в копейках распределён по порядку участников; сумма балансов равна нулю.</small><div class="club-balance-grid">${people}${departed}</div>`;
   }
   function renderReceipts(ctx){
-    $('#rcList').innerHTML=state.receipts.length?state.receipts.map(row=>{const url=safeReceiptURL(row.url);return `<article class="ev club-finance-row" data-kind="receipts" data-id="${esc(String(row.id))}"><div class="club-finance-amount">${esc(money(centsOf(row.amount)??0))}</div><h4>${esc(row.note||'Общая покупка')}</h4><small>${esc(person(row.by))} · ${esc(stamp(row.ts))}</small>${url?`<button class="gal-shot club-receipt-photo" type="button" aria-label="Открыть фото чека"><img loading="lazy" src="${esc(url)}" alt="Фото чека: ${esc(row.note||'общая покупка')}"><span class="gal-zoom">${uiIcon('zoom')}</span></button>`:row.path?'<span class="club-receipt-unavailable">Фото временно недоступно</span>':''}${deleteButton(row,'receipt',ctx)}</article>`}).join(''):empty('Чеков пока нет. Добавь первую общую покупку.');
+    $('#rcList').innerHTML=state.receipts.length?state.receipts.map(row=>{const url=safeReceiptURL(row.url);return `<article class="ev club-finance-row" data-kind="receipts" data-id="${esc(String(row.id))}"><div class="club-finance-amount">${esc(money(centsOf(row.amount)??0))}</div><h4>${esc(row.note||'Общая покупка')}</h4><small>${row.from_fund?'Из фонда · ':''}${esc(person(row.by))} · ${esc(stamp(row.ts))}</small>${url?`<button class="gal-shot club-receipt-photo" type="button" aria-label="Открыть фото чека"><img loading="lazy" src="${esc(url)}" alt="Фото чека: ${esc(row.note||'общая покупка')}"><span class="gal-zoom">${uiIcon('zoom')}</span></button>`:row.path?'<span class="club-receipt-unavailable">Фото временно недоступно</span>':''}${deleteButton(row,'receipt',ctx)}</article>`}).join(''):empty('Чеков пока нет. Добавь первую общую покупку.');
     renderSettlement();
   }
   function render(ctx){document.querySelectorAll('[data-finance-demo]').forEach(node=>node.hidden=!!ctx.client);renderFund(ctx);renderReceipts(ctx)}
@@ -1618,12 +1628,12 @@ const clubFinance=(()=>{
     if(!ctx.client){if(state.mode!=='demo')demoRows();render(ctx);uiStatus('#fdStatus');uiStatus('#rcStatus');return {fund:true,receipts:true,members:true,photos:true}}
     if(state.mode!=='club'){state.mode='club';state.fund=[];state.receipts=[];state.members=null;render(ctx)}
     uiStatus('#fdStatus','Загружаю фонд…',false,'clock');uiStatus('#rcStatus','Загружаю чеки…',false,'clock');
-    const results=await Promise.allSettled([readAll(ctx,'fund'),readAll(ctx,'receipts'),readAll(ctx,'members','email,name')]);
+    const results=await Promise.allSettled([readAll(ctx,'fund'),readAll(ctx,'receipts'),readAll(ctx,'members','email,name,char')]);
     if(!clubCurrent(ctx)||seq!==state.seq)return;
-    const [fund,receipts,members]=results;state.members=members.status==='fulfilled'?members.value:null;
-    if(fund.status==='fulfilled'){state.fund=(fund.value||[]).sort((a,b)=>Number(b.ts)-Number(a.ts));renderFund(ctx);uiStatus('#fdStatus')}
+    const [fund,receipts,members]=results;state.members=members.status==='fulfilled'?members.value.filter(m=>m.char):null;
+    if(fund.status==='fulfilled'){state.fund=(fund.value||[]).sort((a,b)=>Number(b.ts)-Number(a.ts));uiStatus('#fdStatus')}
     else uiStatus('#fdStatus','Не удалось загрузить фонд. Нажми «Обновить».',true);
-    if(receipts.status==='rejected'){uiStatus('#rcStatus','Не удалось загрузить чеки. Нажми «Обновить».',true);return {fund:fund.status==='fulfilled',receipts:false,members:members.status==='fulfilled',photos:false}}
+    if(receipts.status==='rejected'){$('#fundTotal').textContent='—';$('#expenses').textContent='Не удалось проверить расходы';uiStatus('#rcStatus','Не удалось загрузить чеки. Нажми «Обновить».',true);return {fund:fund.status==='fulfilled',receipts:false,members:members.status==='fulfilled',photos:false}}
     let photoFailure=false;
     const signed=await Promise.all((receipts.value||[]).map(async row=>{
       if(!row.path)return {...row,url:''};
@@ -1636,7 +1646,7 @@ const clubFinance=(()=>{
       }catch(error){if(clubCurrent(ctx)&&seq===state.seq)photoFailure=true;return {...row,url:''}}
     }));
     if(!clubCurrent(ctx)||seq!==state.seq)return;
-    state.receipts=signed.filter(Boolean).sort((a,b)=>Number(b.ts)-Number(a.ts));renderReceipts(ctx);
+    state.receipts=signed.filter(Boolean).sort((a,b)=>Number(b.ts)-Number(a.ts));if(fund.status==='fulfilled')renderFund(ctx);else $('#fundTotal').textContent='—';renderReceipts(ctx);
     if(members.status==='rejected')uiStatus('#rcStatus','Чеки загружены, но список участников недоступен. Балансы пока не рассчитаны.',true);
     else if(photoFailure)uiStatus('#rcStatus','Чеки загружены. Некоторые фото временно недоступны.',true);
     else uiStatus('#rcStatus');
@@ -1672,7 +1682,7 @@ const clubFinance=(()=>{
     if(cents===null){uiStatus('#rcStatus','Укажи положительную сумму с точностью до копейки.',true);return}
     if(photoError){uiStatus('#rcStatus',photoError,true);return}
     if(ctx.client&&!ctx.email){uiStatus('#rcStatus','Войди в клуб, чтобы добавить чек.',true);return}
-    const draft={amount:input.value,note:note.value,file},row={amount:decimal(cents),note:note.value.trim()||null,by:ctx.email,path:null};let uploadedPath=null;
+    const draft={amount:input.value,note:note.value,file},row={from_fund:$('#payment').value==='fund',amount:decimal(cents),note:note.value.trim()||null,by:ctx.email,path:null};let uploadedPath=null;
     state.receiptBusy=true;event.target.querySelector('button[type="submit"]').disabled=true;uiStatus('#rcStatus',file?'Загружаю фото…':'Сохраняю чек…',false,'clock');
     try{
       if(ctx.client){
@@ -1734,7 +1744,7 @@ const clubSocial=(()=>{
   }
   function nextBirthday(value){
     const parsed=parseDay(value);if(!parsed)return null;
-    const today=new Date(),ordinal=dayNumber(today);
+    const today=new Date(homeCalendar().today+'T12:00:00'),ordinal=dayNumber(today);
     for(let year=today.getFullYear();year<=today.getFullYear()+8;year++){
       const candidate=new Date(Date.UTC(year,parsed.month-1,parsed.day));
       if(candidate.getUTCMonth()!==parsed.month-1||candidate.getUTCDate()!==parsed.day)continue;
@@ -1764,6 +1774,7 @@ const clubSocial=(()=>{
     if(!state.birthdayDirty&&!state.birthdaySaving)$('#bdDate').value=own?.birthday||'';
     const list=state.members.map(member=>({...member,...nextBirthday(member.birthday)})).filter(member=>member.next).sort((a,b)=>a.days-b.days||String(a.name||a.email).localeCompare(String(b.name||b.email),'ru'));
     const today=list.filter(member=>member.days===0);
+    window.clubLife?.birthdays(today);
     $('#bdToday').hidden=!today.length;
     $('#bdToday').innerHTML=today.length?`<p>${uiIcon('calendar')} Сегодня отмечают день рождения: ${today.map(member=>`<b>${esc(person(member.email))}</b>`).join(', ')}.</p><button type="button" class="mini icon-action" data-open-section="chat">${uiIcon('chat')}<span>Поздравить в чате</span></button>`:'';
     $('#bdList').innerHTML=list.length?list.map(member=>{
@@ -1915,7 +1926,7 @@ async function startClub(session){
   myEmail=email;nick=me.name||email;
   $('#user').textContent=nick;$('#out').hidden=false;
   gate.hidden=true;document.documentElement.classList.remove('auth-open');
-  appReady();subscribeClub();
+  appReady();subscribeClub();clubLife.start();
   loadEvents();loadPhotos();loadHelp();initMessenger();initLibrary();initClubFeatures();
  } catch(err){started=false;showGate('Не удалось открыть дом. Проверь соединение и обнови страницу.');console.error(err)}
 }
@@ -1929,17 +1940,26 @@ async function boot(){
  });
  const {data,error}=await SB.auth.getSession();
  if(error)showGate('Ссылка устарела. Запроси новую.');
- else if(data.session)startClub(data.session);
+ else if(data.session)startClub(data.session);else if(location.hash.includes('error='))showGate('Ссылка устарела или уже использована. Запроси новую.');
 }
 $('#gtForm').onsubmit=async e=>{
  e.preventDefault();if(!SB)return;
  const button=e.target.querySelector('button');if(button.disabled)return;
- button.disabled=true;
+ button.disabled=true;uiStatus('#gtMsg','Запрашиваю ссылку…');
  try{
   const {error}=await SB.auth.signInWithOtp({email:$('#gtE').value.trim().toLowerCase(),options:{emailRedirectTo:location.protocol==='https:'?location.origin+location.pathname:'https://dearfriends.ru/'}});
   if(error)throw error;
   uiStatus('#gtMsg','Ссылка отправлена. Проверь почту и папку «Спам».',false,'check');
- }catch{uiStatus('#gtMsg','Не удалось отправить ссылку. Проверь адрес и попробуй через минуту.',true)}
+ }catch(error){
+  const messages={
+   over_email_send_rate_limit:'Почтовый сервис исчерпал лимит. Письмо не отправлено. Повтори через час или свяжись с организатором.',
+   over_request_rate_limit:'Слишком много попыток. Подожди минуту перед повтором.',
+   email_address_not_authorized:'Сервис пока не отправляет письма на этот адрес. Организатору нужно настроить SMTP.',
+   email_address_invalid:'Проверь написание почты.',
+   signup_disabled:'Регистрация закрыта. Обратись к организатору.'
+  };
+  uiStatus('#gtMsg',messages[error.code]||(error.status===429?messages.over_email_send_rate_limit:'Сервис входа не отправил письмо. Проверь соединение и сообщи организатору код '+(error.code||error.status||'сети')+'.'),true)
+ }
  finally{button.disabled=false}
 };
 function submitHandledForm(form){
@@ -1957,8 +1977,8 @@ $('#out').onclick=async()=>{if(SB)await SB.auth.signOut({scope:'local'});locatio
 function subscribeClub(){if(liveChannel)return;
  const live=fn=>payload=>{if(myEmail)fn(payload)};
   liveChannel=SB.channel('df')
-    .on('postgres_changes',{event:'*',schema:'public',table:'chat'},live(()=>{if(msgr.active==='all')refreshActive()}))
-    .on('postgres_changes',{event:'*',schema:'public',table:'messages'},live(p=>{if(p.new&&p.new.conversation_id===msgr.active)refreshActive()}))
+    .on('postgres_changes',{event:'*',schema:'public',table:'chat'},live(p=>{clubLife.message(p,true);if(msgr.active==='all')refreshActive()}))
+    .on('postgres_changes',{event:'*',schema:'public',table:'messages'},live(p=>{clubLife.message(p,false);if(p.new&&p.new.conversation_id===msgr.active)refreshActive()}))
     .on('postgres_changes',{event:'*',schema:'public',table:'message_reactions'},live(()=>{if(msgr.active!=='all')refreshActive()}))
     .on('postgres_changes',{event:'*',schema:'public',table:'conversations'},live(()=>refreshConvs()))
     .on('postgres_changes',{event:'*',schema:'public',table:'conversation_members'},live(()=>refreshConvs()))
@@ -1973,8 +1993,10 @@ function subscribeClub(){if(liveChannel)return;
     .on('postgres_changes',{event:'*',schema:'public',table:'receipts'},live(()=>clubFinance.load()))
     .on('postgres_changes',{event:'*',schema:'public',table:'challenges'},live(()=>clubSocial.load()))
     .on('postgres_changes',{event:'*',schema:'public',table:'challenge_join'},live(()=>clubSocial.load()))
-    .on('postgres_changes',{event:'*',schema:'public',table:'members'},live(()=>{clubSocial.load();clubFinance.load()}))
-    .subscribe();
+    .on('postgres_changes',{event:'*',schema:'public',table:'members'},live(()=>{membersMap();clubSocial.load();clubFinance.load()}))
+    .on('postgres_changes',{event:'*',schema:'public',table:'club_wishes'},live(()=>clubWishes.load()))
+    .on('postgres_changes',{event:'*',schema:'public',table:'club_lights'},live(p=>clubLife.light(p.new)))
+    .subscribe(status=>clubLife.connection(status));
 }
 const CHARS=Object.create(null);
 addEventListener('load',()=>setTimeout(()=>$('#load').classList.add('off'),500));
@@ -1990,9 +2012,10 @@ if(matchMedia('(hover:hover)').matches){
 new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains('ev')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)n.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)',delay:[...n.parentNode.children].indexOf(n)*80,fill:'backwards'})}))).observe($('#evList'),{childList:true});
 (()=>{const w=document.querySelector('.scene-wrap');if(w)w.scrollLeft=(w.scrollWidth-w.clientWidth)/2})();
 </script>
-<script src="house.js"></script>
+<script src="house.js?v=house2"></script>
 <script src="club-nav.js"></script>
-<script src="wishes.js"></script>
-<script src="signals.js"></script>
+<script src="wishes.js?v=house2"></script>
+<script src="signals.js?v=house2"></script>
+<script src="living.js?v=house2"></script>
 <script>boot()</script></body>
 </html>

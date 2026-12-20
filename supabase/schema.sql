@@ -664,3 +664,43 @@ do $$ begin alter publication supabase_realtime add table public.challenge_join;
 do $$ begin alter publication supabase_realtime add table public.receipts; exception when duplicate_object then null; end $$;
 do $$ begin alter publication supabase_realtime add table public.fund; exception when duplicate_object then null; end $$;
 do $$ begin alter publication supabase_realtime add table public.help_resp; exception when duplicate_object then null; end $$;
+-- Shared wish lists, fund payments and authenticated apartment lights.
+alter table public.receipts add column if not exists from_fund boolean not null default false;
+
+create table if not exists public.club_wishes (
+ id uuid primary key default gen_random_uuid(),
+ owner text not null default lower(auth.jwt()->>'email') references public.members(email) on update cascade on delete cascade,
+ body text not null check(length(btrim(body)) between 1 and 240),
+ done boolean not null default false,
+ created_at timestamptz not null default now()
+);
+create index if not exists club_wishes_owner_date on public.club_wishes(owner,created_at desc);
+alter table public.club_wishes enable row level security;
+revoke all on public.club_wishes from public,anon,authenticated;
+grant select,delete,insert(body),update(body,done) on public.club_wishes to authenticated;
+do $$ begin
+ create policy wish_read on public.club_wishes for select to authenticated using ((select public.is_member()));
+ create policy wish_own on public.club_wishes for all to authenticated
+ using (owner=(select lower(auth.jwt()->>'email')) and (select public.is_member()))
+ with check (owner=(select lower(auth.jwt()->>'email')) and (select public.is_member()));
+exception when duplicate_object then null;end $$;
+
+create table if not exists public.club_lights (
+ owner text primary key references public.members(email) on update cascade on delete cascade,
+ touched timestamptz not null default now()
+);
+alter table public.club_lights enable row level security;
+revoke all on public.club_lights from public,anon,authenticated;
+grant select,insert(owner),update(owner) on public.club_lights to authenticated;
+do $$ begin
+ create policy light_read on public.club_lights for select to authenticated using ((select public.is_member()) and touched>now()-interval '90 seconds');
+ create policy light_self on public.club_lights for all to authenticated
+ using (owner=(select lower(auth.jwt()->>'email')) and (select public.is_member()))
+ with check (owner=(select lower(auth.jwt()->>'email')) and (select public.is_member()));
+exception when duplicate_object then null;end $$;
+create or replace function public.touch_club_light() returns trigger language plpgsql set search_path='' as $$
+begin new.touched=now();return new;end $$;
+revoke all on function public.touch_club_light() from public,anon,authenticated;
+create or replace trigger touch_light before update or insert on public.club_lights for each row execute function public.touch_club_light();
+do $$ begin alter publication supabase_realtime add table public.club_wishes; exception when duplicate_object then null; end $$;
+do $$ begin alter publication supabase_realtime add table public.club_lights; exception when duplicate_object then null; end $$;

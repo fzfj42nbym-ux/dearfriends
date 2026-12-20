@@ -230,3 +230,69 @@
   observer.observe(section, {attributes: true, attributeFilter: ['hidden']});
   switchAccount();
 })();
+
+// Private notes above stay local. Only explicit submissions here are shared.
+window.clubWishes=(()=>{
+ const section=document.getElementById('wishlists');
+ const notes=document.createElement('details');
+ notes.innerHTML='<summary>Личные заметки о подарках · на этом устройстве</summary>';
+ notes.append(section.querySelector('.wish-book'));
+ section.append(notes);
+ const board=document.createElement('div');
+ board.className='wish-book';
+ board.innerHTML='<h3>Желания друзей</h3><div class="wish-toolbar"><label>Чей список <select></select></label><button class="mini" type="button">Обновить</button></div><form><input required maxlength="240" placeholder="Что тебе подарить?" aria-label="Новое желание"><button class="btn">Поделиться</button><button type="button" class="mini" hidden>Отмена</button></form><p role="status"></p><ul class="sharedList"></ul>';
+ section.prepend(board);
+ const find=q=>board.querySelector(q),select=find('select'),list=find('ul'),status=find('p'),form=find('form'),input=find('input'),cancel=find('form button[type=button]');
+ let seq=0, items=[], editing=null, busy=false;
+ function reset(){editing=null;input.value='';cancel.hidden=true;find('form button').textContent='Поделиться'}
+ function render(){
+   const mine=select.value===myEmail;
+   form.hidden=!mine;
+   list.replaceChildren();
+   for(const row of items.filter(r=>r.owner===select.value)){
+     const li=document.createElement('li'),text=document.createElement('span');
+     text.textContent=(row.done?'✓ ':'')+row.body;
+     if(row.done)text.style.textDecoration='line-through';
+     li.append(text);list.append(li);
+     if(!mine)continue;
+     function button(label,action){
+       const b=document.createElement('button');b.type='button';b.className='mini';b.textContent=label;b.onclick=action;li.append(b);
+     }
+     button(row.done?'Вернуть':'Исполнилось',()=>save(q=>q.update({done:!row.done}).eq('id',row.id)));
+     button('Изменить',()=>{editing=row.id;input.value=row.body;cancel.hidden=false;find('form button').textContent='Сохранить';input.focus()});
+     button('Удалить',()=>{if(confirm('Удалить это желание?'))save(q=>q.delete().eq('id',row.id))});
+   }
+   if(!list.children.length)list.textContent='В списке пока пусто.';
+ }
+ async function load(){
+   if(!SB||!myEmail)return;
+   const ticket=++seq;
+   const result=await SB.from('club_wishes').select('*').order('created_at',{ascending:false});
+   if(ticket!==seq)return;
+   if(result.error){status.textContent='Не удалось обновить список. Повтори попытку.';return}
+   items=result.data||[];status.textContent='Списки видны участникам клуба.';render();
+ }
+ async function save(change){
+   if(busy||select.value!==myEmail)return;
+   busy=true;board.inert=true;
+   try{
+     const result=await change(SB.from('club_wishes')).select('id').single();
+     if(result.error)throw result.error;
+     reset();await load();
+   }catch{status.textContent='Не удалось сохранить. Обнови список и попробуй снова.'}
+   finally{busy=false;board.inert=false}
+ }
+ function roster(){
+   const last=select.value;
+   select.replaceChildren(new Option('Мои желания',myEmail));
+   for(const [email,m] of msgr.mem)if(email!==myEmail&&m.char)select.add(new Option(m.name||'Друг',email));
+   if(last&&msgr.mem.has(last))select.value=last;
+   render();load();
+ }
+ form.onsubmit=e=>{
+   e.preventDefault();const body=input.value.trim();if(!body)return;
+   save(q=>editing?q.update({body}).eq('id',editing):q.insert({body}));
+ };
+ select.onchange=()=>{reset();render()};cancel.onclick=reset;find('button').onclick=load;
+ return {roster,load};
+})();

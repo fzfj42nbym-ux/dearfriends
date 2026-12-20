@@ -1,0 +1,64 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try {
+ const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ const errors=[];
+ page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack.slice(0,320))});
+ await page.route(/^https?:/,r=>r.abort());
+ await page.addInitScript(()=>{
+  const a={email:'a@example.invalid',name:'Миша',char:'misha'},b={email:'b@example.invalid',name:'Диана',char:'diana'};
+  const data=window.tables={members:[a,b],club_lights:[{owner:b.email,touched:new Date().toISOString()}],club_wishes:[{id:'b',owner:b.email,body:'Книга'}],fund:[{amount:'200.10',by:a.email}],receipts:[{amount:'10.01',from_fund:true,by:b.email},{amount:'50.00',by:a.email}],chat:[],conversation_members:[],conversations:[]};
+  function from(table){
+   let rows=data[table]||[],result=rows;
+   const q=new Proxy({}, {get:(_,key)=>{
+     if(key==='then')return resolve=>resolve({data:result});
+     if(key==='maybeSingle')return ()=>({data:a});
+     if(key==='single')return ()=>({data:result[0]});
+     if(key==='insert')return row=>{row.id='z';row.owner=a.email;rows.push(row);result=[row];return q};
+     if(key==='subscribe')return cb=>{setTimeout(()=>cb('SUBSCRIBED'),100);return q};
+     return ()=>q;
+   }});return q;
+  }
+  window.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>({data:{session:location.search?null:{user:a}}}),signInWithOtp:async()=>({error:{code:'over_email_send_rate_limit',status:429}})},from,channel:from,rpc:async()=>{
+   data.conversations=[{id:'abc',kind:'dm'}];data.conversation_members=[a,b].map(m=>({email:m.email,conversation_id:'abc'}));return {data:'abc'};
+  }})};
+ });
+ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../index.html')).href;
+ await page.goto(url+'?loggedOut');await page.fill('#gtE','a@example.invalid');await page.click('#gtForm button',{timeout:3000});
+ assert.match(await page.innerText('#gtMsg'),/лимит/);
+ await page.goto(url);await page.waitForTimeout(1400);
+ page.setDefaultTimeout(2800);
+ const click=s=>page.locator(s).first().click(),close=()=>click('#sectionWindowClose');
+ console.log('finance',await page.locator('#fundTotal').getAttribute('data-cents'),await page.locator('#rcSettle').getAttribute('data-total-cents'));
+ assert.equal(await page.locator('#fundTotal').getAttribute('data-cents'),'19009');
+ assert.equal(await page.locator('#rcSettle').getAttribute('data-total-cents'),'5000');
+ await page.evaluate(()=>{clubLife.message({eventType:'INSERT',new:{name:'Диана'}},true);clubLife.birthdays([tables.members[1]])});
+
+ await click('#neighbors');
+ await click('#doorphone header button');
+ assert.equal(await page.locator('.birthdayNote').count(),1);
+ assert.equal(await page.locator('.flat.party').count(),1);
+ assert.equal(await page.locator('.flat.mail.lit').count(),1);await click('[data-apt="13"]');await click('#visit');
+ assert.equal(await page.locator('#homeVisit .dmResident').count(),1);
+ await click('#homeVisit .dmResident');await page.waitForTimeout(200);
+ assert.equal(await page.evaluate(()=>msgr.active),'abc');await close();
+ await click('[href="#wishlists"]');await page.fill('.wish-book:first-child input','Кассета');await click('.wish-book:first-child form button');
+ await page.waitForSelector('.sharedList li');
+ await page.selectOption('.wish-book:first-child select','b@example.invalid');
+ assert.equal(await page.locator('.sharedList button').count(),0);
+ await close();
+ await click('[href="#sticker-studio"]');await page.locator('#sticker-studio select').nth(1).selectOption('2');
+ await page.locator('#sticker-studio select').nth(2).selectOption('1');
+ await click('#sticker-studio button');await page.waitForTimeout(250);
+ assert.equal(await page.evaluate(()=>parseSticker('::sticker::mix:misha:2:1')),'mix:misha:2:1');
+ assert.equal(await page.evaluate(()=>parseSticker('::sticker::mix:misha:7:1')),null);
+ assert.equal(await page.evaluate(()=>appNavigation.active),'chat');
+ await close();await click('[href="#fund"]');await click('#spend');
+ assert.equal(await page.inputValue('#payment'),'fund');await close();
+ await click('#whole');await page.setViewportSize({width:1366,height:850});await click('#neighbors');
+ await click('[data-home-library-kind]');await page.waitForTimeout(200);
+ assert.equal(await page.evaluate(()=>appNavigation.active),'library');
+ assert.deepEqual(errors,[]);console.log('PASS auth, fund, messages, wishes, sticker, recommendations');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e.message.slice(0,550));process.exit(1)})

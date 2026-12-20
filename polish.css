@@ -40,3 +40,65 @@
 [data-style=house] #gate #gtE,[data-style=house] #sectionWindowBody .ui-field>input:not([type=checkbox],[type=radio]){padding-left:38px}
 @media(max-width:800px){.buildingBody .yardSignal.events{top:48px;left:2%}.buildingBody .yardSignal.help{bottom:4%}}
 #load{display:none}
+/* Apartment lights and the entry phone */
+#neighbors{position:absolute;z-index:5;top:3%;left:2%;display:flex;align-items:center;gap:6px;padding:7px 10px;background:#eeede5;color:#14294a;box-shadow:var(--raised);font:13px Tahoma,Arial,sans-serif;cursor:pointer}
+#neighbors b{background:#a13b30;color:white;padding:2px 4px}
+#residence:not(.overview) #neighbors{display:none}
+#doorphone{padding:0;margin:auto;background:#efeee6;color:#192945;width:min(94vw,540px);max-height:85dvh;border:3px solid #285995;border-radius:6px;box-shadow:6px 12px 25px #0e1e3c77;font:14px Tahoma,Arial,sans-serif;overscroll-behavior:contain}
+#doorphone::backdrop{background:#12203e78}
+#doorphone header{position:sticky;top:0;z-index:2}
+#doorphone header button{margin-left:auto;background:#b13e26;color:white;border:1px solid white;width:28px;height:26px;font-size:20px}
+#doorphone .home-month{margin:12px;padding:12px;gap:10px;background:#fffcf4;border-radius:2px}
+#doorphone .home-month-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#doorphone h2{color:#193961;font:700 17px Tahoma}
+#doorphone .home-pick{background:#f2f0e5;color:#293d57;padding:8px;min-height:84px;box-shadow:var(--raised);border-radius:1px;text-align:left}
+#doorphone .neighbors{margin:12px;display:grid;gap:6px}
+.neighbors>div{display:flex;align-items:center;gap:6px;padding:6px;background:#fffcf4;box-shadow:var(--sunken)}
+.neighbors small{margin-left:auto}
+.neighbors .mava{width:26px;height:32px;overflow:hidden}
+.neighbors .pixelFigure{width:100%;height:auto}
+.neighbors .online,.roomStatus small{font-weight:bold;color:#296031}
+#residence .flat.lit{box-shadow:inset 0 0 0 1px #ffef9f,0 0 9px 2px #ffc55e}
+.tower .flat.lit canvas{filter:saturate(.89) brightness(1.13)}
+.flat.lit:before{content:'';position:absolute;top:2px;right:2px;width:7px;height:7px;background:#a5f395;border:1px solid #225539;box-shadow:0 0 4px #a5f395}
+.flat.party:after,.flat.mail:after{position:absolute;left:2%;top:3%;background:#ffefb5;color:#223a62;font:700 clamp(12px,1.3vw,19px) Tahoma;padding:0 3px;border:1px solid #30304a}
+.flat.party:after{content:'🎂'}
+.flat.mail:after{content:'✉'}
+@media(prefers-reduced-motion:no-preference){.flat.mail:after{animation:letter 1.6s ease-in-out infinite alternate}}
+@keyframes letter{to{transform:translateY(-3px)}}
+.roomStatus>div{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding-block:2px}
+.roomStatus button{margin-left:auto}
+.birthdayNote{align-self:center;text-align:center;padding:8px;background:#fff3ca;color:#533517;border:1px solid #b5a981;font:14px Tahoma,sans-serif}
+#expenses{margin-block:12px;padding:12px;background:#fffef9;box-shadow:var(--sunken);overflow-wrap:anywhere}
+#expenses p{margin:6px 0}
+#payment,.stickerDesk select{font:14px Tahoma;color:#152640}
+#wishlists details{margin:16px auto;max-width:700px}
+#wishlists summary{cursor:pointer;padding:10px}
+#wishlists form:not([hidden]),.sharedList li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0}
+#wishlists form input,.sharedList li span{flex:1;min-width:120px;overflow-wrap:anywhere}
+.sharedList{padding:0;margin-top:12px}
+.sharedList li{border-top:1px solid #c5c6ba}
+.mixSticker{display:inline-block;position:relative;font-size:30px}
+.mixSticker i,.mixSticker em{position:absolute;right:-16px;font-style:normal;text-shadow:1px 2px #423b50}
+.mixSticker i{top:0}.mixSticker em{bottom:20%}
+.mm .mixSticker{margin:6px 18px;font-size:25px}
+.mm .mixSticker .pixelFigure{height:130px;width:auto}
+@media(max-width:800px){
+ #neighbors{top:47px;left:auto;right:5px;padding:5px;font-size:11px;gap:3px}
+ #neighbors svg{height:16px;width:16px}
+ #doorphone .neighbors{font-size:12px}
+ .stickerDesk .pixelFigure{height:min(22dvh,160px)}
+}
+.flat.party:after,.flat.mail:after{right:auto;bottom:auto;box-shadow:none}
+.neighbors .mava .pixelFigure{width:auto;height:31px}
+#neighbors:focus-visible,.dmResident:focus-visible{outline:2px solid #fc9c40}
+
+.flat .talkBubble{position:absolute;top:15%;left:44%;padding:4px;display:flex;gap:2px;background:#fff9d6;border:1px solid #342e43;box-shadow:1px 2px #302b4288;pointer-events:none}
+.flat .talkBubble:after{content:'';position:absolute;left:2px;bottom:-3px;background:#fff9d6;width:3px;height:4px}
+.talkBubble i{width:3px;height:3px;background:#363956}
+@media(prefers-reduced-motion:no-preference){
+ .talkBubble i{animation:speak .85s infinite steps(3)}
+ .talkBubble i:nth-child(2){animation-delay:.15s}
+ .talkBubble i:nth-child(3){animation-delay:.3s}
+}
+@keyframes speak{50%{transform:translateY(-2px)}}

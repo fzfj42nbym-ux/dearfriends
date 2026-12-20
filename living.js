@@ -1,0 +1,151 @@
+// Only members with an active, visible page refresh their apartment lights.
+window.clubLife=(()=>{
+ const scene=$('.buildingBody'),viewer=$('#homeVisit');
+ const lights=new Map(),unread=new Map();
+ let today=[],current=[],connected=false,lastDay='',running=false;
+ const hub=document.createElement('button');
+ hub.type='button';hub.id='neighbors';hub.setAttribute('aria-haspopup','dialog');
+ scene.append(hub);
+ const panel=document.createElement('dialog');
+ panel.id='doorphone';panel.setAttribute('aria-label','Соседи');
+ panel.innerHTML='<header class="visitHead">'+dfIcon('home')+'<strong>Домофон</strong><button aria-label="Закрыть">×</button></header><div class="neighbors"></div>';
+ document.body.append(panel);
+ const month=$('.home-month');
+ panel.append(month);
+ panel.querySelector('header button').onclick=()=>panel.close();
+ panel.addEventListener('click',e=>{
+   if(e.target===panel||e.target.closest('[data-open-section],[data-home-library-kind]'))panel.close();
+ });
+ hub.onclick=()=>{update();panel.showModal()};
+ const hot=m=>Date.now()-(lights.get(m?.email)||0)<90000;
+ const byChar=id=>msgr.mem.get(msgr.charOf?.get(id));
+ const celebrate=m=>m&&today.some(b=>b.email===m.email);
+ function chatButton(m){
+   const b=document.createElement('button');b.type='button';b.className='mini dmResident';
+   b.textContent='Написать';b.setAttribute('aria-label','Написать · '+m.name);
+   b.onclick=async()=>{
+     if(viewer.open)viewer.close();
+     if(panel.open)panel.close();
+     await charToDm(m.char);
+   };
+   return b;
+ }
+ function visit(family){
+   current=family;
+   const box=viewer.querySelector('.roomStatus');box.replaceChildren();
+   if(!family.length)box.textContent='Свободная квартира';
+   for(const i of family){
+     const m=byChar(tenants[i]),line=document.createElement('div');
+     line.innerHTML='<b>'+names[i]+'</b> · '+occupations[i];
+     const status=document.createElement('small');status.dataset.light=tenants[i];line.append(status);
+     if(m&&m.email!==myEmail)line.append(chatButton(m));
+     box.append(line);
+   }
+   update();
+ }
+ function update(){
+   const people=[...msgr.mem.values()].filter(m=>m.char);
+   const count=people.filter(hot).length;
+   const total=[...unread.values()].reduce((s,r)=>s+r.count,0);
+   hub.innerHTML=dfIcon('home')+'<span>Дома · '+count+'</span>'+(total?'<b>✉ '+total+'</b>':'')+(today.length?'<b>🎂</b>':'');
+   hub.title='Домофон · кто дома, сообщения и выбор месяца';
+   for(const flat of document.querySelectorAll('.flat')){
+     const family=[...flat.querySelectorAll('[data-person]')].map(n=>byChar(tenants[n.dataset.person])).filter(Boolean);
+     flat.classList.toggle('lit',family.some(hot));
+     flat.classList.toggle('party',family.some(celebrate));
+     flat.classList.toggle('mail',family.some(m=>[...unread.values()].some(r=>r.email===m.email)));
+   }
+   for(const el of viewer.querySelectorAll('[data-light]')){
+     const m=byChar(el.dataset.light);
+     el.textContent=(hot(m)?' ● дома':'')+(celebrate(m)?' · день рождения':'');
+   }
+   const list=panel.querySelector('.neighbors');
+   if(panel.open&&document.activeElement?.closest('.neighbors'))return;
+   list.replaceChildren();
+   for(const [id,r] of unread){
+     const b=document.createElement('button');b.className='mini incoming';
+     b.textContent='✉ '+r.name+' · '+r.count+(id==='all'?' · общий чат':'');
+     b.onclick=async()=>{panel.close();openSection('chat');await loadConvs();await openConv(id)};
+     list.append(b);
+   }
+   for(const m of people){
+     const line=document.createElement('div');
+     line.innerHTML=AVA(m.email)+'<span>'+esc(m.name)+(m.email===myEmail?' · ты':'')+(celebrate(m)?' 🎂':'')+'</span><small class="'+(hot(m)?'online':'')+'">'+(hot(m)?'● дома':'не в сети')+'</small>';
+     if(m.email!==myEmail)line.append(chatButton(m));
+     list.append(line);
+   }
+   if(!connected)list.insertAdjacentHTML('beforeend','<small>Ожидаем подключение к обновлениям…</small>');
+ }
+ function reading(id){
+   if(appNavigation.active==='chat'&&!document.hidden)unread.delete(id);
+   if(id!=='all')document.querySelector('.birthdayNote')?.remove();
+   update();
+ }
+ function message(p,all){
+   if(p.eventType!=='INSERT')return;
+   const row=p.new,id=all?'all':row.conversation_id;
+   const sender=all?memberByName(row.name):msgr.mem.get(row.author_email);
+   const email=all?sender?.email:row.author_email;
+   if(email===myEmail||(!document.hidden&&appNavigation.active==='chat'&&msgr.active===id))return;
+   const index=tenants.indexOf(sender?.char);
+   const flat=index>=0&&document.querySelector('.resident[data-person="'+index+'"]')?.closest('.flat');
+   if(flat){
+     const bubble=document.createElement('span');bubble.className='talkBubble';bubble.setAttribute('aria-hidden','true');
+     bubble.innerHTML='<i></i><i></i><i></i>';
+     flat.querySelector('.talkBubble')?.remove();flat.append(bubble);
+     setTimeout(()=>bubble.remove(),5200);
+   }
+   unread.set(id,{name:sender?.name||'Новое сообщение',email,count:1+(unread.get(id)?.count||0)});
+   update();
+ }
+ function birthdays(rows){
+   today=rows;update();
+   const chat=$('#msgrMsgs');
+   document.querySelector('.birthdayNote')?.remove();
+   if(today.length&&msgr.active==='all'){
+     const note=document.createElement('div');note.className='birthdayNote';
+     note.textContent='🎂 '+today.map(m=>m.name||'Друг').join(', ')+', с днём рождения! Пусть дома всегда ждут друзья.';
+     chat.before(note);
+   }
+ }
+ function light(row){
+   if(!row?.owner)return;
+   lights.set(row.owner,Date.parse(row.touched));update();
+ }
+ async function heartbeat(){
+   if(document.hidden||running||!myEmail||!gate.hidden)return;
+   running=true;
+   try{
+     const res=await SB.from('club_lights').upsert({owner:myEmail},{onConflict:'owner'});
+     if(res.error)throw res.error;
+     const rows=checked(await SB.from('club_lights').select('owner,touched'));
+     for(const r of rows||[])lights.set(r.owner,Date.parse(r.touched));
+     const day=homeCalendar().today;
+     if(lastDay&&day!==lastDay){clubSocial.load();loadEvents();renderHomeMonth()}
+     lastDay=day;
+   }catch{hub.title='Не удалось обновить статусы'}
+   finally{running=false;update()}
+ }
+ function catchUp(){
+   if(document.hidden||!myEmail)return;
+   heartbeat();refreshConvs();refreshActive();clubWishes.load();loadEvents();loadHelp();
+   if(['fund','receipts'].includes(appNavigation.active))clubFinance.load();
+   if(['birthdays','challenges'].includes(appNavigation.active))clubSocial.load();
+   if(appNavigation.active==='library')loadLibrary();
+   if(appNavigation.active==='gallery')loadPhotos();
+ }
+ function start(){
+   heartbeat();setInterval(heartbeat,30000);
+   setInterval(()=>{if(!document.hidden){update();if(!connected)catchUp()}},20000);
+   document.addEventListener('visibilitychange',catchUp);
+   window.addEventListener('online',catchUp);
+ }
+ function connection(status){
+   const was=connected;connected=status==='SUBSCRIBED';
+   if(!was&&connected)catchUp();
+   update();
+ }
+ function roster(){clubWishes.roster();if(viewer.open)visit(current);update()}
+ update();
+ return {start,roster,light,visit,message,reading,birthdays,connection,greet:()=>birthdays(today)};
+})();

@@ -82,22 +82,50 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  // Presence is per household: one resident at home is enough to light the room.
  const flat=page.locator('[data-apt="13"]');
  await page.evaluate(()=>{
-  clubLife.light({owner:'a@example.invalid',touched:new Date(Date.now()-120000).toISOString()});
-  clubLife.light({owner:'b@example.invalid',touched:new Date(Date.now()-120000).toISOString()});
+   window.mockHousePresence=(emails)=>{
+     const rows=['a@example.invalid','b@example.invalid'].map(owner=>({owner,touched:new Date(Date.now()-(emails.includes(owner)?0:120000)).toISOString()}));
+     tables.club_lights=rows;rows.forEach(row=>clubLife.light(row));
+   };
+   mockHousePresence([]);
  });
  assert.equal(await flat.evaluate(el=>el.classList.contains('lights-off')),true);
+ // Verify each of the 18 exterior window groups maps to the identical apartment.
+ // The other 17 groups must not change, even with reduced motion enabled.
+ const windowMapping=await page.evaluate(()=>{
+   const c=document.querySelector('.shell'),ctx=c.getContext('2d');
+   const groups=Array.from({length:18},(_,i)=>({x:i%2===0?66:550,y:66+(8-Math.floor(i/2))*60}));
+   const sample=()=>groups.map(({x,y})=>ctx.getImageData(x,y,60,60).data.reduce((h,v)=>Math.imul(h^v,16777619)>>>0,2166136261));
+   setHouseWindowPresence(new Set());const dark=sample(),results=[];
+   for(let n=1;n<=18;n++){
+     setHouseWindowPresence(new Set([n]));const current=sample();
+     results.push(current.every((v,i)=>(v!==dark[i])===(i===n-1)));
+   }
+   setHouseWindowPresence(new Set());return results;
+ });
+ assert.equal(windowMapping.filter(Boolean).length,18);
+ const darkFacade=await page.locator('.shell').evaluate(c=>c.toDataURL());
+ const darkElevation=await page.locator('.elevation').evaluate(c=>c.toDataURL());
  assert.match(await flat.locator('canvas').evaluate(el=>getComputedStyle(el).filter),/brightness\(0.34\)/);
  await page.evaluate(()=>{document.querySelector('#mainNav .logo').click();document.querySelector('[data-apt="13"]').click();document.querySelector('#visit').click()});
  await page.waitForFunction(()=>document.querySelector('#homeVisit canvas')?.dataset.painted==='yes');
  assert.equal(await page.locator('#homeVisit').evaluate(el=>el.classList.contains('room-lights-off')),true);
  if(process.env.ERA_SCREENSHOTS)await page.screenshot({path:process.env.ERA_SCREENSHOTS+'/room-dark.png'});
- await page.evaluate(()=>clubLife.light({owner:'a@example.invalid',touched:new Date().toISOString()}));
+ await page.evaluate(()=>mockHousePresence(['a@example.invalid']));
  assert.equal(await page.locator('#homeVisit').evaluate(el=>el.classList.contains('room-lights-off')),false);
  assert.equal(await flat.evaluate(el=>el.classList.contains('lit')&&!el.classList.contains('lights-off')),true);
+ const litFacade=await page.locator('.shell').evaluate(c=>c.toDataURL());
+ assert.notEqual(litFacade,darkFacade);
+ assert.notEqual(await page.locator('.elevation').evaluate(c=>c.toDataURL()),darkElevation);
+ await page.evaluate(()=>mockHousePresence(['b@example.invalid']));
+ assert.equal(await page.locator('.shell').evaluate(c=>c.toDataURL()),litFacade);
+ await page.evaluate(()=>mockHousePresence([]));
+ assert.equal(await page.locator('.shell').evaluate(c=>c.toDataURL()),darkFacade);
+ assert.equal(await page.locator('.elevation').evaluate(c=>c.toDataURL()),darkElevation);
+ await page.evaluate(()=>mockHousePresence(['a@example.invalid']));
  await page.locator('#homeVisit .leaveRoom').click();
  console.log('PASS both residents offline: dark room; one online: lights on, no backend changes');
  // Click the illustrated offline resident, not the apartment door.
- await page.evaluate(()=>{clubLife.light({owner:'b@example.invalid',touched:new Date(Date.now()-120000).toISOString()});document.querySelector('#mainNav .logo').click()});
+ await page.evaluate(()=>{mockHousePresence(['a@example.invalid']);document.querySelector('#mainNav .logo').click()});
  await page.locator('.resident[data-person="3"]').click();
  await page.waitForFunction(()=>appNavigation.active==='chat'&&msgr.active==='abc');
  assert.match(await page.locator('#convTitle').innerText(),/Диана/);
@@ -124,13 +152,18 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  assert.equal(await flat.evaluate(el=>getComputedStyle(el,'::before').content),'none');
  assert.equal(await page.locator('.districtMotion').isVisible(),false);
  await page.waitForFunction(()=>document.querySelector('.districtMotion').width===1774);
+ await page.evaluate(()=>mockHousePresence(['a@example.invalid']));
  const original=await page.locator('.shell').evaluate(c=>c.toDataURL());
  await page.evaluate(()=>{window.savedRandom=Math.random;Math.random=()=>.2});
  await page.emulateMedia({reducedMotion:'no-preference'});
  assert.equal(await page.locator('.districtMotion').isVisible(),true);
  const districtDigest=await page.locator('.districtMotion').evaluate(c=>Array.from(c.getContext('2d').getImageData(270,170,240,2).data).join(','));
  await page.waitForFunction(before=>Array.from(document.querySelector('.districtMotion').getContext('2d').getImageData(270,170,240,2).data).join(',')!==before,districtDigest,{timeout:12000,polling:300});
- await page.waitForFunction(before=>document.querySelector('.shell').toDataURL()!==before,original,{timeout:12000,polling:300});
+ const stationaryTree=await page.locator('.districtMotion').evaluate(c=>Array.from(c.getContext('2d').getImageData(270,400,60,180).data).join(','));
+ const backgroundWindow=await page.locator('.districtMotion').evaluate(c=>Array.from(c.getContext('2d').getImageData(58,294,19,18).data).join(','));
+ await page.waitForFunction(before=>Array.from(document.querySelector('.districtMotion').getContext('2d').getImageData(58,294,19,18).data).join(',')!==before,backgroundWindow,{timeout:13000,polling:300});
+ assert.equal(await page.locator('.districtMotion').evaluate(c=>Array.from(c.getContext('2d').getImageData(270,400,60,180).data).join(',')),stationaryTree);
+ assert.equal(await page.locator('.shell').evaluate(c=>c.toDataURL()),original);
  assert.equal(await flat.evaluate(el=>el.classList.contains('lit')&&!el.classList.contains('lights-off')),true);
  if(process.env.ERA_SCREENSHOTS)await page.screenshot({path:process.env.ERA_SCREENSHOTS+'/world-mobile.png'});
  await page.setViewportSize({width:1366,height:850});await page.waitForTimeout(300);
@@ -140,13 +173,38 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  assert.equal(await page.locator('.yardDog').evaluate(el=>getComputedStyle(el).animationName),'dog-stroll');
  assert.equal(await page.locator('.worldBirdFlock').evaluate(el=>getComputedStyle(el).animationName),'bird-flight');
  assert.equal(await page.locator('.roofSteam .steam-puff').first().evaluate(el=>getComputedStyle(el).animationName),'roof-vapor');
+ const beforeReduce=await page.locator('.shell').evaluate(c=>c.toDataURL());
  await page.emulateMedia({reducedMotion:'reduce'});
  assert.equal(await page.locator('.yardCat').evaluate(el=>getComputedStyle(el).animationName),'none');
  assert.equal(await page.locator('.districtMotion').isVisible(),false);
- await page.waitForFunction(before=>document.querySelector('.shell').toDataURL()===before,original,{timeout:5000,polling:300});
- console.log('PASS decorative window changes, moving district, reduced-motion reset, accurate household lights and no green dots');
+ await page.waitForFunction(before=>document.querySelector('.shell').toDataURL()===before,beforeReduce,{timeout:5000,polling:300});
+ console.log('PASS distant windows change, moving clouds, stationary trees, real presence windows and reduced motion');
  assert.equal(await page.locator('.worldBirdFlock').isVisible(),false);assert.equal(await page.locator('.roofSteam').isVisible(),false);
  console.log('PASS detailed courtyard animals and subdued/reduced-motion world animations');
+ // User gesture is mandatory. The same sound switch controls the local yard
+ // loop, which must stop on section navigation and resume only at home.
+ await page.evaluate(()=>{
+   window.yardSources={started:0,stopped:0};
+   const proto=(window.AudioContext||window.webkitAudioContext).prototype,create=proto.createBufferSource;
+   proto.createBufferSource=function(){
+     const node=create.call(this),start=node.start.bind(node),stop=node.stop.bind(node);
+     node.start=(...args)=>{if(node.loop)yardSources.started++;return start(...args)};
+     node.stop=(...args)=>{if(node.loop)yardSources.stopped++;return stop(...args)};
+     return node;
+   };
+ });
+ assert.equal(await page.locator('#fx').getAttribute('aria-pressed'),'false');
+ assert.equal(await page.evaluate(()=>yardSources.started),0);
+ await page.locator('#fx').click();
+ await page.waitForFunction(()=>yardSources.started===1);
+ assert.equal(await page.locator('#fx').getAttribute('aria-pressed'),'true');
+ await page.locator('#sectionNav [href="#chat"]').click();
+ await page.waitForFunction(()=>yardSources.stopped===1);
+ await page.locator('#sectionWindowClose').click();
+ await page.waitForFunction(()=>yardSources.started===2);
+ await page.locator('#fx').click();await page.waitForFunction(()=>yardSources.stopped===2);
+ assert.equal(await page.locator('#fx').getAttribute('aria-pressed'),'false');
+ console.log('PASS courtyard audio opt-in, stops in chat, resumes on home, mutes correctly');
 
  await page.evaluate(()=>{document.querySelector('[data-apt="13"]').click();document.querySelector('#visit').click()});
  await page.waitForFunction(()=>document.querySelector('#homeVisit canvas')?.dataset.painted==='yes');

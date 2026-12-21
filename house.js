@@ -116,6 +116,17 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
  find('.apartments').innerHTML=rooms.map((pair,r)=>pair.map((people,l)=>apartment(people,r,l)).join('')).join('');
  host.querySelectorAll('.flat canvas').forEach(roomArt);
  const facadeWindows=[prepareFacade(find('.shell'),false),prepareFacade(find('.elevation'),true)];
+ // Presence is semantic state, not an ambient effect. Keep it even when
+ // motion is disabled or the user is visiting another room.
+ window.setHouseWindowPresence=homes=>{
+   for(const f of facadeWindows)for(const r of f.windows){
+     const on=r.homes.some(n=>homes.has(n));
+     if(r.on===on)continue;
+     r.on=on;
+     f.context.clearRect(r.x,r.y,r.w,r.h);
+     f.context.drawImage(on?f.alt:f.base,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);
+   }
+ };
  const district=prepareDistrict(find('.buildingBody'));
  let floor=0, selected=null;
  function aim(){
@@ -148,13 +159,26 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
  });
  const tray=document.createElement('div');
  tray.className='systemTray';
- tray.innerHTML='<button id="fx" type="button" aria-label="Звуки интерфейса" aria-pressed="false" title="Включить звуки">'+clubIcon('mute')+'</button><time></time>';
+ tray.innerHTML='<button id="fx" type="button" aria-label="Звуки двора и интерфейса" aria-pressed="false" title="Включить звуки">'+clubIcon('mute')+'</button><time></time>';
  host.querySelector('.buildingBar').append(tray);
  const clock=tray.querySelector('time');
  const updateTime=()=>{const now=new Date();clock.textContent=now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});clock.title=now.toLocaleDateString('ru-RU',{dateStyle:'long'})};
  updateTime();setInterval(updateTime,15000);
- let context, sounds=false;
+ let context, courtyard, sounds=false;
  const toggle=tray.querySelector('button');
+ function syncCourtyardSound(){
+   if(!courtyard)return;
+   const active=sounds&&!document.hidden&&document.documentElement.dataset.style==='house'&&host.classList.contains('overview')&&document.querySelector('#gate')?.hidden&&document.querySelector('#sectionWindow')?.hidden&&!document.querySelector('dialog[open]');
+   courtyard.setActive(!!active);
+ }
+ const soundObserver=new MutationObserver(syncCourtyardSound);
+ for(const element of [host,document.documentElement,document.querySelector('#gate'),document.querySelector('#sectionWindow')]){
+   if(element)soundObserver.observe(element,{attributes:true,attributeFilter:['class','data-style','hidden']});
+ }
+ soundObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+ document.addEventListener('visibilitychange',syncCourtyardSound);
+ window.addEventListener('pagehide',()=>courtyard?.setActive(false));
+ window.addEventListener('pageshow',syncCourtyardSound);
  function playNotes(notes){
    if(!sounds||!context||document.documentElement.dataset.style!=='house')return;
    const start=context.currentTime;
@@ -167,12 +191,14 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    });
  }
  toggle.addEventListener('click',()=>{
-   if(!window.AudioContext){toggle.disabled=true;return}
-   if(!context)context=new AudioContext();
-   if(context.state==='suspended')context.resume().catch(()=>{});
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   if(!Audio){toggle.disabled=true;return}
+   if(!context){context=new Audio();if(typeof createCourtyardSound==='function')courtyard=createCourtyardSound(context)}
+   if(context.state==='suspended'||context.state==='interrupted')context.resume().then(syncCourtyardSound).catch(()=>{});
    sounds=!sounds;toggle.setAttribute('aria-pressed',String(sounds));
    toggle.title=sounds?'Выключить звуки':'Включить звуки';
    toggle.innerHTML=clubIcon(sounds?'sound':'mute');
+   syncCourtyardSound();
    playNotes([659,880,1175])
  });
  menu.addEventListener('click',e=>{if(e.target.closest('a,button'))playNotes([740,988])});
@@ -232,7 +258,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
  setInterval(swingTick,160);
  motion.addEventListener?.('change',swingTick);
  // Decorative windows are independent of real household presence.
- startAmbientWorld(host,motion,facadeWindows,district);
+ startAmbientWorld(host,motion,district);
  // Keep the cable and the birds in the clear strip above the roof on tall phones.
  const wire=document.createElement('canvas');
  wire.width=240;wire.height=52;wire.className='skyWire';
@@ -282,7 +308,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
  // Architectural layers share a 676 x 676 pixel grid. The nine floors each
 // occupy 60 rows, starting at y=66. Keep the two apartment openings per
 // storey aligned with the interactive buttons in house.js.
-// The foreground is drawn once in two deterministic lighting states.
+// The foreground is drawn once, fully dark and fully lit, with identical architecture.
 // Copy only the final glass area, including overlaid plants/rails, never the room art.
 function prepareFacade(canvas,closed){
  const windows=[],base=document.createElement('canvas'),alt=document.createElement('canvas');
@@ -307,14 +333,13 @@ function prepareDistrict(parent){
  image.src='assets/pixel/district.png';
  return state;
 }
-function startAmbientWorld(host,motion,facades,district){
+function startAmbientWorld(host,motion,district){
  const random=(a,b)=>a+Math.random()*(b-a);
  let nextWindow=performance.now()+random(3500,8500),lastFrame=0,wasActive=false;
- const altered=new Map();
- // Cloud banks shift on independent long cycles; trees bend progressively from
- // a fixed trunk. Each region uses a tapered horizontal warp so edges stay fixed.
- const clouds=[[68,58,312,65,19,97],[338,99,277,46,22,121],[545,35,255,68,16,143],[139,170,213,50,8,109],[548,171,159,40,9,131]];
- const trees=[[0,161,78,185,2.4,8.5],[112,159,61,181,3.8,11],[201,236,57,104,2.6,9.3],[610,148,86,195,3.4,10.4],[740,200,60,143,2.5,12.4]];
+ const altered=new Set();
+ // Animate only sky above the trees/building silhouettes. The original
+ // trees, ground and architecture remain pixel-identical and stationary.
+ const clouds=[[68,58,312,65,19,97],[338,99,277,46,22,121],[545,35,255,68,16,143]];
  // Actual tiny background windows, paired with a neighbouring matching pane.
  // Coordinates in the original 1774×887 raster; only inner glass is copied.
  const distant=[
@@ -327,25 +352,14 @@ function startAmbientWorld(host,motion,facades,district){
  const starCycles=stars.map(()=>({period:random(17,42),phase:random(0,40)}));
  let starSky=null;
  function reset(){
-   for(const f of facades){f.context.clearRect(0,0,676,676);f.context.drawImage(f.base,0,0)}
    altered.clear();
    if(district.ready)district.context.drawImage(district.image,0,0);
    nextWindow=performance.now()+random(3500,8500);
  }
  function toggleWindow(){
-   // Alternate individual windows slowly; no flashing or simultaneous changes.
-   const f=facades.find(a=>a.canvas.getClientRects().length)||facades[0],choices=f.windows;
-   const near=Math.random()<.77;
-   const key=near?choices[Math.floor(Math.random()*choices.length)]:distant[Math.floor(Math.random()*distant.length)];
-   if(!key)return;
-   if(altered.has(key))altered.delete(key);else altered.set(key,near?f:'district');
-   // Bound the number of changed windows, restoring the oldest before adding more.
-   if(altered.size>12){const [old,owner]=altered.entries().next().value;altered.delete(old);if(owner!=='district')drawWindow(owner,old,false)}
-   if(near)drawWindow(f,key,altered.has(key));
- }
- function drawWindow(f,r,changed){
-   f.context.clearRect(r.x,r.y,r.w,r.h);
-   f.context.drawImage(changed?f.alt:f.base,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);
+   // Only the distant buildings have decorative, randomly changing windows.
+   const key=distant[Math.floor(Math.random()*distant.length)];
+   if(altered.has(key))altered.delete(key);else altered.add(key);
  }
  function drawDistrict(t){
    if(!district.ready)return;
@@ -353,14 +367,14 @@ function startAmbientWorld(host,motion,facades,district){
    c.setTransform(1,0,0,1,0,0);c.drawImage(image,0,0);
    if(!starSky)starSky=stars.map(([x,y])=>Array.from(c.getImageData(Math.round(x*sx)+5,Math.round(y*sy),1,1).data).slice(0,3));
    // Three horizontal bands per scan strip: compress/stretch the edges and
-   // shift the middle. Trees flex more near the crown than near the ground.
-   function warp(region,phase,tree){
+   // shift the middle of cloud banks without distorting any trees.
+   function warp(region,phase){
      const [a,b,w,h,strength,period]=region,dx=strength*Math.sin(t*2*Math.PI/period+phase);
      const x=Math.round(a*sx),y=Math.round(b*sy),width=Math.round(w*sx),height=Math.round(h*sy);
      const edge=Math.round(width*.24),step=Math.max(2,Math.round(sy*2));
      for(let j=0;j<height;j+=step){
        const slice=Math.min(step,height-j),u=j/height;
-       const amp=tree?Math.pow(1-u,1.55):Math.min(1,Math.sin(Math.PI*u)*2);
+       const amp=Math.min(1,Math.sin(Math.PI*u)*2);
        const shift=Math.round(dx*sx*amp);
        if(shift===0||edge+shift<1||edge-shift<1)continue;
        c.drawImage(image,x,y+j,edge,slice,x,y+j,edge+shift,slice);
@@ -368,8 +382,8 @@ function startAmbientWorld(host,motion,facades,district){
        c.drawImage(image,x+width-edge,y+j,edge,slice,x+width-edge+shift,y+j,edge-shift,slice);
      }
    }
-   clouds.forEach((r,i)=>warp(r,i*1.7,false));trees.forEach((r,i)=>warp(r,i*1.1,true));
-   for(const [panes,owner] of altered)if(owner==='district')for(const r of panes)c.drawImage(image,r.fromX,r.fromY,r.w,r.h,r.x,r.y,r.w,r.h);
+   clouds.forEach((r,i)=>warp(r,i*1.7));
+   for(const panes of altered)for(const r of panes)c.drawImage(image,r.fromX,r.fromY,r.w,r.h,r.x,r.y,r.w,r.h);
    for(let i=0;i<stars.length;i++){
      const [x,y]=stars[i],{period,phase}=starCycles[i],p=((t+phase)%period)/period;
      if(p>.88){const pulse=Math.sin((p-.88)/.12*2*Math.PI),alpha=.5*Math.abs(pulse),rgb=pulse<0?starSky[i]:[255,244,215];c.fillStyle='rgba('+rgb.join(',')+','+alpha+')';c.fillRect(Math.round(x*sx),Math.round(y*sy),2,2)}
@@ -388,7 +402,7 @@ function startAmbientWorld(host,motion,facades,district){
  document.addEventListener('visibilitychange',tick);
 }
 
-function paintBuilding(canvas, closed, alternate=false, windows=null) {
+function paintBuilding(canvas, closed, forceLight=false, windows=null) {
  const ctx=canvas.getContext('2d');
  const ink='#282839', shadow='#464159', rim='#cec0ac', glass='#4c5875';
  let seed=93157;
@@ -411,16 +425,16 @@ function paintBuilding(canvas, closed, alternate=false, windows=null) {
    box(x+1,y+1,w-2,1,'#fce5cd42');box(x+1,y+1,1,h-2,'#ede2c129');
    box(x+w-2,y+2,1,h-3,'#201e3630');grain(x+1,y+2,w-4,h-4,Math.floor(w*h/21));
  }
- function windowUnit(x,y,w,h,lit,panes=3){
+ function windowUnit(x,y,w,h,lit,panes=3,homes=[]){
    // Slight differences in blinds and curtains help identify individual homes.
    const body=pick(['#cebea7','#998f88','#bbb4b3','#9e989b']);
    const sourceLit=lit, palette=roll(3);
-   const colors=(alternate?!lit:lit)?[['#b46548','#ffc27b','#ffdd98'],['#b97552','#ffda96','#fff2c6'],['#8e624e','#dda56f','#ffc081']][palette]:[['#384061','#53617e','#8d8ca0'],['#383c51','#5c5b6b','#827481'],['#323852','#475678','#797992']][palette];
+   lit=forceLight;
+   const colors=lit?[['#b46548','#ffc27b','#ffdd98'],['#b97552','#ffda96','#fff2c6'],['#8e624e','#dda56f','#ffc081']][palette]:[['#384061','#53617e','#8d8ca0'],['#383c51','#5c5b6b','#827481'],['#323852','#475678','#797992']][palette];
    if(windows){
      const m=ctx.getTransform(),left=m.a<0?m.e-x-w:m.e+x;
-     windows.push({x:left,y,w,h,lit:sourceLit});
+     windows.push({x:left,y,w,h,homes,on:false});
    }
-   if(alternate)lit=!lit;
    box(x-2,y-2,w+4,h+5,'#c7bac0');box(x-2,y-2,w+4,h+4,shadow);box(x-1,y-1,w+2,h+2,ink);
    box(x,y,w,h,body);box(x+2,y+2,w-4,h-4,colors[0]);
    const inset=roll(6)+1, curtain=sourceLit?roll(2):inset%2;
@@ -442,7 +456,7 @@ function paintBuilding(canvas, closed, alternate=false, windows=null) {
    }
    if(w>=37&&inset===3){
      box(x+2,y+2,5,h-4,'#844758bb');box(x+w-7,y+2,5,h-4,'#723e50bb');
-     box(x+3,y+2,1,h-4,'#ffb27b66')
+     box(x+3,y+2,1,h-4,lit?'#ffb27b66':'#655d7959')
    }
    if(lit&&w>=37&&inset<3){
      box(x+Math.floor(w/2),y+2,1,6,'#a16a49');box(x-3+Math.floor(w/2),y+8,7,2,'#fff5ce')
@@ -450,19 +464,18 @@ function paintBuilding(canvas, closed, alternate=false, windows=null) {
    for(let i=1;i<panes;i++){const u=x+Math.floor(w*i/panes);box(u-1,y,1,h,shadow);box(u,y,2,h,body)}
    box(x+1,y+1,w-2,2,'#201e3433');
    box(x-3,y+h+1,w+6,1,rim);box(x-3,y+h+2,w+6,2,'#49435a');
-   if(lit)glow(x+w/2,y+h/2,w*.78,'#ffc57130')
  }
  function ac(x,y){
    box(x+1,y+2,17,11,shadow);box(x,y,16,10,'#c9bfaf');box(x+1,y+1,14,8,'#918d92');
    box(x+2,y+2,6,6,'#535265');box(x+4,y+3,2,4,'#726e78');
    for(let i=0;i<3;i++)box(x+10,y+2+i*2,4,1,'#535262')
  }
- function loggia(x,y,n){
+ function loggia(x,y,n,home){
    const open=n%4===0||n===7, c=pick(['#848696','#aa988f','#99827c','#858695','#a59483']);
    box(x-7,y,5,60,'#29223644');box(x-5,y,3,60,'#29223638');
    box(x-3,y,63,60,'#2a2a3e');box(x,y+3,57,51,'#524557');
    if(open){
-     windowUnit(x+9,y+8,37,29,n%3===0,2);
+     windowUnit(x+9,y+8,37,29,n%3===0,2,[home]);
      if(n%2){
        line(x,y+11,x+54,y+13,ink);
        for(let p=0;p<4;p++)box(x+4+p*13,y+12,9,10+roll(9),pick(['#d0c0af','#697786','#955b54']))
@@ -470,7 +483,7 @@ function paintBuilding(canvas, closed, alternate=false, windows=null) {
        for(let p=0;p<10;p++)box(x+1+roll(18),y+18+roll(12),5,7,pick(['#7b8250','#3d4c42','#667042']))
      }
    }else{
-     windowUnit(x+1,y+4,55,31,n%3===1,4);
+     windowUnit(x+1,y+4,55,31,n%3===1,4,[home]);
      for(let p=0;p<4;p++)box(x+1+14*p,y+11,13,1,'#827c7d');
    }
    box(x-2,y+34,61,23,c);box(x-2,y+33,61,2,'#d0c4bd');
@@ -503,14 +516,14 @@ function paintBuilding(canvas, closed, alternate=false, windows=null) {
    panel(bay,y,60,60,pick(['#9b9091','#a69b96','#9a9799','#96909a']));
    if(kind==='window'){
      const w=29+(n%3)*7,h=29+(n%2)*5;
-     windowUnit(bay+Math.round((60-w)/2)+(n%3-1)*3,y+10+(n%3)*2,w,h,[3,6,8,11,15,18].includes(n),n%3+2);
+     windowUnit(bay+Math.round((60-w)/2)+(n%3-1)*3,y+10+(n%3)*2,w,h,[3,6,8,11,15,18].includes(n),n%3+2,[n]);
      if(n%4===0)ac(bay+8,y+46);
      if(n%5===1){box(bay+19,y+44,27,3,'#63544d');for(let i=0;i<8;i++)box(bay+21+roll(24),y+39+roll(6),3,3,pick(['#777b56','#a38b67','#786356']))}
    }else if(kind==='glazed'){
-     loggia(bay,y,n%4===0?n+1:n);
+     loggia(bay,y,n%4===0?n+1:n,n);
    }else{
      // A shallow, open balcony with independent railing, locally repaired paint and plants.
-     box(bay+4,y+4,52,48,'#564e57');windowUnit(bay+12,y+9,35,29,n%3===0,2);
+     box(bay+4,y+4,52,48,'#564e57');windowUnit(bay+12,y+9,35,29,n%3===0,2,[n]);
      box(bay+1,y+38,58,2,'#bdb2a4');box(bay+1,y+39,58,2,'#5c5960');
      for(let k=3;k<57;k+=6)box(bay+k,y+39,1,16,'#3c4650');
      box(bay+1,y+55,58,4,'#615662');box(bay+1,y+55,58,1,'#c7b9aa');
@@ -639,12 +652,12 @@ function paintBuilding(canvas, closed, alternate=false, windows=null) {
  function streetFacade(y,f){
    for(const x of [126,191,420,485]){
      panel(x,y,65,60,pick(['#a49ba0','#948e96','#9f9699']));
-     windowUnit(x+11,y+12,42,31,roll(5)<2);
+     windowUnit(x+11,y+12,42,31,roll(5)<2,3,[x<338?2*f-1:2*f]);
      if(roll(7)===0)ac(x+42,y+46)
    }
    panel(256,y,43,60,'#726973');panel(299,y,78,60,'#776d76');panel(377,y,43,60,'#726973');
    box(297,y,3,60,'#484250');box(377,y,3,60,'#484250');
-   windowUnit(316,y+13,44,32,f%3!==0);
+   windowUnit(316,y+13,44,32,f%3!==0,3,[2*f-1,2*f]);
    box(256,y,4,60,'#554f59');box(415,y,5,60,'#ab9894');
    for(const x of [267,393])for(let u=0;u<3;u++)box(x+u*5,y+12,2,37,'#4e4b59')
  }

@@ -59,10 +59,9 @@
 .neighbors small{margin-left:auto}
 .neighbors .mava{width:26px;height:32px;overflow:hidden}
 .neighbors .pixelFigure{width:100%;height:auto}
-.neighbors .online,.roomStatus small{font-weight:bold;color:#296031}
+.neighbors small,.roomStatus small{font-weight:500;color:var(--mut)}
 #residence .flat.lit{box-shadow:inset 0 0 0 1px #ffef9f,0 0 9px 2px #ffc55e}
 .tower .flat.lit canvas{filter:saturate(.89) brightness(1.13)}
-.flat.lit:before{content:'';position:absolute;top:2px;right:2px;width:7px;height:7px;background:#a5f395;border:1px solid #225539;box-shadow:0 0 4px #a5f395}
 .flat.party:after,.flat.mail:after{position:absolute;left:2%;top:3%;background:#ffefb5;color:#223a62;font:700 clamp(12px,1.3vw,19px) Tahoma;padding:0 3px;border:1px solid #30304a}
 .flat.party:after{content:'🎂'}
 .flat.mail:after{content:'✉'}

@@ -18,7 +18,7 @@ window.clubLife=(()=>{
  });
  hub.onclick=()=>{update();panel.showModal()};
  const hot=m=>Date.now()-(lights.get(m?.email)||0)<90000;
- const presence=m=>!m||!lightsLoaded&&!hot(m)?'Статус неизвестен':hot(m)?'● Дома':'Не в сети';
+ const presence=m=>!m||!lightsLoaded&&!hot(m)?'Статус неизвестен':hot(m)?'Дома':'Не в сети';
  const byChar=id=>msgr.mem.get(msgr.charOf?.get(id));
  const celebrate=m=>m&&today.some(b=>b.email===m.email);
  function chatButton(m){
@@ -63,7 +63,6 @@ window.clubLife=(()=>{
    viewer.classList.toggle('room-lights-off',lightsLoaded&&!current.some(i=>hot(byChar(tenants[i]))));
    for(const el of viewer.querySelectorAll('[data-light]')){
      const m=byChar(el.dataset.light);
-     el.classList.toggle('online',hot(m));
      el.textContent=(m?' '+presence(m):'')+(celebrate(m)?' · день рождения':'');
    }
    const list=panel.querySelector('.neighbors');
@@ -77,7 +76,7 @@ window.clubLife=(()=>{
    }
    for(const m of people){
      const line=document.createElement('div');
-     line.innerHTML=AVA(m.email)+'<span>'+esc(m.name)+(m.email===myEmail?' · ты':'')+(celebrate(m)?' 🎂':'')+'</span><small class="'+(hot(m)?'online':'')+'">'+presence(m)+'</small>';
+     line.innerHTML=AVA(m.email)+'<span>'+esc(m.name)+(m.email===myEmail?' · ты':'')+(celebrate(m)?' 🎂':'')+'</span><small>'+presence(m)+'</small>';
      if(m.email!==myEmail)line.append(chatButton(m));
      list.append(line);
    }

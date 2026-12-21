@@ -91,11 +91,11 @@ html:root[data-style=house],html:root[data-style=house] body{
 /* Presence belongs on the far left of the taskbar, like a retro status indicator. */
 [data-style=house] #residence .buildingBar #neighbors{
  position:static;inset:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
- min-height:34px;padding:4px 10px;margin:0;color:#204632;border:1px solid #6b9674;
- background:linear-gradient(#e1eddc,#c3d9bd);box-shadow:inset 1px 1px #eff7eb,inset -1px -1px #94b594;
+ min-height:34px;padding:4px 10px;margin:0;color:#354052;border:1px solid #9a9ba0;
+ background:linear-gradient(#f2f1e9,#deded7);box-shadow:inset 1px 1px #fff,inset -1px -1px #b1b2b0;
  font:600 13px/1.2 Tahoma,Arial,sans-serif;white-space:nowrap;border-radius:3px;
 }
-[data-style=house] #residence .buildingBar #neighbors:hover{background:#d6e8d0;border-color:#48764e;color:#173c26}
+[data-style=house] #residence .buildingBar #neighbors:hover{background:#e5e9ef;border-color:#8594a8;color:#354052}
 [data-style=house] #residence .buildingBar #neighbors:focus-visible{outline:2px solid #315e9a;outline-offset:1px}
 [data-style=house] #residence .buildingBar #neighbors b{background:#a13b30;color:white}
 @media(max-width:800px){[data-style=house] #residence .buildingBar #neighbors{min-height:44px;font-size:12px;padding:4px 8px;gap:4px}}
@@ -111,7 +111,6 @@ html:root[data-style=house],html:root[data-style=house] body{
  @keyframes dog-tail{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
 }
 [data-style=house] .roomStatus small{color:var(--mut);font-weight:500}
-[data-style=house] .roomStatus small.online{color:#30694e;font-weight:700}
 
 /* Slow environmental motion: no full-screen flashes or continuous sparkle. */
 [data-style=house] .yardLamp{position:absolute;z-index:2;pointer-events:none;width:4%;height:auto;top:82%;--lamp-cycle:33s;--lamp-delay:-7s}
@@ -191,3 +190,10 @@ html:root[data-style=house],html:root[data-style=house] body{
  @keyframes roof-vapor{0%,25%,100%{opacity:0;transform:translate(0,5px) scale(.8)}32%{opacity:.7}49%{opacity:.38}60%{opacity:0;transform:translate(15px,-15px) scale(1.25)}}
 }
 @media(prefers-reduced-motion:reduce){.yardAnimal,.cat-tail,.dog-tail,.cat-leg,.dog-leg,.cat-eyes,.bird-wing,.worldBirdFlock,.steam-puff{animation:none!important}.worldBirdFlock,.roofSteam{display:none!important}}
+
+/* The district remains the exact original backdrop when motion is reduced. */
+[data-style=house] .buildingBody{isolation:isolate;overflow:hidden}
+.districtMotion{position:absolute;pointer-events:none;z-index:-1;left:50%;top:0;transform:translateX(-50%);width:max(100%,152cqh);height:100%;image-rendering:auto}
+.districtMotion[hidden]{display:none}
+@media(max-width:800px){.districtMotion{width:200cqh}}
+@media(prefers-reduced-motion:reduce){.districtMotion{display:none}}

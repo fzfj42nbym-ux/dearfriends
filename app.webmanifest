@@ -1,14 +1,66 @@
 {
-  "id": "/", "name": "Dear Friends", "short_name": "Dear Friends", "lang": "ru",
-  "start_url": "/", "scope": "/", "display": "standalone",
-  "background_color": "#214e83", "theme_color": "#214e83",
+  "id": "/",
+  "name": "Dear Friends",
+  "short_name": "Dear Friends",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#214e83",
+  "theme_color": "#214e83",
   "icons": [
-    {"src":"/assets/home-192.png","sizes":"192x192","type":"image/png"},
-    {"src":"/assets/home-512.png","sizes":"512x512","type":"image/png"}
+    {
+      "src": "/assets/home-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/home-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/home-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    {"name":"Чат","url":"/#chat"},
-    {"name":"События","url":"/#events"},
-    {"name":"Галерея","url":"/#gallery"}
+    {
+      "name": "Чат",
+      "url": "/#chat",
+      "icons": [
+        {
+          "src": "/assets/home-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "События",
+      "url": "/#events",
+      "icons": [
+        {
+          "src": "/assets/home-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Галерея",
+      "url": "/#gallery",
+      "icons": [
+        {
+          "src": "/assets/home-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

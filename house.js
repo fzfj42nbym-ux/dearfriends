@@ -51,10 +51,12 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
        <svg class="yardAnimal yardDog" aria-hidden="true" viewBox="0 0 78 46" shape-rendering="crispEdges">
          <path fill="#29283755" d="M7 42h62v2H7zM14 40h48v2H14z"/>
          <g class="dog-tail"><path fill="#4b3935" d="M16 22H8v-3H4v-5H2V8h5v5h3v4h7z"/><path fill="#ad815a" d="M14 20H9v-3H6v-4H4v-3h2v4h3v4h5z"/></g>
-         <g fill="#71523f"><path class="dog-leg far" d="M19 30h8v8h-3v5H14v-3h5z"/><path class="dog-leg far" d="M46 30h8v8h-3v5H40v-3h6z"/></g>
+         <g class="dog-leg far"><path fill="#554139" d="M25 28h7v7h-3v5h5v3H24v-3l1-5h-2v-5z"/><path fill="#94704f" d="M26 30h4v4h-3v7h5v1h-7v-2l1-6z"/></g>
+         <g class="dog-leg far"><path fill="#554139" d="M50 28h6v12h5v3H49v-3h1z"/><path fill="#99724e" d="M51 30h4v11h4v1h-9v-1h1z"/></g>
          <path fill="#4d3e37" d="M12 18h6v-4h25v3h7v8h4v6H46v3H19v-3h-7z"/><path fill="#c3a17b" d="M14 19h5v-3h23v3h7v8h3v3h-7v2H20v-3h-6z"/>
          <path fill="#e2c7a2" d="M19 25h24v4h7v2h-6v2H20v-3h-3z"/><path fill="#846044" d="M22 16h11v3h7v6H28v-3h-6zm-8 9h6v3h-6z"/>
-         <g fill="#b48b62"><path class="dog-leg" d="M20 29h9v8h-3v6H15v-3h5z"/><path class="dog-leg" d="M45 29h9v8h-3v6H40v-3h5z"/></g><path fill="#e4c9a5" d="M15 40h11v3H15zm25 0h11v3H40z"/>
+         <g class="dog-leg"><path fill="#594439" d="M15 24h9v5h-2v6h-3v5h5v3H13v-3l1-7h-2v-6h3z"/><path fill="#bb9268" d="M16 26h6v3h-2v5h-3v7h5v1h-8v-2l2-7h-2v-5z"/><path fill="#e4c9a5" d="M14 40h8v2h-8z"/></g>
+         <g class="dog-leg"><path fill="#594439" d="M41 25h8v9h-2v6h6v3H40v-3h1z"/><path fill="#c6a37b" d="M42 27h6v6h-2v8h5v1H41v-2h1z"/><path fill="#e4c9a5" d="M41 40h10v2H41z"/></g>
          <path fill="#514039" d="M42 10h5V6h8V3h8v4h5v5h5v4h4v10h-5v4H49v-3h-5v-7h-2z"/><path fill="#cda77d" d="M44 11h5V8h8V5h5v4h5v5h5v4h3v6h-5v4H50v-3h-4v-7h-2z"/>
          <path fill="#7e583f" d="M50 7h8v5h3v10h-2v8h-6v-3h-3v-8h-3v-8h3z"/>
          <path fill="#9d7450" d="M51 9h5v5h3v7h-2v6h-3v-4h-2v-8h-2z"/>
@@ -197,7 +199,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    const hotspots=viewer.querySelector('.characterHotspots');hotspots.replaceChildren();
    for(const i of family){const b=document.createElement('button');b.type='button';b.className='character-hotspot';b.style.cssText=characterStyle(i);b.dataset.character=tenants[i];b.title='Написать · '+names[i];b.setAttribute('aria-label',b.title);b.onclick=()=>charToDm(tenants[i]);hotspots.append(b)}
 
-   viewer.querySelector('.roomStatus').innerHTML=family.length?family.map(i=>'<div><b>'+names[i]+'</b> · '+occupations[i]+'</div>').join(''):'Свободная квартира';
+   viewer.querySelector('.roomStatus').innerHTML=family.length?family.map(i=>'<div><b>'+names[i]+'</b></div>').join(''):'Свободная квартира';
    window.clubLife?.visit(family);
    playNotes([523,784]);
    if(!viewer.open)viewer.showModal()

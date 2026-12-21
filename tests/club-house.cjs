@@ -6,6 +6,11 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  const errors=[];
  page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack.slice(0,320))});
  await page.route(/^https?:/,r=>r.abort());
+ await page.route('https://dlvjdnligiizwnpibwin.supabase.co/storage/v1/object/sign/**',r=>{
+  const u=new URL(r.request().url());
+  if(u.searchParams.has('download'))return r.fulfill({status:200,headers:{'content-type':'application/octet-stream','content-disposition':'attachment; filename="fixture.txt"'},body:'fixture'});
+  return r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aOZkAAAAASUVORK5CYII=','base64')})
+ });
  await page.addInitScript(()=>{
   const a={email:'a@example.invalid',name:'Миша',char:'misha'},b={email:'b@example.invalid',name:'Диана',char:'diana'};
   const c={email:'c@example.invalid',name:'Офлайн друг',char:null},demo={email:'demo@example.invalid',name:'Creator'},primer={email:'primer@example.com',name:'Пример'};
@@ -17,7 +22,7 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
    const q=new Proxy({}, {get:(_,key)=>{
      if(key==='then')return resolve=>{
       if(op==='update'){selected().forEach(r=>Object.assign(r,patch));result=selected()}
-      if(op==='delete'){selected().forEach(r=>rows.splice(rows.indexOf(r),1));result=[]}
+      if(op==='delete'){result=selected();result.forEach(r=>rows.splice(rows.indexOf(r),1))}
       if(op==='read'&&['chat','messages'].includes(table)){result=selected().filter(r=>!data.message_hides.some(h=>h.message_id===r.id&&h.scope===(table==='chat'?'all':r.conversation_id))).sort((a,b)=>b.ts-a.ts)}
       return resolve({data:result})};
      if(key==='maybeSingle')return ()=>({data:a});
@@ -30,12 +35,12 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
      return ()=>q;
    }});return q;
   }
-  window.mockUploads=uploads;window.audioDownloads=0;window.failAudioOnce=false;
+  window.mockUploads=uploads;window.signedRequests=[];window.galleryRemoved=[];window.audioDownloads=0;window.failAudioOnce=false;
   window.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>{
      if(location.search==='?offline'&&!window.reconnected)throw Error('offline');
      return {data:{session:location.search==='?loggedOut'?null:{user:a}}};
     },signInWithOtp:async()=>window.mockSuccess?(window.sent++,{error:null}):({error:{code:'over_email_send_rate_limit',status:429}}),
-    verifyOtp:async({email,token,type})=>email===a.email&&token==='12345678'&&type==='email'?{data:{session:{user:a}}}:{error:{code:'otp_expired'}}},storage:{from:()=>({upload:async(path,f)=>{uploads.set(path,f);return {data:{path}}},download:async path=>{const f=uploads.get(path);if(f?.type.startsWith('audio/')){window.audioDownloads++;if(window.failAudioOnce){window.failAudioOnce=false;return {error:Error('temporary network error')}}await new Promise(r=>setTimeout(r,150))}return {data:f,error:f?null:Error('missing')}}})},from,channel:from,rpc:async(_fn,input)=>{
+    verifyOtp:async({email,token,type})=>email===a.email&&token==='12345678'&&type==='email'?{data:{session:{user:a}}}:{error:{code:'otp_expired'}}},storage:{from:bucket=>({createSignedUrl:async(path,ttl,opts)=>{window.signedRequests.push({bucket,path,ttl,opts});return {data:{signedUrl:'https://dlvjdnligiizwnpibwin.supabase.co/storage/v1/object/sign/'+bucket+'/'+encodeURIComponent(path)+'?token=mock'+(opts?.download?'&download='+encodeURIComponent(opts.download):'')}}},remove:async paths=>{window.galleryRemoved.push(...paths);return {data:paths.map(name=>({name}))}},upload:async(path,f)=>{uploads.set(path,f);return {data:{path}}},download:async path=>{const f=uploads.get(path);if(f?.type.startsWith('audio/')){window.audioDownloads++;if(window.failAudioOnce){window.failAudioOnce=false;return {error:Error('temporary network error')}}await new Promise(r=>setTimeout(r,150))}return {data:f,error:f?null:Error('missing')}}})},from,channel:from,rpc:async(_fn,input)=>{
    data.conversations=[{id:'abc',kind:'dm'}];data.conversation_members=[a,...[b,c].filter(m=>input?.p_emails?.includes(m.email))].map(m=>({email:m.email,conversation_id:'abc'}));return {data:'abc'};
   }})};
  });
@@ -172,11 +177,11 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  await click('[data-cid="abc"]');await page.locator('#chatFiles').setInputFiles({name:'заметка.txt',mimeType:'text/plain',buffer:Buffer.from('attachment test')});
  assert.equal(await page.locator('.chat-pending-item').count(),1);await click('#msgrSend');
  await page.waitForFunction(()=>tables.messages.some(m=>m.attachments?.length));
- await page.waitForSelector('.chat-attachment');await click('[data-chat-file]');await page.waitForSelector('.chat-download');assert.match(await page.locator('.chat-download').getAttribute('download'),/заметка/);await click('#chatMediaDialog [data-chat-close]');
+ await page.waitForSelector('.chat-attachment');const fileDownload=page.waitForEvent('download');await click('[data-chat-file]');await fileDownload;assert(await page.evaluate(()=>signedRequests.some(r=>r.opts?.download==='заметка.txt')));assert.equal(await page.locator('#chatMediaDialog').isVisible(),false);
  await click('#chatFind');await page.fill('#chatSearch','заметка');assert.equal(await page.locator('#msgrMsgs .mm').count(),1);await click('#chatSearchClose');
  await page.locator('.mm:has(.chat-attachment) [data-delete-message]').click();await click('#chatDeleteAll');await page.waitForFunction(()=>!tables.messages.some(m=>m.attachments?.length));
  await page.evaluate(async()=>{tables.messages.push({id:9000,conversation_id:'abc',author_email:'c@example.invalid',author_name:'Офлайн друг',text:'Входящее',ts:Date.now()});await refreshActive()});
- await page.locator('.mm').filter({hasText:'Входящее'}).locator('[data-delete-message]').click();assert.equal(await page.locator('#chatDeleteAll').isVisible(),false);await click('#chatDeleteSelf');await page.waitForFunction(()=>tables.message_hides.some(h=>h.message_id===9000));await page.waitForFunction(()=>!document.querySelector('#msgrMsgs').textContent.includes('Входящее'));assert(await page.evaluate(()=>tables.messages.some(m=>m.id===9000)));
+ assert.equal(await page.locator('.mm').filter({hasText:'Входящее'}).locator('[data-delete-message]').count(),0);await page.evaluate(async()=>{tables.messages.push({id:9001,conversation_id:'abc',author_email:'a@example.invalid',author_name:'Миша',text:'Моё скрываемое',ts:Date.now()});await refreshActive()});await page.locator('.mm').filter({hasText:'Моё скрываемое'}).locator('[data-delete-message]').click();await click('#chatDeleteSelf');await page.waitForFunction(()=>tables.message_hides.some(h=>h.message_id===9001));assert(await page.evaluate(()=>tables.messages.some(m=>m.id===9001)));
  console.log('PASS nickname, excluded demo users, upload/download, search, delete for self/everyone');
  if(!process.env.WEBKIT){
   await click('#chatMic');await page.waitForFunction(()=>document.querySelector('#voiceStop').disabled===false,null,{timeout:10000});

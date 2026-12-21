@@ -139,21 +139,25 @@ html:root[data-style=house],html:root[data-style=house] body{
 #residence .tower .flat.lights-off canvas{filter:brightness(.34) saturate(.52) hue-rotate(7deg)}
 #residence .flat.lights-off{box-shadow:inset 0 0 4px #18223780}
 #residence .tower .flat.lit canvas{filter:brightness(1.02) saturate(.83)}
-#residence .flat.lit{box-shadow:inset 0 0 0 1px #e0c59785,0 0 5px 1px #dca35b66}
+#residence .flat.lit{box-shadow:inset 0 0 0 1px #e0c59728}
 #homeVisit.room-lights-off .visitScene canvas{filter:brightness(.54) saturate(.62) hue-rotate(6deg)}
 @media(prefers-reduced-motion:reduce){#residence .flat canvas,#homeVisit .visitScene canvas{transition:none}}
 /* Character hitboxes are aligned to the painted scene; doors and empty
    apartment space still enter the room. */
 #residence .flat .resident{position:absolute;inset:auto;cursor:inherit}
 #residence .flat .resident.can-chat{cursor:pointer}
-#residence .flat .resident.can-chat:hover{outline:1px solid #e8c99988;outline-offset:-1px}
+
 #homeVisit .characterHotspots{position:absolute;inset:0;pointer-events:none;z-index:1}
 #homeVisit .characterHotspots .character-hotspot,[data-style=house] #homeVisit .characterHotspots .character-hotspot{
  position:absolute;min-height:0;padding:0;border:1px solid transparent;border-radius:4px!important;box-shadow:none;background:transparent;pointer-events:auto;
 }
-#homeVisit .characterHotspots .character-hotspot:hover,#homeVisit .characterHotspots .character-hotspot:focus-visible{
- border-color:#f6dfa6b0;background:#f6dfa60b;outline:none
+@media(hover:hover){
+ #residence .flat .resident.can-chat:hover:after,#homeVisit .characterHotspots .character-hotspot:hover:after{
+  content:'';position:absolute;inset:1% 8%;border:1px solid #f4e3ba42;border-radius:44% 44% 24% 24%;pointer-events:none;box-shadow:none
+ }
+ #homeVisit .characterHotspots .character-hotspot:hover{background:transparent;border-color:transparent}
 }
+#homeVisit .characterHotspots .character-hotspot:focus-visible{outline:1px solid #f6dfa6b0;outline-offset:-1px;border-radius:36% 36% 18% 18%!important}
 /* Quieter, readable pixel animals and infrequent environmental movement. */
 [data-style=house] .yardCat{left:20%;top:91%;width:7.2%;height:auto}
 [data-style=house] .yardDog{left:69%;top:92.5%;width:9%;height:auto}

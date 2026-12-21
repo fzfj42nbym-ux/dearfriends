@@ -43,13 +43,14 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
 
  await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});await page.waitForSelector('#gate',{state:'hidden',timeout:20000});page.setDefaultTimeout(15000);
  await page.waitForFunction(()=>[...document.querySelectorAll('.flat canvas')].length===18&&[...document.querySelectorAll('.flat canvas')].every(c=>c.dataset.painted==='yes'));
- const scenes=[{n:18,file:'room-vitya-v9.webp',label:'Тренируется с гантелями'},{n:15,file:'room-vlad-alice-v9.webp',label:'Влад'},{n:13,file:'room-misha-diana-v10.webp',label:'Работает за компьютером'},{n:12,file:'room-lena-v9.webp',label:'Ведёт расследование'},{n:1,file:'room-tubas-v9.webp',label:'Играет в приставку'}];
+ const scenes=[{n:18,file:'room-vitya-v9.webp',label:'Витя'},{n:15,file:'room-vlad-alice-v9.webp',label:'Влад'},{n:13,file:'room-misha-diana-v10.webp',label:'Миша'},{n:12,file:'room-lena-v9.webp',label:'Лена'},{n:1,file:'room-tubas-v9.webp',label:'Тубас'}];
  for(const scene of scenes){
   assert.equal(await page.locator('[data-apt="'+scene.n+'"] canvas').getAttribute('data-room-art'),scene.file);
   await page.evaluate(n=>{document.querySelector('#mainNav .logo').click();document.querySelector('[data-apt="'+n+'"]').click();document.querySelector('#visit').click()},scene.n);
   await page.waitForFunction(file=>document.querySelector('#homeVisit canvas')?.dataset.roomArt===file&&document.querySelector('#homeVisit canvas')?.dataset.painted==='yes',scene.file);
   assert.match(await page.locator('#homeVisit .roomStatus').innerText(),new RegExp(scene.label));
-  if(scene.n===13)assert.match(await page.locator('#homeVisit .roomStatus').innerText(),/Вяжет/);
+  if(scene.n===13){assert.match(await page.locator('#homeVisit .roomStatus').innerText(),/Диана/);assert.doesNotMatch(await page.locator('#homeVisit .roomStatus').innerText(),/Вяжет|Работает за компьютером/)}
+  assert(await page.evaluate(()=>occupations.every(o=>!document.querySelector('#homeVisit .roomStatus').textContent.includes(o))));
   const dimensions=await page.locator('#homeVisit canvas').evaluate(c=>[c.width,c.height]);assert(dimensions[0]/dimensions[1]>1.8);
   if(process.env.ERA_SCREENSHOTS)await page.screenshot({path:process.env.ERA_SCREENSHOTS+'/room-'+scene.n+'.png'});
   await page.locator('#homeVisit .leaveRoom').click();

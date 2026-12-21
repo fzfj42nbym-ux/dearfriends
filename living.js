@@ -37,7 +37,7 @@ window.clubLife=(()=>{
    if(!family.length)box.textContent='Свободная квартира';
    for(const i of family){
      const m=byChar(tenants[i]),line=document.createElement('div');
-     line.innerHTML='<b>'+names[i]+'</b> · '+occupations[i];
+     line.innerHTML='<b>'+names[i]+'</b>';
      const status=document.createElement('small');status.dataset.light=tenants[i];line.append(status);
      if(m&&m.email!==myEmail)line.append(chatButton(m));
      box.append(line);

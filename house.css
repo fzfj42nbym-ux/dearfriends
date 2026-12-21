@@ -42,13 +42,16 @@ html:root[data-style=house] body,html:root[data-style=house]{--bg:#1e2429;--card
 .flat{width:18.935%;height:8.137%;display:flex;align-items:flex-end;justify-content:space-evenly;isolation:isolate}
 .flat canvas{z-index:-1}
 .flat:after{content:'';position:absolute;inset:0;box-shadow:inset 0 2px 6px #37213182;pointer-events:none}
-.flat:is(.chosen,:hover,:focus-visible):after{box-shadow:inset 0 0 0 2px #ffcf95,inset 0 0 8px #f7af7466}
+/* Keep the actual apartment perimeter clean; a thin line is enough. */
+.flat.chosen,.flat:hover:not(:has(.resident.can-chat:hover)){outline:1px solid #e6d3ad50;outline-offset:-1px}
+.flat:focus-visible{outline:2px solid #e6cfa0;outline-offset:-1px}
 .resident{display:flex;justify-content:center;height:77%;width:43%;align-items:end}
 .flat .resident svg.pixelFigure{width:auto;height:100%;flex:none;pointer-events:none;filter:drop-shadow(0 1px 1px #20182499);transition:translate .18s}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.resident:hover svg.pixelFigure{translate:0 -1px}}
 .frontDoor{width:3.26%;height:6.36%;display:flex;align-items:flex-start;justify-content:center}
 .enter{left:46.4%;top:86%;width:7%;height:8.4%}
-.tower :is(.frontDoor,.enter):is(:hover,:focus-visible){outline:1px solid #ffdc8d}
+.tower :is(.frontDoor,.enter):hover{outline:1px solid #e6d3ad55;outline-offset:-1px}
+.tower :is(.frontDoor,.enter):focus-visible{outline:2px solid #e6cfa0;outline-offset:0}
 .lift{position:absolute;right:2%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;max-height:99%;overflow:auto;background:#202632ce;padding:6px;border-radius:8px}
 #residence .lift button{min-width:38px}
 @media(min-width:801px){

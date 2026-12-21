@@ -73,7 +73,9 @@ window.chatAudio=(()=>{
  }
  async function playNative(s){
   if(!valid(s))return;
-  try{await audio.play();if(!valid(s))return;s.phase='playing';s.error='';render()}
+  try{
+   if(s.stream&&Date.now()-s.signedAt>240000){const resumeAt=audio.currentTime||0;const url=await signedChatURL(s.a,{client:s.client});if(!valid(s))return;s.signedAt=Date.now();audio.src=url;audio.addEventListener('loadedmetadata',()=>{if(valid(s)&&resumeAt>0)try{audio.currentTime=resumeAt}catch{}},{once:true})}
+   await audio.play();if(!valid(s))return;s.phase='playing';s.error='';render()}
   catch(e){if(!valid(s))return;s.phase='ready';s.error=e.name==='NotAllowedError'?'Нажми ▶ ещё раз: браузер ограничил запуск':'Не удалось воспроизвести. Попробуй скачать файл.';render()}
  }
  async function toggle(s){
@@ -85,6 +87,10 @@ window.chatAudio=(()=>{
   // Resume audio inside the original click, before a slow authenticated download.
   const resume=voice(s.a)?unlock():null;render();
   try{
+   if(!s.isDraft&&!voice(s.a)&&Number(s.a.size)>6*1024*1024){
+    const url=await signedChatURL(s.a,{client:s.client});if(!valid(s))return;
+    s.mode='native';s.stream=true;s.signedAt=Date.now();s.ready=true;audio.src=url;await playNative(s);return;
+   }
    const blob=await fetchBlob(s);if(!valid(s))return;s.blob=blob;
    if(resume&&voice(s.a)&&blob.size<=5*1024*1024){
     try{
@@ -100,9 +106,10 @@ window.chatAudio=(()=>{
  audio.addEventListener('loadedmetadata',()=>{if(current?.mode==='native'){if(Number.isFinite(audio.duration))current.duration=audio.duration;render()}});
  audio.addEventListener('durationchange',()=>{if(current?.mode==='native'&&Number.isFinite(audio.duration))current.duration=audio.duration});
  audio.addEventListener('ended',()=>{if(current?.mode==='native')ended(current)});
- audio.addEventListener('error',()=>{const s=current;if(s?.mode==='native'){s.phase='ready';s.error='Не удалось воспроизвести. Попробуй скачать файл.';render()}});
+ audio.addEventListener('error',()=>{const s=current;if(s?.mode==='native'){s.phase='ready';if(s.stream){s.ready=false;s.error='Ссылка недоступна. Нажми ▶, чтобы обновить.'}else s.error='Не удалось воспроизвести. Попробуй скачать файл.';render()}});
  async function download(s){
-  try{const blob=current?.k===s.k&&current.blob?current.blob:checked(await s.client.storage.from('chat-files').download(s.a.path));
+  if(!(current?.k===s.k&&current.blob)){await downloadChatAttachment(s.a);return}
+  try{const blob=current.blob;
    if(s.scope!==msgr.active||s.client!==SB||!blob?.size)return;
    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=s.a.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }catch{messageStatus('Не удалось скачать аудио.',true,s.scope)}

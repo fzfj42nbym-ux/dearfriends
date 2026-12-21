@@ -980,3 +980,65 @@ do $$ begin alter publication supabase_realtime add table public.members;
 exception when duplicate_object then null; end $$;
 
 commit;
+
+-- ============================================================================
+-- 18. ФОТОАЛЬБОМ: владелец удаляет файл, затем его карточку.
+-- ============================================================================
+begin;
+
+-- Keep gallery files distinct from receipts in the same private bucket.
+create index if not exists photos_by_path on public.photos(path);
+revoke update on public.photos from public, anon, authenticated;
+grant select, insert, delete on public.photos to authenticated;
+
+drop policy if exists "photos add" on public.photos;
+create policy "photos add" on public.photos for insert to authenticated with check (
+  public.is_member()
+  and lower(by) = lower(auth.jwt() ->> 'email')
+  and path <> '' and position('/' in path) = 0
+  and exists (
+    select from storage.objects o
+    where o.bucket_id = 'photos' and o.name = photos.path and o.owner_id = auth.uid()::text
+  )
+);
+
+drop policy if exists "album delete own file" on storage.objects;
+create policy "album delete own file" on storage.objects for delete to authenticated using (
+  bucket_id = 'photos' and public.is_member()
+  and owner_id = auth.uid()::text
+  and name <> '' and position('/' in name) = 0
+  and exists (
+    select from public.photos p
+    where p.path = storage.objects.name and lower(p.by) = lower(auth.jwt() ->> 'email')
+  )
+);
+
+-- A client cannot accidentally discard the only link before the file has
+-- been removed. SELECT rights remain unchanged for existing gallery files.
+drop policy if exists "photos delete own missing object" on public.photos;
+create policy "photos delete own missing object" on public.photos for delete to authenticated using (
+  public.is_member() and lower(by) = lower(auth.jwt() ->> 'email')
+  and not exists (select from storage.objects o where o.bucket_id = 'photos' and o.name = photos.path)
+);
+
+commit;
+
+-- ============================================================================
+-- 19. ЧАТ: любое новое удаление допускается только для своих сообщений.
+-- ============================================================================
+begin;
+
+-- Keep pre-existing hides intact. Never infer ownership of legacy chat rows.
+drop policy if exists "chat v6 hide visible" on public.message_hides;
+create policy "chat v6 hide visible" on public.message_hides for insert to authenticated
+with check (
+  email = lower(auth.jwt() ->> 'email') and public.is_member() and
+  (case when scope = 'all' then
+     exists (select from public.chat c where c.id = message_id and c.author_email = lower(auth.jwt() ->> 'email'))
+   else
+     exists (select from public.messages m where m.id = message_id and m.conversation_id::text = scope
+              and m.author_email = lower(auth.jwt() ->> 'email'))
+   end)
+);
+
+commit;

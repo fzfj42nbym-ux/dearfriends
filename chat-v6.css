@@ -27,9 +27,6 @@
 #chat #msgrMsgs .mm time{text-align:right;font-size:10px;color:var(--mut);opacity:1}
 #chat .chat-more{min-height:30px;min-width:32px;padding:0 6px;font-size:20px;line-height:1;border:1px solid transparent;flex:none;color:var(--mut)}
 #chat .chat-more:hover,#chat .chat-more:focus-visible{border-color:var(--line);color:var(--fg)}
-#chat #msgrMsgs .rxbar{position:static;opacity:1;box-shadow:none;padding:0;border:0;background:transparent;gap:5px;width:fit-content;margin-top:3px}
-#chat #msgrMsgs .rxbar button{font-size:13px;min-width:24px;min-height:24px;opacity:.7}
-#chat #msgrMsgs .rxbar button:hover{opacity:1}
 #chatPending{display:flex;flex-direction:column;max-height:min(132px,22dvh);overflow-y:auto;gap:4px;padding:6px 10px;border-top:1px solid var(--line);flex:none}
 .chat-pending-item,.chat-attachment{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:3px;padding:6px;max-width:100%;background:var(--card);color:var(--fg);margin-top:4px}
 .chat-pending-item>span:nth-child(2),.chat-attachment>span:nth-child(2){min-width:0;flex:1}
@@ -89,3 +86,24 @@
 #chat .chat-list-placeholder b{color:var(--fg);font-size:15px}
 #chat .chat-list-placeholder small{font-size:12px}
 #chat .msgr.list-mode :is(.msgr-main .msgr-head,#msgrForm,.msgr-meta,#msgrStatus,#chatPending,#voiceRecording){display:none!important}
+/* The shared chat uses the same opposing sides as personal conversations. */
+#chat #msgrMsgs .mm:not(.me){margin-inline-start:0;margin-inline-end:auto}
+#chat #msgrMsgs .mm.me{margin-inline-start:auto;margin-inline-end:0}
+
+#chatReactionMenu[hidden]{display:none!important}
+.chat-reaction-choices{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 12px}.chat-reaction-choices button{min-width:42px;font-size:19px;padding:4px 8px}.chat-reaction-choices button[aria-pressed=true]{border-color:var(--b);background:var(--line)}
+/* One compact menu and a clearly-labelled red trash action, not an emoji row. */
+#chat #msgrMsgs .mm b>span.chat-message-actions{display:flex;align-items:center;gap:2px;flex:none;min-width:0}
+#chat .chat-delete-icon{color:#ac322b;border:1px solid transparent;min-width:30px;min-height:30px;padding:4px;display:inline-grid;place-items:center;flex:none;line-height:1}
+#chat .chat-delete-icon svg{width:17px;height:17px;display:block}
+#chat .chat-delete-icon:hover,#chat .chat-delete-icon:focus-visible{border-color:#ac322b55;background:#ac322b0b}
+#chatDeleteSelf[hidden],#chatDeletePrompt[hidden]{display:none!important}
+/* Gallery photo ownership is visible without nesting buttons. */
+.gal-card{position:relative;display:block;break-inside:avoid;margin:0 0 14px}
+.gal-card .gal-shot{margin:0}
+.gal-card .gallery-delete{position:absolute;top:7px;right:7px;min-width:36px;min-height:36px;display:grid;place-items:center;padding:5px;color:#a9322b;background:#fff9;border:1px solid #ac322b55;border-radius:4px;box-shadow:0 1px 3px #0002;cursor:pointer}
+.gal-card .gallery-delete svg{width:20px;height:20px}
+.gal-card .gallery-delete:hover{background:#fff;border-color:#ac322b}
+.gal-unavailable{min-height:90px;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--mut);padding:10px}
+#galleryStatus{min-height:18px;font-size:12px;color:var(--mut)}
+.gal-empty{padding:10px}

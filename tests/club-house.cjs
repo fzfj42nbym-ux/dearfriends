@@ -30,12 +30,12 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
      return ()=>q;
    }});return q;
   }
-  window.mockUploads=uploads;
+  window.mockUploads=uploads;window.audioDownloads=0;window.failAudioOnce=false;
   window.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>{
      if(location.search==='?offline'&&!window.reconnected)throw Error('offline');
      return {data:{session:location.search==='?loggedOut'?null:{user:a}}};
     },signInWithOtp:async()=>window.mockSuccess?(window.sent++,{error:null}):({error:{code:'over_email_send_rate_limit',status:429}}),
-    verifyOtp:async({email,token,type})=>email===a.email&&token==='12345678'&&type==='email'?{data:{session:{user:a}}}:{error:{code:'otp_expired'}}},storage:{from:()=>({upload:async(path,f)=>{uploads.set(path,f);return {data:{path}}},download:async path=>({data:uploads.get(path),error:uploads.has(path)?null:Error('missing')})})},from,channel:from,rpc:async(_fn,input)=>{
+    verifyOtp:async({email,token,type})=>email===a.email&&token==='12345678'&&type==='email'?{data:{session:{user:a}}}:{error:{code:'otp_expired'}}},storage:{from:()=>({upload:async(path,f)=>{uploads.set(path,f);return {data:{path}}},download:async path=>{const f=uploads.get(path);if(f?.type.startsWith('audio/')){window.audioDownloads++;if(window.failAudioOnce){window.failAudioOnce=false;return {error:Error('temporary network error')}}await new Promise(r=>setTimeout(r,150))}return {data:f,error:f?null:Error('missing')}}})},from,channel:from,rpc:async(_fn,input)=>{
    data.conversations=[{id:'abc',kind:'dm'}];data.conversation_members=[a,...[b,c].filter(m=>input?.p_emails?.includes(m.email))].map(m=>({email:m.email,conversation_id:'abc'}));return {data:'abc'};
   }})};
  });
@@ -156,7 +156,7 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  assert.equal(await page.locator('.sharedList button').count(),0);
  await close();
  assert.equal(await page.locator('#stkBtn,#stkPanel').count(),0);
- await click('[href="#chat"]');await click('#convBack');await click('#newDm');
+ await click('[href="#chat"]');assert.equal(await page.evaluate(()=>msgr.active),null);await click('#newDm');
  await page.fill('#pickDmSearch','Офлайн');
  const offline=page.locator('#pickDmList [data-em="c@example.invalid"]');
  assert.equal(await offline.count(),1);assert.equal(await offline.isEnabled(),true);
@@ -181,17 +181,28 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  if(!process.env.WEBKIT){
   await click('#chatMic');await page.waitForFunction(()=>document.querySelector('#voiceStop').disabled===false,null,{timeout:10000});
   assert.equal(await page.locator('#msgrSend').isEnabled(),false);await page.waitForTimeout(1200);
-  await click('#voiceStop');await page.waitForSelector('[data-voice-preview]',{timeout:10000});
+  await click('#voiceStop');await page.waitForSelector('#chatPending [data-audio-play]',{timeout:10000});
   assert(await page.evaluate(()=>chatFilesFor()[0].voiceDuration>=1&&chatFilesFor()[0].size>0&&chatFilesFor()[0].type.startsWith('audio/')));
   assert.equal(await page.evaluate(()=>tables.messages.some(m=>m.attachments?.some(a=>a.kind==='voice'))),false);
-  await click('[data-voice-preview]');await page.waitForSelector('#chatMediaContent audio');await click('#chatMediaDialog [data-chat-close]');
+  await click('#chatPending [data-audio-play]');await page.waitForSelector('#chatPending [data-audio-play][aria-label="Пауза"]');assert.equal(await page.locator('#chatMediaDialog').isVisible(),false);
+  await page.waitForFunction(()=>Number(document.querySelector('#chatPending [data-audio-seek]').value)>0);
+  await click('#chatPending [data-audio-play]');
   await click('#msgrSend');await page.waitForFunction(()=>tables.messages.some(m=>m.attachments?.some(a=>a.kind==='voice')));
-  await page.waitForSelector('.chat-attachment:has-text("Голосовое сообщение")');await page.locator('.chat-attachment:has-text("Голосовое сообщение") [data-chat-file]').click();await page.waitForSelector('#chatMediaContent audio');await click('#chatMediaDialog [data-chat-close]');
+  await page.waitForSelector('#msgrMsgs .chat-audio:has-text("Голосовое сообщение")');
+  assert.equal(await page.evaluate(()=>window.audioDownloads),0);
+  await page.evaluate(()=>{window.failAudioOnce=true});
+  await click('#msgrMsgs [data-audio-play]');await page.waitForSelector('#msgrMsgs [data-audio-play][aria-label="Пауза"]', {timeout:10000});
+  assert.equal(await page.evaluate(()=>window.audioDownloads),2);
+  assert.equal(await page.locator('#chatMediaDialog').isVisible(),false);
+  await page.waitForFunction(()=>Number(document.querySelector('#msgrMsgs [data-audio-seek]').value)>0);
+  await page.evaluate(()=>refreshActive());await page.waitForSelector('#msgrMsgs [data-audio-play][aria-label="Пауза"]');
+  await click('#msgrMsgs [data-audio-play]');await page.waitForSelector('#msgrMsgs [data-audio-play][aria-label="Воспроизвести аудио"]');
+  await click('#msgrMsgs [data-audio-play]');await page.waitForSelector('#msgrMsgs [data-audio-play][aria-label="Пауза"]');assert.equal(await page.evaluate(()=>window.audioDownloads),2);
   await click('#chatMic');await page.waitForFunction(()=>!document.querySelector('#voiceStop').disabled);
   await click('#voiceCancel');assert.equal(await page.locator('#voiceRecording').isVisible(),false);assert.equal(await page.evaluate(()=>chatFilesFor().length),0);
   await click('#chatMic');await page.waitForFunction(()=>!document.querySelector('#voiceStop').disabled);
   await click('#convBack');assert.equal(await page.evaluate(()=>chatVoice.busy()),false);await click('[data-cid="abc"]');
-  console.log('PASS native synthetic microphone recording, preview, voice delivery and cancellation');
+  console.log('PASS native microphone, inline first playback with transient error retry, refresh, pause/resume and cancellation');
  }
 
  await close();await click('[href="#fund"]');await click('#spend');

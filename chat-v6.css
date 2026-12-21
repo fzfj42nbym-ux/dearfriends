@@ -69,3 +69,23 @@
 .voice-dot{width:9px;height:9px;border-radius:50%;background:#c64f47;flex:none}
 [data-style=house] #voiceRecording{background:#e8edf5}
 @media(max-width:480px){#chat .chat-mic,#chat .chat-clip{min-width:38px;padding:5px}#chat .msgr-form{gap:5px}#voiceRecording{gap:5px;padding:5px 7px}}
+/* Inline audio replaces the modal: play, scrub, download. */
+#chat .chat-audio{width:min(278px,100%);min-width:0;gap:7px;align-items:center;padding:7px}
+#chat .chat-audio .audio-play{min-width:40px;height:40px;display:grid;place-items:center;font-size:17px;font-weight:700;color:var(--fg);background:var(--line);border:1px solid var(--mut);padding:0}
+#chat .chat-audio .audio-download{min-width:31px;height:34px;padding:0 6px;font-size:18px}
+#chat .chat-audio .audio-detail{min-width:0;flex:1}
+#chat .chat-audio .audio-detail b{margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chat .chat-audio .audio-track{display:flex;align-items:center;gap:5px}
+#chat .chat-audio .audio-track input{appearance:auto;-webkit-appearance:auto;accent-color:var(--b);padding:0!important;margin:0!important;min-width:25px;width:100%;height:18px;flex:1;cursor:pointer;box-shadow:none;background:transparent;border:0}
+#chat .chat-audio .audio-track small{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+#chat .chat-pending-audio{margin-top:0;min-width:0}
+#chat .chat-pending-audio .chat-audio{flex:1;width:auto;border:0;padding:0;margin:0}
+[data-style=house] #chat .chat-audio .audio-play{background:#dce9fa;color:#254e80;border-color:#94accb}
+@media(max-width:480px){#chat .chat-audio{width:232px;max-width:100%;gap:5px}#chat .chat-audio .audio-play{min-width:36px;height:36px}}
+/* The chat opens as an address/conversation list. On desktop keep a quiet
+   placeholder in the right pane; on narrow screens show just the list. */
+#chat .chat-list-placeholder{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;color:var(--mut);padding:16px}
+#chat .chat-list-placeholder .ui-icon,#chat .chat-list-placeholder svg{width:34px;height:34px}
+#chat .chat-list-placeholder b{color:var(--fg);font-size:15px}
+#chat .chat-list-placeholder small{font-size:12px}
+#chat .msgr.list-mode :is(.msgr-main .msgr-head,#msgrForm,.msgr-meta,#msgrStatus,#chatPending,#voiceRecording){display:none!important}

@@ -4,7 +4,7 @@ window.chatVoice=(()=>{
  const MAX_SECONDS=300, formats=['audio/webm;codecs=opus','audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/ogg;codecs=opus','audio/webm'];
  let session=null;
  const supported=()=>!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
- const eligible=()=>!!SB&&!msgr.loading&&!msgr.sending.has(msgr.active)&&chatFilesFor().length<CHAT_FILE_COUNT;
+ const eligible=()=>!!SB&&!!msgr.active&&!msgr.loading&&!msgr.sending.has(msgr.active)&&chatFilesFor().length<CHAT_FILE_COUNT;
  function release(s){clearInterval(s.interval);s.stream?.getTracks().forEach(t=>t.stop());}
  function sync(){
   mic.disabled=!!session||!eligible();
@@ -36,6 +36,7 @@ window.chatVoice=(()=>{
  }
  async function start(){
   if(session||!eligible())return;
+  window.chatAudio?.pause();
   if(!supported()){messageStatus('Браузер не поддерживает запись. Можно прикрепить готовое аудио.',true);return}
   const s={phase:'requesting',scope:msgr.active,client:SB,chunks:[],bytes:0,discard:false};
   session=s;messageStatus('');updateComposer();
@@ -75,17 +76,8 @@ window.chatVoice=(()=>{
    fail(s,e.name==='NotAllowedError'?'Доступ к микрофону не разрешён. Разреши его в настройках браузера.':'Не удалось включить микрофон. Проверь подключение и разрешения.');
   }
  }
- function preview(f){
-  const dialog=$('#chatMediaDialog'),content=$('#chatMediaContent');
-  if(dialog.open)return;
-  ++chatMediaSequence;$('#chatMediaTitle').textContent='Голосовое сообщение · '+voiceClock(f.voiceDuration);
-  content.replaceChildren();if(chatMediaUrl)URL.revokeObjectURL(chatMediaUrl);
-  chatMediaUrl=URL.createObjectURL(f);
-  const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=chatMediaUrl;content.append(audio);
-  dialog.showModal();
- }
  mic.onclick=start;stop.onclick=()=>{if(session)finish(session)};cancelButton.onclick=()=>{cancel();messageStatus('Запись отменена.')};
  window.addEventListener('pagehide',cancel);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
- return {busy:()=>!!session,sync,cancel,preview};
+ return {busy:()=>!!session,sync,cancel};
 })();

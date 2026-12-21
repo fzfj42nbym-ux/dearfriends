@@ -51,11 +51,16 @@ window.clubLife=(()=>{
    hub.innerHTML=dfIcon('home')+'<span>Дома · '+count+'</span>'+(total?'<b>✉ '+total+'</b>':'')+(today.length?'<b>🎂</b>':'');
    hub.title='Домофон · кто дома, сообщения и выбор месяца';
    for(const flat of document.querySelectorAll('.flat')){
-     const family=[...flat.querySelectorAll('[data-person]')].map(n=>byChar(tenants[n.dataset.person])).filter(Boolean);
-     flat.classList.toggle('lit',family.some(hot));
+     const figures=[...flat.querySelectorAll('.resident[data-person]')];
+     for(const figure of figures){const i=Number(figure.dataset.person),m=byChar(tenants[i]);const can=!!m&&m.email.toLowerCase()!==myEmail;figure.classList.toggle('can-chat',can);figure.title=names[i]+' · '+occupations[i]+(can?' · Написать':'')}
+     const family=figures.map(n=>byChar(tenants[n.dataset.person])).filter(Boolean);
+     const lit=family.some(hot);
+     flat.classList.toggle('lit',lit);
+     flat.classList.toggle('lights-off',lightsLoaded&&!lit);
      flat.classList.toggle('party',family.some(celebrate));
      flat.classList.toggle('mail',family.some(m=>[...unread.values()].some(r=>r.email===m.email)));
    }
+   viewer.classList.toggle('room-lights-off',lightsLoaded&&!current.some(i=>hot(byChar(tenants[i]))));
    for(const el of viewer.querySelectorAll('[data-light]')){
      const m=byChar(el.dataset.light);
      el.classList.toggle('online',hot(m));
@@ -139,6 +144,7 @@ window.clubLife=(()=>{
  function start(){
    heartbeat();setInterval(heartbeat,30000);
    setInterval(()=>{if(!document.hidden){update();if(!connected)catchUp()}},20000);
+   setInterval(()=>{if(!document.hidden)update()},10000);
    document.addEventListener('visibilitychange',catchUp);
    window.addEventListener('online',catchUp);
  }

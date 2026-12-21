@@ -1,10 +1,17 @@
 const tenants=['kazar','alice','misha','diana','artemiy','marina','khariton','natasha','yulia','nikita','lena','kira','dima','sasha','vitya','vova','jenya'];
-const occupations=['Нарезает яблоки','Замешивает тесто','Настраивает камеру','Пишет картину','Пьёт чай','Листает фотоальбом','Читает книгу','Выбирает книгу','Играет в настольную игру','Продумывает следующий ход','Читает дневник','Поливает цветы','Шьёт из кожи','Играет на гитаре','Играет в приставку','Завязывает шарики','Упаковывает подарок'];
+const occupations=['Нарезает яблоки','Замешивает тесто','Работает за компьютером','Вяжет','Пьёт чай','Листает фотоальбом','Читает книгу','Выбирает книгу','Играет в настольную игру','Продумывает следующий ход','Ведёт расследование','Поливает цветы','Шьёт из кожи','Играет в приставку','Тренируется с гантелями','Завязывает шарики','Упаковывает подарок'];
 const names=['Влад «Казар»','Алиса','Миша «Ягодка»','Диана «Халабуда»','Артемий','Марина','Миша «Харитон»','Наташа','Юля','Никита','Лена','Кира «Жаба»','Дима «Кубарь»','Саша «Тубас»','Витя','Вова','Женя'];
+// Hitboxes follow the illustrated occupants, not the whole apartment.
+const characterHitboxes=[
+ [11,25,24,71],[68,12,25,84],[14,26,26,72],[61,22,29,76],[32,29,19,68],[49,29,23,68],
+ [9,29,24,68],[72,10,23,86],[23,40,22,57],[47,39,23,58],[76,34,21,64],[32,30,28,66],
+ [53,24,24,73],[24,26,28,72],[27,27,25,70],[22,12,23,84],[63,25,25,72]
+];
+function characterStyle(i){const [x,y,w,h]=characterHitboxes[i];return 'left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'}
 function pixelFigure(i){
- if(i===10)return '<svg class="pixelFigure" role="img" aria-label="Лена" viewBox="0 0 50 100"><image href="assets/pixel/lena.png" width="50" height="100"/></svg>';
+
  const sheet=Math.floor(i/6), cols=sheet===2?5:6;
- return '<svg class="pixelFigure" style="aspect-ratio:'+(300/cols)+'/100" role="img" aria-label="'+names[i]+'" viewBox="'+(i%6*300/cols)+' 0 '+300/cols+' 100" overflow="hidden"><image href="assets/pixel/'+(sheet)+'.png" width="300" height="100" preserveAspectRatio="none"/></svg>'
+ return '<svg class="pixelFigure" style="aspect-ratio:'+(300/cols)+'/100" role="img" aria-label="'+names[i]+'" viewBox="'+(i%6*300/cols)+' 0 '+300/cols+' 100" overflow="hidden"><image href="assets/pixel/era-'+(sheet)+'.webp" width="300" height="100" preserveAspectRatio="none"/></svg>'
 }
 tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
 (()=>{
@@ -25,37 +32,65 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
        <button class="enter" aria-label="Войти в подъезд" title="Войти в подъезд"></button>
        <span class="yardLamp yardLampLeft" aria-hidden="true"><svg viewBox="0 0 30 88" shape-rendering="crispEdges"><path fill="#4a494b66" d="M4 85h21v2H4z"/><path fill="#353944" d="M12 82V7h5V3h9v5H17v74h4v3H8v-3z"/><path fill="#85877a" d="M14 9h1v73h-1zM18 5h8v2h-8z"/><path fill="#4b4945" d="M21 7h8v4h-9z"/><path class="lamp-light" fill="#d5b875" d="M21 11h7v2h-7z"/></svg></span>
        <span class="yardLamp yardLampRight" aria-hidden="true"><svg viewBox="0 0 30 88" shape-rendering="crispEdges"><path fill="#4a494b66" d="M4 85h21v2H4z"/><path fill="#353944" d="M12 82V7h5V3h9v5H17v74h4v3H8v-3z"/><path fill="#85877a" d="M14 9h1v73h-1zM18 5h8v2h-8z"/><path fill="#4b4945" d="M21 7h8v4h-9z"/><path class="lamp-light" fill="#d5b875" d="M21 11h7v2h-7z"/></svg></span>
-       <svg class="yardAnimal yardCat" aria-hidden="true" viewBox="0 0 32 24" shape-rendering="crispEdges">
-         <path fill="#35313a66" d="M3 21h25v2H3z"/><path class="cat-tail" fill="#675043" d="M18 18h6v-2h3V9h3v8h-3v3h-9z"/>
-         <path fill="#564339" d="M6 22v-3H4v-7h4V6H6V2h3l4 4h3l4-4h3v7h2v7h-3v6z"/>
-         <path fill="#af9068" d="M7 13h6v-3H9V7h5v2h5V7h2v5h2v4h-3v5h-5v-4h-3v4H8z"/><path fill="#d5bb91" d="M13 13h7v3h-4v3h-3z"/><path fill="#4b4439" d="M10 10h3v2h-3zm9 0h3v2h-3z"/><path fill="#cfc879" d="M11 10h1v1h-1zm9 0h1v1h-1z"/><path fill="#715b46" d="M13 7h3v2h-3zm-5 9h4v2H8zm8 4h4v1h-4z"/>
+       <svg class="yardAnimal yardCat" aria-hidden="true" viewBox="0 0 64 42" shape-rendering="crispEdges">
+         <path fill="#29283755" d="M6 38h45v2H6zM12 36h36v2H12z"/>
+         <g class="cat-tail"><path fill="#54403a" d="M42 22h7v-2h3v-4h2V5h5v12h-2v6h-4v3H42z"/><path fill="#b48650" d="M46 23h6v-3h3v-5h1V7h2v10h-2v5h-4v3h-6z"/><path fill="#805631" d="M55 8h3v3h-3zm-1 6h4v3h-4z"/></g>
+         <g fill="#6f513d"><path class="cat-leg far" d="M24 28h6v8h-2v3h-7v-3h3z"/><path class="cat-leg far" d="M41 28h6v6h-2v5h-7v-3h3z"/></g>
+         <path fill="#4e3d39" d="M18 17h7v-3h13v2h7v3h4v10h-4v3H23v-3h-5z"/><path fill="#bb8d58" d="M20 18h6v-3h11v2h7v3h3v8h-3v2H23v-3h-3z"/><path fill="#d5aa70" d="M25 17h11v2h7v4h-6v-3H25z"/><path fill="#e1c096" d="M20 25h10v3h12v2H23z"/>
+         <path fill="#8a603e" d="M29 15h3v6h-3zm10 3h3v5h-3zm5 6h3v3h-3zm-14 3h5v2h-5z"/>
+         <g fill="#a16f45"><path class="cat-leg" d="M20 27h7v9h-3v3h-8v-3h4z"/><path class="cat-leg far" d="M39 28h7v7h-3v4h-8v-3h4z"/></g>
+         <path fill="#e3c9a0" d="M16 36h8v3h-8zm19 0h8v3h-8z"/>
+         <path fill="#514039" d="M5 8h4V3h3v2h3v5h8V5h3V2h3v12h4v10h-4v4H11v-3H6v-5H3v-8h2z"/><path fill="#c8955c" d="M7 10h4V6h2v6h12V7h2v9h4v7h-4v3H12v-3H7v-6H5v-4h2z"/>
+         <path fill="#dba294" d="M10 6h2v5h-2zm15-1h2v7h-2z"/>
+         <path fill="#ead0a9" d="M8 19h8v-3h5v3h8v5H12v-2H8z"/>
+         <path fill="#7a5034" d="M15 12h3v5h-3zm5 0h3v4h-3zM7 14h4v2H7zm19 0h4v2h-4z"/>
+         <g class="cat-eyes"><path fill="#493b30" d="M10 15h5v3h-5zm13 0h5v3h-5z"/><path fill="#bdc27b" d="M11 15h2v2h-2zm13 0h2v2h-2z"/></g>
+         <path fill="#704946" d="M17 19h4v2h-4z"/><path fill="#5b4840" d="M18 21h2v2h-2z"/>
+         <path fill="#e4d7b6" d="M2 19h9v1H2zm1 3h9v1H3zm23-3h9v1h-9zm-1 3h9v1h-9z"/>
        </svg>
-       <svg class="yardAnimal yardDog" aria-hidden="true" viewBox="0 0 44 26" shape-rendering="crispEdges">
-         <path fill="#35313a66" d="M3 24h37v2H3z"/><path class="dog-tail" fill="#655247" d="M6 13H3V8h3v3h6v3H6z"/>
-         <path fill="#463b39" d="M7 12h4V9h16V6h5V3h8v3h3v8h-4v3H29v7h-5v-7H15v7H9v-9H7z"/>
-         <path fill="#b49a7b" d="M9 12h4v-2h15v3h6v4h-7v6h-3v-7H14v7h-3v-8H9z"/>
-         <path fill="#d6c3a5" d="M29 5h8v3h4v4h-4v3h-8v-4h-2V7h2zM15 14h8v3h-8z"/><path fill="#6b5043" d="M30 4h4v7h-4zM16 11h7v3h-7z"/><path fill="#282936" d="M38 8h2v2h-2zm3 3h3v2h-3z"/><path fill="#52796c" d="M28 13h3v4h-3z"/>
+       <svg class="yardAnimal yardDog" aria-hidden="true" viewBox="0 0 78 46" shape-rendering="crispEdges">
+         <path fill="#29283755" d="M7 42h62v2H7zM14 40h48v2H14z"/>
+         <g class="dog-tail"><path fill="#4b3935" d="M16 22H8v-3H4v-5H2V8h5v5h3v4h7z"/><path fill="#ad815a" d="M14 20H9v-3H6v-4H4v-3h2v4h3v4h5z"/></g>
+         <g fill="#71523f"><path class="dog-leg far" d="M19 30h8v8h-3v5H14v-3h5z"/><path class="dog-leg far" d="M46 30h8v8h-3v5H40v-3h6z"/></g>
+         <path fill="#4d3e37" d="M12 18h6v-4h25v3h7v8h4v6H46v3H19v-3h-7z"/><path fill="#c3a17b" d="M14 19h5v-3h23v3h7v8h3v3h-7v2H20v-3h-6z"/>
+         <path fill="#e2c7a2" d="M19 25h24v4h7v2h-6v2H20v-3h-3z"/><path fill="#846044" d="M22 16h11v3h7v6H28v-3h-6zm-8 9h6v3h-6z"/>
+         <g fill="#b48b62"><path class="dog-leg" d="M20 29h9v8h-3v6H15v-3h5z"/><path class="dog-leg" d="M45 29h9v8h-3v6H40v-3h5z"/></g><path fill="#e4c9a5" d="M15 40h11v3H15zm25 0h11v3H40z"/>
+         <path fill="#514039" d="M42 10h5V6h8V3h8v4h5v5h5v4h4v10h-5v4H49v-3h-5v-7h-2z"/><path fill="#cda77d" d="M44 11h5V8h8V5h5v4h5v5h5v4h3v6h-5v4H50v-3h-4v-7h-2z"/>
+         <path fill="#7e583f" d="M50 7h8v5h3v10h-2v8h-6v-3h-3v-8h-3v-8h3z"/>
+         <path fill="#9d7450" d="M51 9h5v5h3v7h-2v6h-3v-4h-2v-8h-2z"/>
+         <path fill="#ead5b6" d="M64 19h9v2h3v5h-5v3H58v-3h6z"/>
+         <path fill="#3c3540" d="M66 14h4v3h-4zm8 7h4v4h-4z"/><path fill="#fff1d2" d="M67 14h1v1h-1z"/>
+         <path fill="#a26559" d="M69 27h5v4h-4v-2h-1z"/>
+         <path fill="#5b816d" d="M44 24h7v4h-7z"/><path fill="#e8c06b" d="M48 28h3v3h-3z"/>
        </svg>
+       <svg class="roofSteam" viewBox="0 0 54 40" shape-rendering="crispEdges" aria-hidden="true"><g class="steam-puff puff-one" fill="#c7c7d27a"><path d="M18 31h9v-4h9v-5h9v5h5v5h-7v3H18z"/><path opacity=".6" d="M10 23h11v-4h14v4h13v4H10z"/></g><g class="steam-puff puff-two" fill="#d1d1d85b"><path d="M5 21h8v-5h12v-4h15v5h9v5H5z"/><path opacity=".55" d="M2 11h19V7h17v4h14v4H2z"/></g></svg>
      </div>
    </div>
- </div><span class="shootingStar" aria-hidden="true"></span>`;
+ </div><span class="shootingStar" aria-hidden="true"></span>
+ <svg class="worldBirdFlock" aria-hidden="true" viewBox="0 0 100 30" shape-rendering="crispEdges">
+   <g class="worldBird" transform="translate(0 10)"><path fill="#33384c" d="M12 10h9v3h-9zM8 11h4v2H8zM21 11h4v1h-4z"/><path class="bird-wing" fill="#353849" d="M16 10h-4V8H9V5H6V2h4v3h3v3h6V6h3V3h4v3h-3v4h-4v2h-3z"/></g>
+   <g class="worldBird" transform="translate(35 0)"><path fill="#33384c" d="M12 10h9v3h-9zM8 11h4v2H8zM21 11h4v1h-4z"/><path class="bird-wing" fill="#353849" d="M16 10h-4V8H9V5H6V2h4v3h3v3h6V6h3V3h4v3h-3v4h-4v2h-3z"/></g>
+   <g class="worldBird" transform="translate(69 12)"><path fill="#33384c" d="M12 10h9v3h-9zM8 11h4v2H8zM21 11h4v1h-4z"/><path class="bird-wing" fill="#353849" d="M16 10h-4V8H9V5H6V2h4v3h3v3h6V6h3V3h4v3h-3v4h-4v2h-3z"/></g>
+ </svg>`;
  const find=s=>host.querySelector(s),tower=find('.tower'),well=find('.well'),who=find('#who');
  const px=v=>v*100/676+'%';
  const sources=new Map();
+ // Dedicated room illustrations replace only the requested households.
+ const roomOverrides=new Map([[1,'room-vitya-v9.webp'],[2,'room-vlad-alice-v9.webp'],[4,'room-misha-diana-v10.webp'],[7,'room-lena-v9.webp'],[16,'room-tubas-v9.webp']]);
  function roomArt(canvas,k){
    const slot=[0,1,3,4,5,2,6,7,8,9,10,11,12,13,14,15,16,17][k];
    const tile=slot%3,sheet=Math.floor(slot/3);
-   const asset=k===7?'lena-room':'apt'+sheet;
+   const own=roomOverrides.get(k),asset=own||'apt'+sheet+'.png';
    if(!sources.has(asset)){
      const image=new Image();
-     image.src='assets/pixel/'+asset+'.png';
+     image.src='assets/pixel/'+asset;
      sources.set(asset,image)
    }
-   const img=sources.get(asset);
+   const img=sources.get(asset);canvas.dataset.roomArt=asset;
    function draw(){
      const w=img.naturalWidth,h=img.naturalHeight;
      const [a,b]=[[535,990],[532,988],[510,977],[535,990],[515,969],[534,990]][sheet];
-     const t=k===7?0:[0,a+3,b+3][tile],bottom=k===7?h:[a-3,b-3,h][tile];
+     const t=own?0:[0,a+3,b+3][tile],bottom=own?h:[a-3,b-3,h][tile];
      const inHouse=canvas.closest('.flat');
      const width=inHouse?Math.min(w,Math.ceil(inHouse.getBoundingClientRect().width*devicePixelRatio*1.35)||320):w;
      if(canvas.dataset.painted&&canvas.width===width)return;
@@ -72,7 +107,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    const n=(8-r)*2+1+side,y=66+r*60;
    const label='Кв. '+n+' · '+(residents.map(i=>names[i]).join(' и ')||'Свободна');
    const art='<canvas width="156" height="68" aria-hidden="true"></canvas>';
-   const figures=residents.map(i=>'<span class="resident" data-person="'+i+'" title="'+names[i]+' · '+occupations[i]+'"></span>').join('');
+   const figures=residents.map(i=>'<span class="resident" data-person="'+i+'" style="'+characterStyle(i)+'" title="'+names[i]+' · '+occupations[i]+'"></span>').join('');
    return '<button class="flat" data-apt="'+n+'" aria-label="'+label+'" title="'+label+'" style="left:'+px(side?421:127)+';top:'+px(y+2)+'">'+art+figures+'</button>'+
      '<button class="frontDoor" data-door="'+n+'" aria-label="Дверь. '+label+'" title="'+label+'" style="left:'+px(side?392:265)+';top:'+px(y+11)+'"></button>'
  }
@@ -145,10 +180,10 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
  viewer.id='homeVisit';
  viewer.setAttribute('aria-labelledby','visitTitle');
  viewer.innerHTML=`<header class="visitHead">${clubIcon('home')}<strong id="visitTitle"></strong><button class="leaveRoom" title="Вернуться в дом" aria-label="Закрыть">×</button></header>
-   <div class="visitScene"><canvas width="572" height="374" aria-hidden="true"></canvas><div class="peopleHere"></div></div>
+   <div class="visitScene"><canvas width="572" height="374" aria-hidden="true"></canvas><div class="characterHotspots"></div></div>
    <div class="roomStatus"></div><footer><button data-step="-1">◂ Предыдущая</button><button data-step="1">Следующая ▸</button></footer>`;
  document.body.append(viewer);
- const roomView=viewer.querySelector('canvas'),peopleHere=viewer.querySelector('.peopleHere');
+ const roomView=viewer.querySelector('canvas');
  const ordered=rooms.flat();
  let currentRoom=0;
  function showRoom(k){
@@ -159,6 +194,8 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    const canvas=roomView.cloneNode(false);
    viewer.querySelector('canvas').replaceWith(canvas);
    roomArt(canvas,currentRoom);
+   const hotspots=viewer.querySelector('.characterHotspots');hotspots.replaceChildren();
+   for(const i of family){const b=document.createElement('button');b.type='button';b.className='character-hotspot';b.style.cssText=characterStyle(i);b.dataset.character=tenants[i];b.title='Написать · '+names[i];b.setAttribute('aria-label',b.title);b.onclick=()=>charToDm(tenants[i]);hotspots.append(b)}
 
    viewer.querySelector('.roomStatus').innerHTML=family.length?family.map(i=>'<div><b>'+names[i]+'</b> · '+occupations[i]+'</div>').join(''):'Свободная квартира';
    window.clubLife?.visit(family);
@@ -180,6 +217,18 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    visit.focus({preventScroll:true})
  });
  host.querySelectorAll('.yardSide').forEach(el=>paintPlayground(el,el.dataset.side));
+ const swingCanvas=host.querySelector('.yardSide[data-side="left"]'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let lastSwing=0;const swingStart=performance.now();
+ function swingTick(){
+   if(document.hidden||motion.matches||!host.classList.contains('overview')||!swingCanvas?.getClientRects().length){
+     if(lastSwing&&swingCanvas){lastSwing=0;paintPlayground(swingCanvas,'left',0)}return
+   }
+   const seconds=((performance.now()-swingStart)/1000)%24;
+   const shift=seconds<5?Math.round(3*Math.sin(seconds*2.7)*Math.sin(Math.PI*seconds/5)):0;
+   if(shift!==lastSwing){lastSwing=shift;paintPlayground(swingCanvas,'left',shift)}
+ }
+ setInterval(swingTick,160);
+ motion.addEventListener?.('change',swingTick);
  // Keep the cable and the birds in the clear strip above the roof on tall phones.
  const wire=document.createElement('canvas');
  wire.width=240;wire.height=52;wire.className='skyWire';
@@ -208,6 +257,11 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    const b=ev.target.closest('button');
    if(b?.classList.contains('enter'))return zoom(1);
    if(!tower.contains(ev.target))return;
+   const resident=ev.target.closest('.resident[data-person]');
+   if(resident){
+     const char=tenants[Number(resident.dataset.person)],email=msgr.charOf?.get(char);
+     if(email&&email!==myEmail){charToDm(char);return}
+   }
    const box=tower.getBoundingClientRect();
    const y=(ev.clientY-box.top)*676/box.height;
    const f=Math.min(9,Math.max(1,9-Math.floor((y-66)/60)));
@@ -809,7 +863,7 @@ function clubIcon(name) {
 }
 
  // Transparent courtyard props, drawn at one logical pixel per canvas pixel.
-function paintPlayground(canvas, side) {
+function paintPlayground(canvas, side, sway=0) {
   const c = canvas.getContext('2d');
   const ink = '#29283a', iron = '#565365', glint = '#e3b680';
   const rect = (x,y,w,h,color) => {
@@ -851,27 +905,27 @@ function paintPlayground(canvas, side) {
     rect(79,9,3,1,iron);
     for (const x of [17,101]) rect(x,8,2,2,glint);
     for (const x of [31,66]) {
-      const y=x===31?48:46;
-      shadow(x+12,65,18);
+      const y=x===31?48:46,shift=x===31?sway:0,seat=x+shift;
+      shadow(seat+12,65,18);
       for (const a of [x,x+21]) {
         rect(a-1,7,5,6,ink);
         rect(a,8,3,4,steel);
-        rect(a,12,2,y-9,ink);
-        for(let t=13;t<y-3;t+=4) rect(a,t,1,2,'#aba398');
-        line(a,y-9,a+3,y+1,ink,2);
+        line(a,12,a+shift,y-1,ink,2);
+        for(let t=13;t<y-3;t+=4) rect(a+shift*(t-12)/(y-13),t,1,2,'#aba398');
+        line(a+shift,y-9,a+shift+3,y+1,ink,2);
       }
       // Faded wooden slats on steel brackets.
-      rect(x+1,y-9,21,6,ink);
-      rect(x+2,y-8,19,3,'#ad543b');
-      rect(x+2,y-8,19,1,'#da9a62');
-      rect(x+3,y-7,1,1,steel);
-      rect(x+19,y-7,1,1,steel);
-      rect(x,y-1,24,5,ink);
-      rect(x+1,y,22,2,'#d57d45');
-      rect(x+2,y,20,1,glint);
-      rect(x+2,y+2,20,1,blue);
-      rect(x+3,y+3,2,2,ink);
-      rect(x+19,y+3,2,2,ink);
+      rect(seat+1,y-9,21,6,ink);
+      rect(seat+2,y-8,19,3,'#ad543b');
+      rect(seat+2,y-8,19,1,'#da9a62');
+      rect(seat+3,y-7,1,1,steel);
+      rect(seat+19,y-7,1,1,steel);
+      rect(seat,y-1,24,5,ink);
+      rect(seat+1,y,22,2,'#d57d45');
+      rect(seat+2,y,20,1,glint);
+      rect(seat+2,y+2,20,1,blue);
+      rect(seat+3,y+3,2,2,ink);
+      rect(seat+19,y+3,2,2,ink);
     }
     shadow(133,72,11);
     const ball = [

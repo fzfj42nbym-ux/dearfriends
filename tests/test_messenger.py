@@ -223,6 +223,9 @@ class MessengerTests(_BrowserCase):
         expect(self.page.locator("#gate")).to_be_hidden()
         expect(self.page.locator("#load")).to_be_hidden()
         self.open_section("chat")
+        expect(self.page.locator("#msgr.list-mode")).to_be_visible()
+        expect(self.page.locator("#convList .mv.on")).to_have_count(0)
+        self.open_chat("all")
 
     def tearDown(self):
         self.context.close()
@@ -454,6 +457,7 @@ class MessengerTests(_BrowserCase):
             page.goto(self.base_url, wait_until="load")
             expect(page.locator("#note")).to_contain_text("Демо-режим")
             self.open_section("chat", page)
+            page.locator('#convList [data-cid="all"]').click()
             page.locator("#msgrT").fill("Локальная проверка")
             page.locator("#msgrT").press("Enter")
             expect(page.locator("#msgrMsgs")).to_contain_text("Локальная проверка")
@@ -560,6 +564,7 @@ class DemoAccessTests(_BrowserCase):
         self.open_section("chat")
         expect(self.page.locator("#note")).to_contain_text("Демо-режим")
         expect(self.page.locator("#msgrMsgs")).not_to_contain_text("Общий 105")
+        self.page.locator('#convList [data-cid="all"]').click()
         self.page.locator("#msgrT").fill("Сообщение только в демо")
         self.page.locator("#msgrT").press("Enter")
         expect(self.page.locator("#msgrMsgs")).to_contain_text("Сообщение только в демо")
@@ -580,6 +585,7 @@ class DemoAccessTests(_BrowserCase):
     def test_refresh_does_not_keep_demo_access(self):
         self.enter_demo()
         self.open_section("chat")
+        self.page.locator('#convList [data-cid="all"]').click()
         self.page.locator("#msgrT").fill("Этот черновик не открывает клуб")
         self.page.reload(wait_until="load")
         expect(self.page.locator("#gate")).to_be_visible()
@@ -590,6 +596,7 @@ class DemoAccessTests(_BrowserCase):
         self.page.evaluate("__mock.pendingAuth = __mock.authListeners.slice(); __mock.pendingRealtime = __mock.listeners.slice()")
         self.enter_demo()
         self.open_section("chat")
+        self.page.locator('#convList [data-cid="all"]').click()
         self.page.locator("#msgrT").fill("Личный локальный черновик")
         count = self.page.evaluate("__mock.calls.length")
         self.page.evaluate("""() => {
@@ -676,6 +683,7 @@ class DemoAccessTests(_BrowserCase):
         self.assertEqual(frame.evaluate("__formProbe"), {"clicks": 1, "submits": 1}, "A click should invoke exactly one application submit handler")
         expect(frame.locator("#user")).to_contain_text("Демо")
         self.open_section("chat", frame)
+        frame.locator('#convList [data-cid="all"]').click()
         frame.locator("#msgrT").fill("Enter в предпросмотре")
         frame.locator("#msgrT").press("Enter")
         expect(frame.locator("#msgrMsgs")).to_contain_text("Enter в предпросмотре")
@@ -747,6 +755,7 @@ class DemoAccessTests(_BrowserCase):
             expect(frame.locator("#gate")).to_be_hidden()
             expect(frame.locator("#user")).to_contain_text("Демо")
             self.open_section("chat", frame)
+            frame.locator('#convList [data-cid="all"]').click()
             frame.locator("#msgrT").fill("Офлайн через Enter")
             frame.locator("#msgrT").press("Enter")
             expect(frame.locator("#msgrMsgs")).to_contain_text("Офлайн через Enter")

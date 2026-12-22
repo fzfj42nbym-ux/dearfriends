@@ -9,6 +9,7 @@ const characterHitboxes=[
 ];
 function characterStyle(i){const [x,y,w,h]=characterHitboxes[i];return 'left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'}
 function pixelFigure(i){
+ const portrait=window.evening?.faceSvg(tenants[i],true);if(portrait)return portrait;
 
  const sheet=Math.floor(i/6), cols=sheet===2?5:6;
  return '<svg class="pixelFigure" style="aspect-ratio:'+(300/cols)+'/100" role="img" aria-label="'+names[i]+'" viewBox="'+(i%6*300/cols)+' 0 '+300/cols+' 100" overflow="hidden"><image href="assets/pixel/era-'+(sheet)+'.webp" width="300" height="100" preserveAspectRatio="none"/></svg>'
@@ -88,6 +89,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
      image.src='assets/pixel/'+asset;
      sources.set(asset,image)
    }
+   const n=(8-Math.floor(k/2))*2+k%2+1;
    const img=sources.get(asset);canvas.dataset.roomArt=asset;
    function draw(){
      const w=img.naturalWidth,h=img.naturalHeight;
@@ -100,9 +102,12 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
      const ctx=canvas.getContext('2d');
      ctx.imageSmoothingQuality='high';
      ctx.drawImage(img,0,t,w,bottom-t,0,0,width,canvas.height);
+     window.evening?.dress(n,canvas);
      canvas.dataset.painted='yes';
    }
    if(canvas.closest('.flat')&&!canvas.dataset.watched){canvas.dataset.watched='1';new ResizeObserver(()=>requestAnimationFrame(()=>{if(img.naturalWidth&&canvas.offsetWidth)draw()})).observe(canvas.parentElement)}
+   if((n===6||n===13)&&window.evening&&!evening.atlas.complete)
+     evening.atlas.addEventListener('load',()=>{if(canvas.isConnected&&img.naturalWidth){delete canvas.dataset.painted;draw()}},{once:true});
    if(img.naturalWidth)draw();else img.addEventListener('load',draw,{once:true})
  }
  function apartment(residents,r,side){
@@ -220,7 +225,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
  document.body.append(viewer);
  const roomView=viewer.querySelector('canvas');
  const ordered=rooms.flat();
- let currentRoom=0;
+ let currentRoom=0,visitAnimation;
  function showRoom(k){
    currentRoom=(k+18)%18;
    const r=Math.floor(currentRoom/2), n=(8-r)*2+(currentRoom%2)+1;
@@ -235,7 +240,8 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    viewer.querySelector('.roomStatus').innerHTML=family.length?family.map(i=>'<div><b>'+names[i]+'</b></div>').join(''):'Свободная квартира';
    window.clubLife?.visit(family);
    playNotes([523,784]);
-   if(!viewer.open)viewer.showModal()
+   if(!viewer.open)viewer.showModal();
+   visitAnimation?.stop();visitAnimation=window.evening?.play(n,canvas,'visitFx');
  }
  visit.addEventListener('click',()=>{if(selected)showRoom((9-Math.ceil(selected/2))*2+(selected-1)%2)});
  viewer.addEventListener('click',ev=>{
@@ -247,6 +253,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();showRoom(currentRoom+(e.key==='ArrowRight'?1:-1))}
  });
  viewer.addEventListener('close',()=>{
+   visitAnimation?.stop();visitAnimation=null;
    const r=Math.floor(currentRoom/2),n=(8-r)*2+currentRoom%2+1;
    zoom(9-r,n);const a=find('[data-apt="'+n+'"]');a.classList.add('chosen');who.textContent=a.getAttribute('aria-label');
    visit.focus({preventScroll:true})

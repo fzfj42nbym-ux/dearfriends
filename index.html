@@ -731,7 +731,7 @@ html.fx .hero h1 .grad{background:none;animation:none}
 html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),var(--c));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 6s linear infinite}
 </style>
 <link rel="stylesheet" href="house.css?v=13"><link rel="stylesheet" href="polish.css?v=15"><link rel="stylesheet" href="retro-ux.css?v=15"><link rel="stylesheet" href="chat-v6.css?v=5">
-<link rel="stylesheet" href="chat-tools.css?v=1"><link rel="stylesheet" href="club-plans.css?v=1"><link rel="stylesheet" href="club-polish.css?v=1"><link rel="stylesheet" href="activity.css?v=1"><link rel="stylesheet" href="twilight.css?v=1">
+<link rel="stylesheet" href="chat-tools.css?v=1"><link rel="stylesheet" href="club-plans.css?v=1"><link rel="stylesheet" href="club-polish.css?v=1"><link rel="stylesheet" href="activity.css?v=1"><link rel="stylesheet" href="twilight.css?v=2">
 <meta name="referrer" content="no-referrer">
 </head>
 <body>
@@ -2355,12 +2355,13 @@ if(matchMedia('(hover:hover)').matches){
 new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains('ev')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)n.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)',delay:[...n.parentNode.children].indexOf(n)*80,fill:'backwards'})}))).observe($('#evList'),{childList:true});
 (()=>{const w=document.querySelector('.scene-wrap');if(w)w.scrollLeft=(w.scrollWidth-w.clientWidth)/2})();
 </script>
-<script src="chat-portraits.js?v=era10"></script>
+<script src="evening.js?v=1"></script>
+<script src="chat-portraits.js?v=era11"></script>
 <script src="chat-voice.js?v=3"></script>
 <script src="chat-audio.js?v=2"></script>
 <script src="chat-upload.js?v=1"></script>
 <script src="courtyard-audio.js?v=1"></script>
-<script src="house.js?v=twilight1"></script>
+<script src="house.js?v=evening1"></script>
 <script src="club-nav.js?v=retro-ux1"></script>
 <script src="wishes.js?v=house2"></script>
 <script src="signals.js?v=retro-ux1"></script>
@@ -2369,6 +2370,6 @@ new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.classList&&n.
 <script src="activity.js?v=1"></script>
 <script src="assets/vendor/house-fx.js" defer></script>
 <script src="twilight.js?v=1"></script>
-<script src="walk.js?v=1"></script>
+<script src="walk.js?v=2"></script>
 <script>boot()</script></body>
 </html>

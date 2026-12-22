@@ -26,5 +26,5 @@
     };
     return [id, getSvg(sourceWidth,724,(i % 6) * width,width)];
   }));
-  window.characterPortrait = character => portraits.get(character) || '';
+  window.characterPortrait = character => window.evening?.faceSvg(character) || portraits.get(character) || '';
 })();

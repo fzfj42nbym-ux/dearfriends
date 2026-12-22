@@ -287,3 +287,23 @@ body:has(#floorWalk[open]),body:has(#floorWalk[open]) #homeDashboard{background:
 #sectionWindow #sectionWindowBody #hpU{appearance:none;display:grid;place-items:center;flex:none;width:20px;height:20px;padding:0;border:1px solid #8788a6;border-radius:4px!important;cursor:pointer;background:white}
 #sectionWindow #sectionWindowBody #hpU:checked{background:var(--dusk)}
 #sectionWindow #sectionWindowBody #hpU:checked:after{content:'';width:10px;height:6px;border-left:2px solid white;border-bottom:2px solid white;transform:translateY(-1px) rotate(-45deg)}
+
+.visitScene .visitFx{position:absolute;inset:0;pointer-events:none}
+.walkPhoto[hidden]{display:none}
+.walkPhoto{position:absolute;left:50%;top:calc(50% - 75px);transform:translate(-50%,-50%) rotate(-1.5deg);width:min(92vw,calc(135dvh - 435px),840px);box-sizing:content-box;border:clamp(4px,.75vw,10px) solid #f9edd4;border-bottom-width:clamp(20px,3vw,34px);background:#f9edd4;box-shadow:0 12px 48px #0e0b21b8;cursor:zoom-in}
+.walkPhoto img{display:block;width:100%;aspect-ratio:3/2}
+.walkPhoto .beforeFlash{display:none;position:absolute;inset:0}
+.walkPhoto small{position:absolute;top:100%;right:2%;color:#884331;font:700 clamp(11px,1.5vw,19px)/1.6 monospace;letter-spacing:2px}
+@media(prefers-reduced-motion:no-preference){
+ .walkPhoto:not([hidden]){animation:printPhoto 3.2s both}
+ .walkPhoto:not([hidden]) .beforeFlash[src]{display:block;animation:shutter 3.2s both}
+ @keyframes printPhoto{0%,32%{opacity:0}48%,100%{opacity:1}}
+ @keyframes shutter{0%,74%{opacity:1;filter:brightness(1)}78%{opacity:1;filter:brightness(2)}90%,100%{opacity:0}}
+}
+@media(max-height:500px){
+ #floorWalk .walkBox p{display:block;font:12px/1.26 system-ui}
+ #floorWalk .walkBox strong{font-size:17px}
+ #floorWalk .walkControls{flex-shrink:0}
+ #floorWalk .walkBox{padding:5px 10px}
+ .walkPhoto{top:44%;width:min(84vw,calc(132dvh - 235px))}
+}

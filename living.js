@@ -143,7 +143,7 @@ window.clubLife=(()=>{
  }
  function catchUp(){
    if(document.hidden||!myEmail)return;
-   heartbeat();refreshConvs();refreshActive();clubWishes.load();loadEvents();loadHelp();
+   heartbeat();window.clubActivity?.queueInbox();refreshConvs();refreshActive();clubWishes.load();loadEvents();loadHelp();
    if(['fund','receipts'].includes(appNavigation.active))clubFinance.load();
    if(['birthdays','challenges'].includes(appNavigation.active))clubSocial.load();
    if(appNavigation.active==='library')loadLibrary();

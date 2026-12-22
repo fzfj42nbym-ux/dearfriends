@@ -1,0 +1,54 @@
+/* Compact message actions and Windows-style house dialogs */
+#msgr :is(.messageFoot,#pinBar,#replyBar){display:flex;align-items:center;gap:3px;flex-shrink:0}
+#msgr :is(#pinBar,#replyBar)[hidden],#msgr.list-mode :is(#pinBar,#replyBar){display:none}
+#msgr :is(.messageFoot,#pinBar,#replyBar) button,#msgr .quoted{display:flex;align-items:center;justify-content:center;gap:6px;min-width:34px;min-height:32px;padding:3px 6px;background:transparent;color:#48668b;border:1px solid transparent;cursor:pointer;font:13px Tahoma,Arial,sans-serif}
+#msgr :is(.messageFoot,#pinBar,#replyBar) button:hover,#msgr .quoted:hover{background:#e2eefc;border-color:#94b4df}
+#msgr :is(.messageFoot,#pinBar) svg{width:17px;height:17px;flex:none}
+#msgr .messageFoot{margin:2px -4px -4px}
+#chat #msgrMsgs .mm .messageFoot time{margin:0 0 0 auto;white-space:nowrap;color:#526781}
+#msgr .messageFoot [data-readers]{white-space:nowrap;letter-spacing:-1px;font-weight:bold}
+#msgr .messageFoot .seen,#msgr .messageFoot [aria-pressed=true]{color:#0056b8;background:#c6e0ff;border-radius:3px}
+#chat #msgrMsgs .mm.located{outline:2px solid #c48620;background:#fff2c2}
+#msgr .quoted,#msgr :is(#pinBar,#replyBar) span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#msgr .quoted{max-width:100%;margin:5px 0;background:#235eab0c;border-left:3px solid #4280be}
+#msgr :is(#pinBar,#replyBar){background:#f9f6e8;border-block:1px solid #c1c9d4;padding:2px 6px;color:#294a71;font:13px Tahoma,sans-serif}
+#msgr #pinBar [data-jump],#msgr #replyBar span{flex:1;min-width:0;justify-content:start}
+#msgr #pinBar [data-pins]{border-left:1px solid #b8c5da}
+#msgr #replyBar{background:#e1efff;border-left:4px solid #3676ac}
+#msgr #replyBar button{font-size:20px}
+#pushBell[data-count]::before{content:attr(data-count);position:absolute;top:0;right:0;padding:1px 4px;border:1px solid white;color:white;background:#9c3126;font:bold 11px/15px Tahoma,sans-serif;border-radius:11px;z-index:1}
+dialog.activityDialog{margin:auto;padding:0;width:min(470px,96vw);max-width:96vw;max-height:88dvh;background:#f0eee6;color:#193450;box-shadow:0 12px 45px #12284066;border:3px solid #255687;border-radius:4px;font:14px/1.45 Tahoma,Arial,sans-serif}
+dialog.activityDialog[open]{display:flex;flex-direction:column}
+.activityDialog::backdrop{background:#121f3580}
+.activityDialog header,.inboxActions,.notice,.pinItem{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.activityDialog header{background:linear-gradient(#3c6b9f,#234d7b);color:white;padding:5px 8px 7px 14px;font-size:17px}
+.activityDialog button,.activityDialog select{font:14px Tahoma,sans-serif;cursor:pointer;min-height:40px;padding:6px 10px;color:#193450;border:1px solid #93a6bc;border-radius:2px;background:linear-gradient(#fff,#eeede5)}
+.activityDialog button:disabled{opacity:.55;cursor:default}
+.activityDialog button:hover:not(:disabled),.activityDialog summary:hover{background:#dbeaff;color:#1a4779}
+.activityDialog header button{background:linear-gradient(#ef8962,#bd4228);color:white;font-size:23px;border:1px solid white;min-width:40px}
+.activityDialog main,#inboxScroll{padding:14px;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;white-space:pre-wrap}
+.activityDialog main p{margin:10px 0}
+#clubInbox .inboxActions{padding:10px;flex-wrap:wrap}
+#clubInbox select{flex:1;min-width:0}
+#clubInbox #inboxScroll{border-block:1px solid #b2c2ce;background:#fff;padding:0;min-height:110px}
+#inboxScroll p:not(:empty){padding:20px;color:#475c79;text-align:center}
+#inboxScroll p:empty{display:none}
+.notice{border-bottom:1px solid #dfe5ec;padding:4px 8px;border-left:4px solid transparent}
+.notice.fresh{border-left-color:#386daa;background:#edf5ff}
+.notice button,.pinItem button:first-child{background:transparent;border:0;text-align:left;overflow-wrap:anywhere}
+.notice button:first-child,.pinItem button:first-child{flex:1;min-width:0;display:grid;gap:4px}
+.notice button:last-child{font-size:20px;width:44px;text-align:center}
+.notice small{color:#536780}
+#clubInbox details{overflow:auto;flex-shrink:0;max-height:36dvh}
+#clubInbox summary{cursor:pointer;padding:13px;color:#234e83}
+#clubInbox [data-next]{width:100%}
+.pinItem{border-bottom:1px solid #c6d0dc}
+@media(max-width:480px){
+ #clubInbox .inboxActions{gap:4px;padding:7px}
+ #clubInbox .inboxActions :is(select,button){padding-inline:4px;font-size:13px;min-height:44px}
+ #msgr .messageFoot button{min-height:36px;min-width:36px}
+}
+
+#sectionWindowBody .noticeTarget{outline:3px solid #d39224;outline-offset:1px}
+.app-keyboard #msgr :is(.birthdayNote,#pinBar){display:none}
+@media(max-width:360px){#msgr .messageFoot button{padding-inline:3px;min-width:31px}}

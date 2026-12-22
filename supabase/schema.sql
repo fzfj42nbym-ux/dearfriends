@@ -1239,3 +1239,144 @@ create index if not exists chat_timeline on public.chat(ts desc,id desc);
 create index if not exists photos_timeline on public.photos(ts desc,id desc);
 create index if not exists events_calendar on public.events(date,id);
 commit;
+
+-- 21. Ответы, закрепления, прочтение и личный центр уведомлений
+begin;
+alter table public.chat add column if not exists reply_id bigint references public.chat(id) on delete set null;
+alter table public.messages add column if not exists reply_id bigint references public.messages(id) on delete set null;
+grant insert (reply_id) on public.chat, public.messages to authenticated;
+create index if not exists chat_reply on public.chat(reply_id) where reply_id is not null;
+create index if not exists dm_reply on public.messages(reply_id) where reply_id is not null;
+
+-- Invoker visibility includes personal hides. Replies never copy content.
+create or replace function club_internal.check_reply() returns trigger
+language plpgsql security invoker set search_path='' as $$
+begin
+ if new.reply_id is null then return new; end if;
+ if tg_table_name='chat' then
+   perform 1 from public.chat where id=new.reply_id;
+ else
+   perform 1 from public.messages where id=new.reply_id and conversation_id=new.conversation_id;
+ end if;
+ if not found then raise exception 'Unavailable reply' using errcode='42501'; end if;
+ return new;
+end $$;
+revoke all on function club_internal.check_reply() from public,anon,authenticated;
+create or replace trigger check_reply before insert on public.chat for each row execute function club_internal.check_reply();
+create or replace trigger check_reply before insert on public.messages for each row execute function club_internal.check_reply();
+
+create table if not exists public.message_marks(
+ id bigint generated always as identity primary key,
+ scope text not null, target bigint not null, kind text not null check(kind in ('seen','pin')),
+ actor text not null default lower(auth.jwt()->>'email'),
+ created_at timestamptz not null default now(),
+ unique(scope,target,kind,actor)
+);
+create unique index if not exists one_pin on public.message_marks(scope,target) where kind='pin';
+create index if not exists marks_recent on public.message_marks(scope,kind,id desc);
+alter table public.message_marks enable row level security;
+revoke all on public.message_marks from public,anon,authenticated;
+grant select,delete,insert(scope,target,kind) on public.message_marks to authenticated;
+
+create table if not exists public.club_inbox(
+ id bigint generated always as identity primary key,
+ recipient text not null, actor text not null, kind text not null,
+ scope text not null, target bigint not null, seen boolean not null default false,
+ created_at timestamptz not null default now()
+);
+create index if not exists inbox_recent on public.club_inbox(recipient,id desc);
+create index if not exists inbox_source on public.club_inbox(scope,target);
+alter table public.club_inbox enable row level security;
+revoke all on public.club_inbox from public,anon,authenticated;
+grant select,update(seen) on public.club_inbox to authenticated;
+-- Restrict metadata to the same audience as each visible message.
+drop policy if exists marks_access on public.message_marks;
+create policy marks_access on public.message_marks for all to authenticated
+using ((select public.is_member()) and (
+ (scope='all' and exists(select from public.chat c where c.id=target)) or
+ exists(select from public.messages m where m.id=target and m.conversation_id::text=scope)
+)) with check (actor=(select lower(auth.jwt()->>'email')) and (select public.is_member()) and (
+ (scope='all' and exists(select from public.chat c where c.id=target and (kind='pin' or lower(c.author_email)<>actor))) or
+ exists(select from public.messages m where m.id=target and m.conversation_id::text=scope and (kind='pin' or lower(m.author_email)<>actor))
+));
+drop policy if exists remove_pin on public.message_marks;
+create policy remove_pin on public.message_marks as restrictive for delete to authenticated
+using(kind='pin' and actor=(select lower(auth.jwt()->>'email')));
+drop policy if exists inbox_owner on public.club_inbox;
+create policy inbox_owner on public.club_inbox for all to authenticated
+using (recipient=(select lower(auth.jwt()->>'email')) and (select public.is_member()) and (
+ scope in ('events','help','photos','challenges','fund','receipts')
+ or (scope='all' and exists(select from public.chat c where c.id=target))
+ or exists(select from public.messages m where m.id=target and m.conversation_id::text=scope)
+));
+
+-- Fan out references only. The client cannot choose a recipient or forge an alert.
+create or replace function club_internal.record_activity() returns trigger
+language plpgsql security definer set search_path='' as $$
+declare
+ source jsonb; room text:=tg_table_name; item bigint; sender text;
+ action text:=tg_table_name; personal text; parent bigint; parent_author text;
+begin
+ if tg_op='DELETE' then source=to_jsonb(old); else source=to_jsonb(new); end if;
+ sender=lower(coalesce(source->>'author_email',source->>'actor',source->>'by',source->>'email',auth.jwt()->>'email'));
+ if room='message_marks' then
+   room=source->>'scope'; item=(source->>'target')::bigint; action=source->>'kind';
+   if action='seen' then
+     if tg_op='DELETE' then return null; end if;
+     update public.club_inbox set seen=true where recipient=sender and scope=room and target=item and not seen;
+     return null;
+   end if;
+ elsif room='message_reactions' then
+   item=(source->>'message_id')::bigint;
+   select conversation_id::text,lower(author_email) into room,personal from public.messages where id=item;
+   if personal is null then return null; end if;
+   action='reaction';
+ elsif room='help_resp' then
+   room='help';item=(source->>'help_id')::bigint;
+   select lower(by) into personal from public.help where id=item;
+   if personal is null then return null; end if;
+   action='response';
+ else
+   item=(source->>'id')::bigint;
+   if room in ('chat','messages') then
+     action='message';room=coalesce(source->>'conversation_id','all');
+     parent=(source->>'reply_id')::bigint;
+     if parent is not null then
+       if room='all' then select lower(author_email) into parent_author from public.chat where id=parent;
+       else select lower(author_email) into parent_author from public.messages where id=parent; end if;
+     end if;
+   end if;
+ end if;
+ if tg_op='DELETE' then
+   if action in ('pin','reaction','response') then
+     if action='reaction' and exists(select from public.message_reactions where message_id=item and lower(email)=sender) then return null; end if;
+     delete from public.club_inbox where scope=room and target=item and kind=action and actor=sender;
+   else
+     delete from public.club_inbox where scope=room and target=item;
+     if action='message' then delete from public.message_marks where scope=room and target=item; end if;
+   end if;
+   return null;
+ end if;
+ if sender is null then return null; end if;
+ if action='reaction' and exists(select from public.club_inbox where scope=room and target=item and kind=action and actor=sender) then return null; end if;
+ insert into public.club_inbox(recipient,actor,kind,scope,target)
+ select distinct lower(u.email),sender,case when lower(u.email)=parent_author then 'reply' else action end,room,item
+ from public.members u where lower(u.email)<>sender
+ and (personal is null or lower(u.email)=personal)
+ and (action not in ('message','pin','reaction') or room='all' or exists(
+   select from public.conversation_members cm where cm.conversation_id::text=room and lower(cm.email)=lower(u.email)
+ ));
+ return null;
+end $$;
+revoke all on function club_internal.record_activity() from public,anon,authenticated;
+do $$ declare t text; begin
+ foreach t in array array['chat','messages','message_marks','message_reactions','events','help','help_resp','photos','challenges','fund','receipts'] loop
+  execute format('create or replace trigger record_activity after insert or delete on public.%I for each row execute function club_internal.record_activity()',t);
+ end loop;
+ foreach t in array array['message_marks','club_inbox'] loop
+  if not exists(select from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename=t) then
+   execute format('alter publication supabase_realtime add table public.%I',t);
+  end if;
+ end loop;
+end $$;
+commit;

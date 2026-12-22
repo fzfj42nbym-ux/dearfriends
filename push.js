@@ -15,6 +15,7 @@
   document.querySelector('#neighbors').click();
   panel.scrollTop=0;
  };
+ window.clubActivity?.attach(bell,box);
  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
  if(apple&&!installed){

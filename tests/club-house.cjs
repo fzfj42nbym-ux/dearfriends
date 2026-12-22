@@ -239,6 +239,8 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  await click('#mainNav .logo');await page.setViewportSize({width:1366,height:850});await click('#neighbors');
  await click('[data-home-library-kind]');await page.waitForTimeout(200);
  assert.equal(await page.evaluate(()=>appNavigation.active),'library');
+ await close();await page.setViewportSize({width:390,height:844});page.setDefaultTimeout(6500);
+ await require('./activity.cjs')(page);
  assert.deepEqual(errors,[]);console.log('PASS auth, fund, messages, wishes, recommendations');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.stack.slice(0,800));process.exit(1)})

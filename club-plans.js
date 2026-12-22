@@ -98,7 +98,7 @@ window.clubPlans = (() => {
       const day=row.date===today?'Сегодня':row.date===nextDay(today)?'Завтра':'';
       const date=dateLabel.format(dateOf(row.date));
       const where=row.place?'<small>'+uiIcon('pin')+' '+esc(row.place)+'</small>':'';
-      return '<article class="ev plan-card">'+
+      return '<article class="ev plan-card" data-plan-id="'+esc(row.id)+'">'+
         '<div class="d icon-action">'+uiIcon('calendar')+'<time datetime="'+esc(row.date)+'">'+(day?day+' · ':'')+esc(date)+'</time></div>'+
         '<h3>'+esc(row.title)+'</h3>'+where+
         '<footer><small>'+(own(row)?'Твоя встреча':esc(displayName(row.by)))+'</small><div class="plan-actions">'+
@@ -146,7 +146,7 @@ window.clubPlans = (() => {
       const count=people?.size||0;
       const names=own(row)&&count?' · '+esc([...people].map(displayName).join(', ')):'';
       const time=new Date(row.ts);
-      return '<article class="ev plan-card'+(row.urgent?' urg':'')+'">'+
+      return '<article class="ev plan-card'+(row.urgent?' urg':'')+'" data-plan-id="'+esc(row.id)+'">'+
         '<div class="d icon-action">'+uiIcon(row.urgent?'alert':'heart')+'<span>'+(row.urgent?'Срочно':'Просьба')+'</span></div>'+
         '<h3>'+esc(row.title)+'</h3>'+(row.text?'<small>'+esc(row.text)+'</small>':'')+
         '<footer><small>'+(own(row)?'Твоя просьба':esc(displayName(row.by)))+
@@ -238,6 +238,10 @@ window.clubPlans = (() => {
         replies.get(row.help_id).add(String(row.email).toLowerCase());
       }
       renderHelpList();
+    },
+    async locate(scope,id) {
+      if(scope==='help'){helpView='all';renderHelpList()}
+      if(scope==='events')await selectEvents(upcoming.some(row=>row.id===id)?'next':'past');
     },
     roster() {
       if(eventsList.querySelector('.plan-card'))renderEventList();

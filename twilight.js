@@ -63,7 +63,7 @@
    const i=results.length;b.onpointermove=()=>highlight(i,false);b.onfocus=()=>highlight(i,false);b.onclick=x.run;
    options.append(b);results.push(b);
   }
-  if(!results.length)options.append(create('p','noHits','Совпадений нет. Попробуй другое название.'));
+  if(!results.length)options.append(create('p','noHits','Ничего не найдено'));
   options.scrollTop=0;highlight(0,false);
  }
  function launch(){
@@ -81,13 +81,11 @@
  document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.code==='KeyK'&&q('#gate').hidden){e.preventDefault();if(palette.open)palette.close();else launch()}
  });
- // Each section has its own postcard. Use only the existing courtyard and local sprites.
- for(const [id,[title,description]] of Object.entries(titles)){
-  const section=q('#'+id);if(!section)continue;
-  const banner=create('div','districtCard','<div><h2>'+title+'</h2><p>'+description+'</p></div><div class="stampIcon">'+dfIcon(id)+'</div>');
-  section.prepend(banner);
-  const tools=section.querySelector('.club-section-head [data-club-finance-action]');
-  if(tools)banner.after(tools);
+ // The window title is the single section heading. Keep actionable controls,
+ // rather than duplicating the title with a decorative banner.
+ for(const id of ['fund','receipts']){
+  const section=q('#'+id),tools=section?.querySelector('.club-section-head [data-club-finance-action]');
+  if(tools)section.prepend(tools);
  }
  q('#evT').placeholder='Что планируем?';q('#evP').placeholder='Место встречи';
  q('#hpT').placeholder='Чем помочь?';
@@ -123,7 +121,7 @@
   if(modal.hidden)return;
   const id=body.dataset.openSection;
   rows.forEach(b=>{if(b.dataset.room===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  if(id!=='chat')reveal(q('#'+id+' .districtCard'));
+
  }
  new MutationObserver(selectSection).observe(body,{attributes:true,attributeFilter:['data-open-section']});
  selectSection();

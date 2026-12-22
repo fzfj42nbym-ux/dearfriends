@@ -8,6 +8,20 @@ module.exports=async page=>{
  await page.waitForSelector('#fund:not([hidden])');
  assert.equal(await page.textContent('.fundRing span'),'5%');
  await page.click('#sectionWindowClose');
+ // The camera must never scroll the foundation independently of the yard.
+ await page.click('.enter');
+ const offsets=await page.evaluate(()=>{
+  const well=document.querySelector('.well');
+  const get=()=>['.tower','.districtMotion','.courtyardScene'].map(selector=>document.querySelector(selector).getBoundingClientRect().top);
+  const scene=document.querySelector('.courtyardScene');
+  const atBottom=get();well.scrollTop=0;
+  return {atBottom,atTop:get(),nested:scene.contains(document.querySelector('.districtMotion'))&&scene.contains(document.querySelector('.yardSide'))};
+ });
+ assert(offsets.nested);
+ assert(offsets.atBottom[0]<offsets.atTop[0]);
+ assert.equal(offsets.atTop[0]-offsets.atBottom[0],offsets.atTop[2]-offsets.atBottom[2]);
+ assert.equal(offsets.atTop[1]-offsets.atBottom[1],offsets.atTop[2]-offsets.atBottom[2]);
+ await page.click('#mainNav .logo');
  await page.click('#tourStart');
  await page.waitForTimeout(1400);
  assert.equal(await page.locator('.walkFocus').count(),0,'no automatic movement with reduce');
@@ -68,11 +82,12 @@ module.exports=async page=>{
  assert.equal(await page.innerText('.walkBox strong'),'Обычный вечер в нашем доме');
  await page.click('.walkTop button');
  await page.waitForFunction(()=>!document.querySelector('.touring,.walkFx'));
- assert.equal(await page.evaluate(()=>document.querySelector('.tower').style.transform),'');
+ assert.equal(await page.evaluate(()=>document.querySelector('.courtyardScene').style.transform),'');
  await page.keyboard.press('Control+k');await page.fill('.searchLine input','галерея');
  await page.keyboard.press('Enter');await page.waitForSelector('#gallery:not([hidden])');
  await page.click('.railLink[data-room="events"]');
  assert.equal(await page.getAttribute('#sectionWindowBody','data-open-section'),'events');
+ assert.equal(await page.locator('.districtCard').count(),0,'no duplicate section banners');
  await page.click('#sectionWindowClose');
  console.log('PASS launcher, fund, reduced motion, Anime.js camera, 11 apartments, desktop rail, exit');
 };

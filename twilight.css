@@ -307,3 +307,39 @@ body:has(#floorWalk[open]),body:has(#floorWalk[open]) #homeDashboard{background:
  #floorWalk .walkBox{padding:5px 10px}
  .walkPhoto{top:44%;width:min(84vw,calc(132dvh - 235px))}
 }
+
+/* The viewport scrolls a single scene. Nothing on the ground is fixed to the screen. */
+[data-style=house] #residence .buildingBody{background:linear-gradient(#454578 0%,#393751 80%,#34344d)}
+.courtyardScene{position:relative;isolation:isolate;width:100%;min-height:100%;background:var(--skyline) center bottom / max(100%,152cqh) 100% no-repeat;overflow:clip}
+.overview .courtyardScene{display:flex;align-items:center;justify-content:center;flex:none;height:100%}
+#residence.touring .courtyardScene{will-change:transform}
+#residence.touring .tower{will-change:auto}
+#residence.touring .yardSide{visibility:visible}
+#residence:not(.overview) .courtyardScene{background-size:cover}
+#residence:not(.overview) .districtMotion{width:100%;object-fit:cover}
+@media(max-width:800px){
+ .overview .courtyardScene{align-items:flex-end;background-size:200cqh 100%}
+ [data-style=house] .overview .courtyardScene .tower{margin-bottom:clamp(0px,calc(8.5cqh - 3.8cqw),calc(100cqh - 100cqw))}
+ #residence:not(.overview) .courtyardScene{width:max(890px,150cqh)}
+}
+#residence .tower .flat canvas,#homeVisit .visitScene canvas{filter:saturate(.88)}
+#residence .tower .flat.lights-off canvas{filter:brightness(.34) saturate(.62) contrast(.82)}
+#residence .tower .flat.lights-off:after{background:linear-gradient(125deg,#7673ac35,#453e7314 52%,#28204438);box-shadow:inset 0 2px 6px #201c3c99}
+#residence .tower .flat.lit:after{background:linear-gradient(120deg,#ffcc7c12,transparent 60%);box-shadow:inset 0 1px 5px #55263c88}
+#residence.touring .tower .flat.walkFocus:after{background:none}
+#residence.touring .tower .flat.walkFocus canvas{filter:none}
+#homeVisit.room-lights-off .visitScene canvas{filter:brightness(.64) saturate(.8) contrast(.93)}
+.chat-portrait image,.pixelFigure image{filter:url(#courtyardInk)}
+
+/* Shorter screens: one section title, no decorative introduction or repeated microcopy. */
+#sectionWindowBody :is(#libMode,.lib-msg,.home-board-note)[hidden],#chat #msgrCount[hidden]{display:none!important}
+#chat .msgr-meta:has(#msgrCount[hidden]){display:none!important}
+#chat .msgr-meta{justify-content:flex-end}
+#sectionWindowBody :is(#fund,#receipts)>[data-club-finance-action]{margin-bottom:10px}
+#sectionWindowBody .club-finance-explainer summary{cursor:pointer}
+#sectionWindowBody .club-finance-explainer p{margin:8px 0}
+#sectionWindowBody .wish-book h3{margin-top:0}
+#residence:not(.overview) .districtMotion{object-position:center bottom}
+/* Courtyard props remain anchored to the bottom of the same scrollable scene.
+   In close-up some are naturally outside the viewport instead of disappearing. */
+#residence:not(.overview) .courtyardScene .yardSide{display:block;width:min(22%,230px)}

@@ -731,7 +731,7 @@ html.fx .hero h1 .grad{background:none;animation:none}
 html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),var(--c));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 6s linear infinite}
 </style>
 <link rel="stylesheet" href="house.css?v=13"><link rel="stylesheet" href="polish.css?v=15"><link rel="stylesheet" href="retro-ux.css?v=15"><link rel="stylesheet" href="chat-v6.css?v=5">
-<link rel="stylesheet" href="chat-tools.css?v=1"><link rel="stylesheet" href="club-plans.css?v=1"><link rel="stylesheet" href="club-polish.css?v=1"><link rel="stylesheet" href="activity.css?v=1"><link rel="stylesheet" href="twilight.css?v=2">
+<link rel="stylesheet" href="chat-tools.css?v=1"><link rel="stylesheet" href="club-plans.css?v=1"><link rel="stylesheet" href="club-polish.css?v=1"><link rel="stylesheet" href="activity.css?v=1"><link rel="stylesheet" href="twilight.css?v=4">
 <meta name="referrer" content="no-referrer">
 </head>
 <body>
@@ -791,7 +791,7 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 <section class="home-board home-month" aria-labelledby="homeMonthHeading">
 <div class="home-board-head"><div><p class="home-eyebrow" id="homeMonthLabel">ВЫБОР НА МЕСЯЦ</p><h2 id="homeMonthHeading"><svg class="ui-icon" data-icon="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-star"></use></svg>Советуем своим</h2></div><button type="button" class="home-board-link" data-open-section="library" aria-label="Открыть библиотеку"><svg class="ui-icon" data-icon="open" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-open"></use></svg></button></div>
 <div class="home-month-grid" id="homeMonthPicks"></div>
-<p class="home-board-note" id="homeMonthNote">По оценкам друзей · по одной находке в каждой полке</p>
+<p class="home-board-note" id="homeMonthNote" role="status" hidden></p>
 </section>
 <section class="home-board home-help" id="homeHelp" aria-labelledby="homeHelpHeading">
 <div class="home-board-head"><div><p class="home-eyebrow">СВОИХ НЕ БРОСАЕМ</p><h2 id="homeHelpHeading"><svg class="ui-icon" data-icon="heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-heart"></use></svg>Нужна помощь</h2></div><span class="home-help-count" id="homeHelpCount" aria-label="Просьб о помощи">0</span></div>
@@ -806,12 +806,12 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 </div></div>
 <section id="challenges" data-future-section data-section-title="Челленджи" data-section-icon="star" hidden><div class="club-feature">
 
-  <div class="club-section-head"><p class="home-eyebrow">ПРОБУЕМ ВМЕСТЕ</p><h3>Челленджи клуба</h3><p>Предложи небольшую цель, задай срок и собери компанию. Друзья смогут присоединиться одним нажатием.</p></div>
+  <div class="club-section-head"><p class="home-eyebrow">ПРОБУЕМ ВМЕСТЕ</p><h3>Челленджи клуба</h3></div>
   <p class="club-demo-note" id="chDemo" hidden>Демо: задания и участники вымышлены. Изменения останутся в этой вкладке до перезагрузки.</p>
   <form class="club-form club-challenge-form" id="chForm">
     <label>Название вызова<input id="chT" maxlength="140" placeholder="Например: прочитать книгу за неделю" required></label>
     <label>Подробности<textarea id="chD" maxlength="2000" rows="3" placeholder="Что попробуем и как поддержим друг друга"></textarea></label>
-    <label>Последний день участия<input id="chU" type="date"><small>Необязательно. В выбранный день ещё можно присоединиться.</small></label>
+    <label>Срок участия (необязательно)<input id="chU" type="date"></label>
     <button class="btn icon-action" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-star"></use></svg><span>Кинуть вызов</span></button>
   </form>
   <p class="club-status" id="chStatus" role="status" aria-live="polite"></p>
@@ -821,7 +821,7 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 <section id="wishlists" data-future-section data-section-title="Виш-листы" data-section-icon="heart" hidden><div class="future-placeholder"><div class="future-welcome"><span class="future-feature-icon"><svg class="ui-icon" data-icon="heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-heart"></use></svg></span><span class="future-badge">Скоро</span><h3>Раздел готовим</h3><p>Здесь можно будет собирать желания и находить идеи подарков для своих.</p></div><div class="future-plan"><h4>Что здесь появится</h4><ul><li><svg class="ui-icon" data-icon="clock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-clock"></use></svg><span>Личный список желаний</span></li><li><svg class="ui-icon" data-icon="clock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-clock"></use></svg><span>Ссылки на подарки</span></li><li><svg class="ui-icon" data-icon="clock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-clock"></use></svg><span>Идеи к праздникам</span></li></ul></div></div></section>
 <section id="birthdays" data-future-section data-section-title="Дни рождения" data-section-icon="calendar" hidden><div class="club-feature">
 
-  <div class="club-section-head"><p class="home-eyebrow">ПОВОД СОБРАТЬСЯ</p><h3>Дни рождения друзей</h3><p>Ближайшие даты и поздравления для своих. Укажи свою дату, чтобы друзья её не пропустили.</p></div>
+  <div class="club-section-head"><p class="home-eyebrow">ПОВОД СОБРАТЬСЯ</p><h3>Дни рождения друзей</h3></div>
   <p class="club-demo-note" id="bdDemo" hidden>Демо: даты и участники вымышлены. Изменения останутся в этой вкладке до перезагрузки.</p>
   <div class="club-birthday-banner" id="bdToday" role="status" hidden></div>
   <form class="club-form" id="bdForm">
@@ -830,14 +830,14 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
   </form>
   <p class="club-status" id="bdStatus" role="status" aria-live="polite"></p>
   <p class="club-status" id="bdLoadStatus" role="status" aria-live="polite"></p>
-  <p class="club-date-note">Показываем день и месяц без возраста. Для 29 февраля ищем ближайший високосный год.</p>
+  <small class="sr-only">Друзья видят только день и месяц рождения.</small>
   <div class="events club-social-list" id="bdList"></div>
 </div></section>
 <section id="fund" data-future-section data-section-title="Общий фонд" data-section-icon="handshake" hidden><div class="club-feature">
 
-  <div class="club-section-head"><div><p class="home-eyebrow">ОБЩИЕ ПЛАНЫ — ОБЩИЙ КОТЁЛ</p><h3>Общий фонд</h3><p>Записывай взносы, смотри общую сумму и историю пополнений.</p></div><button class="mini icon-action" type="button" data-club-finance-action="refresh"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-clock"></use></svg><span>Обновить</span></button></div>
+  <div class="club-section-head"><div><p class="home-eyebrow">ОБЩИЕ ПЛАНЫ — ОБЩИЙ КОТЁЛ</p><h3>Общий фонд</h3></div><button class="mini icon-action" type="button" data-club-finance-action="refresh"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-clock"></use></svg><span>Обновить</span></button></div>
   <p class="club-demo-note" data-finance-demo hidden>Демо: взносы и участники вымышлены. Твои записи остаются в этой вкладке до перезагрузки.</p>
-  <p class="club-finance-explainer">Это учёт взносов клуба. Запись пополнения не переводит деньги.</p>
+  <p class="club-finance-explainer">Учёт взносов без перевода денег.</p>
   <div class="club-fund-stats" aria-label="Итоги фонда"><div><small>В ОБЩЕМ ФОНДЕ</small><b id="fundTotal" data-cents="0">0 ₽</b></div><div><small>ПОПОЛНЕНИЙ</small><b id="fundCount">0</b></div><div><small>УЧАСТНИКОВ</small><b id="fundPeople">0</b></div></div>
   <form class="club-form club-finance-form" id="fdForm"><label>Сумма, ₽<input id="fdSum" type="number" inputmode="decimal" min="0.01" max="99999999.99" step="0.01" placeholder="Например, 500" required></label><label>Комментарий<input id="fdNote" maxlength="500" placeholder="На что собираем или повод"></label><button class="btn icon-action" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-plus"></use></svg><span>Записать взнос</span></button></form>
   <p class="club-status" id="fdStatus" role="status" aria-live="polite"></p>
@@ -846,9 +846,9 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 </div></section>
 <section id="receipts" data-future-section data-section-title="Чеки" data-section-icon="photo" hidden><div class="club-feature">
 
-  <div class="club-section-head"><div><p class="home-eyebrow">ОБЩИЕ ПОКУПКИ БЕЗ ПУТАНИЦЫ</p><h3>Чеки</h3><p>Сохраняй общие покупки и смотри, кто сколько внёс.</p></div><button class="mini icon-action" type="button" data-club-finance-action="refresh"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-clock"></use></svg><span>Обновить</span></button></div>
+  <div class="club-section-head"><div><p class="home-eyebrow">ОБЩИЕ ПОКУПКИ БЕЗ ПУТАНИЦЫ</p><h3>Чеки</h3></div><button class="mini icon-action" type="button" data-club-finance-action="refresh"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-clock"></use></svg><span>Обновить</span></button></div>
   <p class="club-demo-note" data-finance-demo hidden>Демо: покупки и участники вымышлены. Твои записи и фото остаются в этой вкладке до перезагрузки.</p>
-  <p class="club-finance-explainer">Покупки за свои делятся поровну между жильцами с персонажами. Чеки из фонда вычитаются только из кассы. Положительный баланс означает переплату, отрицательный — сколько осталось внести.</p>
+  <details class="club-finance-explainer"><summary>Как считается баланс</summary><p>Покупки за свои делятся поровну между жильцами с персонажами. Чеки из фонда вычитаются только из кассы. Плюс — переплата, минус — сколько осталось внести.</p></details>
   <div class="club-settlement" id="rcSettle" hidden></div>
   <form class="club-form club-finance-form" id="rcForm"><label>Сумма, ₽<input id="rcSum" type="number" inputmode="decimal" min="0.01" max="99999999.99" step="0.01" placeholder="Например, 1500" required></label><label>На что потратили<input id="rcNote" maxlength="500" placeholder="Например, продукты на дачу"></label><label class="club-file-label">Фото чека<input id="rcFile" type="file" accept="image/*"><small>Изображение до 10 МБ, по желанию</small></label><label>Источник оплаты<select id="payment"><option value="own">За свои</option><option value="fund">Из общего фонда</option></select></label><button class="btn icon-action" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-plus"></use></svg><span>Добавить чек</span></button></form>
   <p class="club-status" id="rcStatus" role="status" aria-live="polite"></p>
@@ -867,7 +867,7 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 <div class="lib-heading"><div><p class="lib-eyebrow">ОБЩАЯ ПОЛКА</p><h2 class="section-title" id="libHeading"><span class="section-icon"><svg class="ui-icon" data-icon="library" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-library"></use></svg></span><span>Передай дальше</span></h2><p class="lib-intro">Фильмы, сериалы, книги и игры, которые хочется обсудить со своими.</p></div><button class="icon-action btn" id="libAdd" type="button"><svg class="ui-icon" data-icon="plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-plus"></use></svg><span>На полку</span></button></div>
 <p class="lib-mode" id="libMode"></p>
 <div class="lib-kinds" id="libKinds" role="group" aria-label="Полки библиотеки"><button class="lib-kind" type="button" data-lib-kind="movie" aria-pressed="true" aria-controls="libGrid libRecs"><svg class="ui-icon" data-icon="film" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-film"></use></svg><span>Фильмы</span> <span class="lib-kind-count" aria-hidden="true"></span></button><button class="lib-kind" type="button" data-lib-kind="series" aria-pressed="false" aria-controls="libGrid libRecs"><svg class="ui-icon" data-icon="tv" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-tv"></use></svg><span>Сериалы</span> <span class="lib-kind-count" aria-hidden="true"></span></button><button class="lib-kind" type="button" data-lib-kind="book" aria-pressed="false" aria-controls="libGrid libRecs"><svg class="ui-icon" data-icon="book" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-book"></use></svg><span>Книги</span> <span class="lib-kind-count" aria-hidden="true"></span></button><button class="lib-kind" type="button" data-lib-kind="game" aria-pressed="false" aria-controls="libGrid libRecs"><svg class="ui-icon" data-icon="game" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-game"></use></svg><span>Игры</span> <span class="lib-kind-count" aria-hidden="true"></span></button><button class="lib-kind" type="button" data-lib-kind="all" aria-pressed="false" aria-controls="libGrid libRecs"><svg class="ui-icon" data-icon="grid" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-grid"></use></svg><span>Всё</span> <span class="lib-kind-count" aria-hidden="true"></span></button></div>
-<div class="lib-recs-head"><h3>Друзья советуют</h3><span>Сначала — то, что ты ещё не закончил</span></div><div class="lib-recs" id="libRecs"></div>
+<div class="lib-recs-head"><h3>Друзья советуют</h3></div><div class="lib-recs" id="libRecs"></div>
 <div class="lib-toolbar"><label class="lib-search"><span class="sr-only">Найти в библиотеке</span><svg class="ui-icon" data-icon="search" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-search"></use></svg><input id="libSearch" type="search" placeholder="Название, автор или жанр…" autocomplete="off"></label><label>Мой список<select id="libShelf"><option value="all">Вся библиотека</option><option value="want">Хочу</option><option value="doing">В процессе</option><option value="done">Готово</option></select></label><label>Порядок<select id="libSort"><option value="rating">По рейтингу</option><option value="new">Сначала новое</option></select></label><button class="icon-action mini" id="libRandom" type="button"><svg class="ui-icon" data-icon="shuffle" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-shuffle"></use></svg><span>Выбрать на вечер</span></button></div>
 <p class="lib-count" id="libCount"></p><p class="lib-message" id="libMsg" role="status" aria-live="polite"></p><button class="icon-action mini" id="libRetry" type="button" hidden><svg class="ui-icon" data-icon="refresh" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-refresh"></use></svg><span>Повторить загрузку</span></button><div class="lib-grid" id="libGrid" aria-label="Каталог библиотеки"></div>
 </section>
@@ -879,17 +879,17 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 <div class="msgr-main"><div class="msgr-head"><button class="icon-action mini" id="convBack" type="button"><svg class="ui-icon" data-icon="back" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-back"></use></svg><span>чаты</span></button><span class="chat-peer"><span id="chatPeerAvatar" aria-hidden="true"></span><span><b id="convTitle">—</b><small id="chatPeerStatus"></small></span></span><button class="mini icon-action" id="chatFind" type="button" aria-label="Поиск по переписке" title="Поиск по переписке"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#dfi-search"/></svg></button></div><div id="chatSearchRow" hidden><input id="chatSearch" type="search" placeholder="Поиск в последних сообщениях" aria-label="Поиск в последних сообщениях"><button id="chatSearchClose" class="mini" type="button" aria-label="Закрыть поиск">×</button></div>
 <div id="msgrMsgs" role="region" aria-label="Сообщения" tabindex="0"></div>
 <div id="voiceRecording" hidden><span class="voice-dot" aria-hidden="true"></span><span id="voiceState" role="status">Запись</span><time id="voiceTime" aria-label="Длительность записи">0:00</time><button id="voiceStop" class="mini" type="button">Готово</button><button id="voiceCancel" class="mini" type="button" aria-label="Отменить запись">×</button></div><div id="chatPending" hidden aria-label="Выбранные вложения"></div>
-<form class="msgr-form" id="msgrForm"><button class="icon-action mini chat-clip" id="chatAttach" type="button" title="Прикрепить файл" aria-label="Прикрепить файл"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13.5 15 6.5a3 3 0 0 1 4.2 4.2L9.5 20.4a5 5 0 0 1-7-7L13 3"/></svg></button><input id="chatFiles" type="file" multiple hidden aria-label="Выбрать файлы"><button class="mini icon-action chat-mic" id="chatMic" type="button" title="Записать голосовое сообщение" aria-label="Записать голосовое сообщение"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button><label class="sr-only" for="msgrT">Сообщение</label><textarea id="msgrT" rows="1" maxlength="500" placeholder="Сообщение…" autocomplete="off" aria-describedby="msgrHint msgrStatus"></textarea><button class="icon-action btn" id="msgrSend" type="submit" aria-label="Отправить сообщение" style="margin:0" disabled><svg class="ui-icon" data-icon="send" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-send"></use></svg></button></form><div class="msgr-meta"><span id="msgrHint">Enter — отправить · Shift+Enter — новая строка</span><span id="msgrCount">0/500</span></div><p class="msgr-status" id="msgrStatus" role="status" aria-live="polite" aria-atomic="true"></p></div>
+<form class="msgr-form" id="msgrForm"><button class="icon-action mini chat-clip" id="chatAttach" type="button" title="Прикрепить файл" aria-label="Прикрепить файл"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13.5 15 6.5a3 3 0 0 1 4.2 4.2L9.5 20.4a5 5 0 0 1-7-7L13 3"/></svg></button><input id="chatFiles" type="file" multiple hidden aria-label="Выбрать файлы"><button class="mini icon-action chat-mic" id="chatMic" type="button" title="Записать голосовое сообщение" aria-label="Записать голосовое сообщение"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button><label class="sr-only" for="msgrT">Сообщение</label><textarea id="msgrT" rows="1" maxlength="500" placeholder="Сообщение…" autocomplete="off" aria-describedby="msgrHint msgrStatus"></textarea><button class="icon-action btn" id="msgrSend" type="submit" aria-label="Отправить сообщение" style="margin:0" disabled><svg class="ui-icon" data-icon="send" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-send"></use></svg></button></form><div class="msgr-meta"><span id="msgrHint" class="sr-only">Enter — отправить · Shift+Enter — новая строка</span><span id="msgrCount" hidden>0/500</span></div><p class="msgr-status" id="msgrStatus" role="status" aria-live="polite" aria-atomic="true"></p></div>
 </div>
-<p class="note" id="note"></p>
+
 <dialog class="chat-dialog" id="chatNickDialog" aria-labelledby="chatNickTitle"><form id="chatNickForm"><h3 id="chatNickTitle">Твой никнейм</h3><label for="chatNick">Имя в переписке</label><input id="chatNick" maxlength="32" autocomplete="off" placeholder="Оставь пустым для обычного имени"><small>Ник увидят все друзья, персонаж останется прежним.</small><p id="chatNickStatus" role="status"></p><div class="chat-dialog-actions"><button class="mini" type="button" data-chat-close>Отмена</button><button class="btn" type="submit">Сохранить</button></div></form></dialog>
-<dialog class="chat-dialog" id="chatDeleteDialog" aria-labelledby="chatDeleteTitle"><h3 id="chatDeleteTitle">Действия с сообщением</h3><div id="chatReactionMenu" hidden><small>Поставить реакцию</small><div id="chatReactionChoices" class="chat-reaction-choices"></div></div><p id="chatDeletePrompt">Выбери, у кого оно исчезнет из переписки.</p><p id="chatDeleteStatus" role="status"></p><div class="chat-delete-actions"><button class="mini" id="chatDeleteSelf" type="button">Только у меня</button><button class="mini chat-danger" id="chatDeleteAll" type="button">У всех участников</button><button class="mini" type="button" data-chat-close>Отмена</button></div></dialog>
+<dialog class="chat-dialog" id="chatDeleteDialog" aria-labelledby="chatDeleteTitle"><h3 id="chatDeleteTitle">Действия с сообщением</h3><div id="chatReactionMenu" hidden><small>Поставить реакцию</small><div id="chatReactionChoices" class="chat-reaction-choices"></div></div><p id="chatDeletePrompt">Удалить сообщение?</p><p id="chatDeleteStatus" role="status"></p><div class="chat-delete-actions"><button class="mini" id="chatDeleteSelf" type="button">Только у меня</button><button class="mini chat-danger" id="chatDeleteAll" type="button">У всех участников</button><button class="mini" type="button" data-chat-close>Отмена</button></div></dialog>
 <dialog class="chat-dialog chat-media-dialog" id="chatMediaDialog" aria-labelledby="chatMediaTitle"><h3 id="chatMediaTitle">Вложение</h3><div id="chatMediaContent" role="status"></div><button class="mini" type="button" data-chat-close>Закрыть</button></dialog></section>
 <div id="lb" role="dialog" aria-modal="true" aria-label="Просмотр фото"><button class="mini icon-action" id="lbClose" type="button" aria-label="Закрыть фото"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg></button><img alt=""><div id="albumBar"><button type="button" aria-label="Предыдущее фото">←</button><span aria-live="polite"></span><button type="button" aria-label="Следующее фото">→</button></div></div>
 <div id="gate"><div class="postcard" aria-hidden="true"><strong>dear friends</strong><span>Дом друзей</span></div><div class="gate-card" data-lenis-prevent><span class="logo">◐ dear friends</span><h2 id="gateTitle">Открываем дом…</h2>
 <button class="mini" id="resumeLogin" type="button" hidden>Повторить подключение</button>
 <form id="gtForm" hidden>
-<p>Введи почту из списка жильцов. Пришлём одноразовый код для входа.</p>
+<p>Почта участника клуба</p>
 <span class="ui-field"><svg class="ui-icon" data-icon="mail" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-mail"></use></svg><input id="gtE" type="email" placeholder="твоя@почта" aria-label="Почта участника клуба" required></span><button class="btn icon-action"><svg class="ui-icon" data-icon="mail" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-mail"></use></svg><span>Прислать код</span></button>
 </form>
 <form id="otpForm" hidden>
@@ -900,7 +900,7 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 </form>
 <p class="note" id="gtMsg" role="status"></p>
 </div></div>
-<div class="pick" id="pickDm"><form onsubmit="return false"><b>Написать другу</b><p class="pick-hint">Сообщение сохранится в личном чате, даже если друг не в сети.</p><input id="pickDmSearch" type="search" placeholder="Найти друга…" aria-label="Поиск по друзьям" autocomplete="off"><div class="pick-list" id="pickDmList"></div><button class="icon-action mini" type="button" id="pickDmClose" style="align-self:flex-start"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg><span>закрыть</span></button></form></div>
+<div class="pick" id="pickDm"><form onsubmit="return false"><b>Написать другу</b><input id="pickDmSearch" type="search" placeholder="Найти друга…" aria-label="Поиск по друзьям" autocomplete="off"><div class="pick-list" id="pickDmList"></div><button class="icon-action mini" type="button" id="pickDmClose" style="align-self:flex-start"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg><span>закрыть</span></button></form></div>
 <div class="pick" id="pickGrp"><form id="pickGrpF"><b>Новая группа</b><input id="grpT" placeholder="Название группы" aria-label="Название группы" maxlength="80" required><div class="pick-list" id="pickGrpList"></div><p class="note" id="pickGrpStatus" role="status"></p><button class="btn icon-action" type="submit" style="margin:4px 0 0"><svg class="ui-icon" data-icon="users" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-users"></use></svg><span>Создать группу</span></button><button class="icon-action mini" type="button" id="pickGrpClose"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg><span>закрыть</span></button></form></div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" crossorigin="anonymous" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena"></script>
@@ -1136,7 +1136,7 @@ function updateComposer(){
   $('#msgrSend').innerHTML=uiIcon(busy?'pending':'send');
   $('#msgrForm').setAttribute('aria-busy',String(busy));
   $('#chatAttach').disabled=!msgr.active||!SB||busy||msgr.loading||recording;window.chatVoice?.sync();renderPending();
-  $('#msgrCount').textContent=input.value.length+'/500';
+  $('#msgrCount').textContent=input.value.length+'/500';$('#msgrCount').hidden=input.value.length<450;
   input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px';
 }
 // Keep the newest message visible when the keyboard or composer resizes the log.
@@ -1304,7 +1304,7 @@ function showConversationList({focus=false}={}){
   $('#msgrT').value='';$('#chatSearch').value='';$('#chatSearchRow').hidden=true;
   $('#msgr').classList.add('list-mode');$('#convTitle').textContent='Выбери чат';
   $('#chatPeerAvatar').replaceChildren();$('#chatPeerStatus').textContent='';
-  $('#msgrMsgs').innerHTML='<div class="chat-list-placeholder">'+uiIcon('chat')+'<b>Выбери переписку</b><small>Или нажми «Написать другу»</small></div>';
+  $('#msgrMsgs').innerHTML='<div class="chat-list-placeholder">'+uiIcon('chat')+'<b>Выбери переписку</b></div>';
   $('#msgrMsgs').setAttribute('aria-busy','false');uiStatus('#msgrStatus');renderConvList();updateComposer();
   if(focus){const target=[...$('#convList').querySelectorAll('[data-cid]')].find(el=>el.dataset.cid===previous)||$('#convList .mv');target?.focus({preventScroll:true})}
 }
@@ -1658,7 +1658,7 @@ function initLibrary(){
   $('#libSearch').value='';lib.kind='movie';$('#libShelf').value='all';$('#libSort').value='rating';
   ['#libMsg','#libAddMsg','#libDetailMsg'].forEach(s=>libMessage(s));$('#libRetry').hidden=true;
   libSetBusy(false);$('#libAdd').disabled=!!SB;
-  $('#libMode').textContent=SB?'Общая библиотека клуба · оценки только от своих':'Демо-полка · примеры и оценки вымышленных друзей. Твои изменения живут в этой вкладке до перезагрузки.';
+  $('#libMode').hidden=!!SB;$('#libMode').textContent=SB?'':'Демо-полка · изменения только в этой вкладке.';
   if(!SB){seedLibrary();renderLibrary()}else{renderLibrary();loadLibrary()}
   libAddFields();
 }
@@ -1804,9 +1804,9 @@ function renderHomeMonth(){
     const meta=LIB_KIND[kind],item=lib.loaded?homeMonthSelection(kind,calendar.month):null;
     const score=item?libScore(item.id,true):null;
     const empty=!lib.loaded?(failed?'Полка не загрузилась':'Загружаем полку…'):'Ждём оценок друзей';
-    return `<button class="home-pick home-month-pick${item?'':' home-month-empty'}" type="button" data-home-library-kind="${kind}"${item?` data-home-item="${esc(item.id)}"`:''}><span class="home-month-kind">${uiIcon(meta.icon)}<small>${meta.label} месяца</small></span><b>${esc(item?item.title:empty)}</b><span class="home-month-creator">${esc(item?item.creator||'Находка друга':!lib.loaded?'Открой библиотеку для подробностей.':'Рекомендация появится после оценок от 4.')}</span><span class="home-month-rating">${item?`${uiIcon('star')} ${libNumber(score.avg)} · оценок друзей: ${score.count}`:uiIcon('open')+' Открыть полку'}</span></button>`;
+    return `<button class="home-pick home-month-pick${item?'':' home-month-empty'}" type="button" data-home-library-kind="${kind}"${item?` data-home-item="${esc(item.id)}"`:''}><span class="home-month-kind">${uiIcon(meta.icon)}<small>${meta.label} месяца</small></span><b>${esc(item?item.title:empty)}</b><span class="home-month-creator">${esc(item?item.creator||'Находка друга':!lib.loaded?'':'Рейтинг от 4')}</span><span class="home-month-rating">${item?`${uiIcon('star')} ${libNumber(score.avg)} · оценок друзей: ${score.count}`:uiIcon('open')+' Открыть полку'}</span></button>`;
   }).join('');
-  const note=$('#homeMonthNote');if(note)note.textContent=!lib.loaded?(failed?'Не удалось загрузить библиотеку. Можно повторить в разделе.':'Загружаем оценки друзей…'):`${SB?'По оценкам друзей от 4':'Демо · оценки вымышленных друзей'}${failed?' · последняя загруженная полка':''}`;
+  const note=$('#homeMonthNote');if(note){note.hidden=lib.loaded&&!failed&&!!SB;note.textContent=failed?'Не удалось обновить библиотеку.':!lib.loaded?'Загрузка…':'Демо';}
 }
 document.addEventListener('click',event=>{
   const button=event.target.closest('[data-home-section],[data-home-library-kind]');if(!button)return;
@@ -2355,21 +2355,31 @@ if(matchMedia('(hover:hover)').matches){
 new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains('ev')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)n.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)',delay:[...n.parentNode.children].indexOf(n)*80,fill:'backwards'})}))).observe($('#evList'),{childList:true});
 (()=>{const w=document.querySelector('.scene-wrap');if(w)w.scrollLeft=(w.scrollWidth-w.clientWidth)/2})();
 </script>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+ <defs><filter id="courtyardInk" color-interpolation-filters="sRGB">
+  <feColorMatrix type="matrix" values=".87 .08 .05 0 0 .04 .9 .06 0 0 .05 .04 .91 0 0 0 0 0 1 0"/>
+  <feComponentTransfer>
+   <feFuncR type="discrete" tableValues=".15 .19 .23 .27 .32 .39 .46 .52 .59 .67 .73 .79 .85 .91 .97 1"/>
+   <feFuncG type="discrete" tableValues=".14 .17 .21 .25 .31 .36 .42 .48 .54 .60 .66 .72 .78 .84 .89 .95"/>
+   <feFuncB type="discrete" tableValues=".24 .27 .30 .34 .38 .41 .45 .49 .54 .59 .64 .68 .73 .77 .82 .89"/>
+  </feComponentTransfer>
+ </filter></defs>
+</svg>
 <script src="evening.js?v=1"></script>
 <script src="chat-portraits.js?v=era11"></script>
 <script src="chat-voice.js?v=3"></script>
 <script src="chat-audio.js?v=2"></script>
 <script src="chat-upload.js?v=1"></script>
 <script src="courtyard-audio.js?v=1"></script>
-<script src="house.js?v=evening1"></script>
+<script src="house.js?v=dusk2"></script>
 <script src="club-nav.js?v=retro-ux1"></script>
-<script src="wishes.js?v=house2"></script>
+<script src="wishes.js?v=house3"></script>
 <script src="signals.js?v=retro-ux1"></script>
-<script src="living.js?v=presence18"></script>
+<script src="living.js?v=dusk2"></script>
 <script src="chat-tools.js?v=1"></script><script src="club-plans.js?v=2"></script>
 <script src="activity.js?v=1"></script>
 <script src="assets/vendor/house-fx.js" defer></script>
-<script src="twilight.js?v=1"></script>
-<script src="walk.js?v=2"></script>
+<script src="twilight.js?v=2"></script>
+<script src="walk.js?v=3"></script>
 <script>boot()</script></body>
 </html>

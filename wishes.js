@@ -26,7 +26,7 @@
         <button type="button" class="mini" data-wish-action="undo" hidden>Вернуть</button>
       </div>
       <div class="wish-paper">
-        <div id="wishEmpty">${icon}<strong>Пока нет желаний</strong><span>Запиши первую идею для подарка.</span></div>
+        <div id="wishEmpty">${icon}<strong>Пока нет желаний</strong></div>
         <ul id="wishList" aria-label="Желания"></ul>
       </div>
       <p id="wishStorage"></p>
@@ -270,7 +270,7 @@ window.clubWishes=(()=>{
    const result=await SB.from('club_wishes').select('*').order('created_at',{ascending:false});
    if(ticket!==seq)return;
    if(result.error){status.textContent='Не удалось обновить список. Повтори попытку.';return}
-   items=result.data||[];status.textContent='Списки видны участникам клуба.';render();
+   items=result.data||[];status.textContent='';render();
  }
  async function save(change){
    if(busy||select.value!==myEmail)return;

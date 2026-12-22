@@ -88,6 +88,9 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
    const section=(await link.getAttribute('href')).slice(1);
    await link.click();
    assert.equal(await page.evaluate(()=>appNavigation.active),section);
+   assert.equal(await page.locator('#sectionWindowTitle').isVisible(),true);
+   assert.equal(await page.locator('.districtCard').count(),0);
+   if(section==='fund'||section==='receipts')assert.equal(await page.locator('#'+section+' [data-club-finance-action="refresh"]').isVisible(),true);
    await page.click('#sectionWindowClose');
   }
  }
@@ -133,6 +136,10 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
   return {top:el('sectionWindow').getBoundingClientRect().top,bottom:el('msgrForm').getBoundingClientRect().bottom,
    gap:log.scrollHeight-log.scrollTop-log.clientHeight,scroll:log.scrollTop,height:log.clientHeight};
  },{height,offsetTop,event});
+ await page.fill('#msgrT','а'.repeat(470));
+ assert.equal(await page.locator('#msgrCount').isVisible(),true);
+ assert.equal(await page.locator('#msgrCount').textContent(),'470/500');
+ await page.fill('#msgrT','');assert.equal(await page.locator('#msgrCount').isVisible(),false);
  await page.focus('#msgrT');
  const raised=await viewport(408,176);
  console.log('chat keyboard',raised);

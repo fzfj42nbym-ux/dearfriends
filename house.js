@@ -76,10 +76,35 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    <g class="worldBird" transform="translate(69 12)"><path fill="#33384c" d="M12 10h9v3h-9zM8 11h4v2H8zM21 11h4v1h-4z"/><path class="bird-wing" fill="#353849" d="M16 10h-4V8H9V5H6V2h4v3h3v3h6V6h3V3h4v3h-3v4h-4v2h-3z"/></g>
  </svg>`;
  const find=s=>host.querySelector(s),tower=find('.tower'),well=find('.well'),who=find('#who');
+ // The ground, sky and building share both native scrolling and the tour camera.
+ const plot=document.createElement('div');plot.className='courtyardScene';
+ well.append(plot);plot.append(...host.querySelectorAll('.yardSide'),tower);
  const px=v=>v*100/676+'%';
  const sources=new Map();
  // Dedicated room illustrations replace only the requested households.
  const roomOverrides=new Map([[1,'room-vitya-v9.webp'],[2,'room-vlad-alice-v9.webp'],[4,'room-misha-diana-v10.webp'],[7,'room-lena-v9.webp'],[16,'room-tubas-v9.webp']]);
+ // Sample the painted scenery on the same virtual grid as the animated joints.
+ // Quantize once during setup, before splitting the cast into moving layers.
+ function duskRoom(canvas){
+   const w=Math.min(540,canvas.width),h=Math.round(w*canvas.height/canvas.width);
+   const pixels=document.createElement('canvas');pixels.width=w;pixels.height=h;
+   const c=pixels.getContext('2d',{willReadFrequently:true});
+   c.imageSmoothingQuality='high';c.drawImage(canvas,0,0,w,h);
+   let frame;
+   try{frame=c.getImageData(0,0,w,h)}catch{return} // opaque local-file origins
+   const data=frame.data;
+   for(let j=0;j<data.length;j+=4){
+     const r=data[j],g=data[j+1],b=data[j+2],l=.26*r+.61*g+.13*b;
+     const shade=Math.max(0,1-l/190),sun=Math.max(0,l-145)/110;
+     // Violet ambient in the shadows, peach rim light and golden lamp highlights.
+     data[j]=Math.round((r*.81+l*.16+34*shade+11*sun)/9)*9;
+     data[j+1]=Math.round((g*.86+l*.1+28*shade+3*sun)/8)*8;
+     data[j+2]=Math.round((b*.74+l*.14+61*shade+9)/9)*9;
+   }
+   c.putImageData(frame,0,0);
+   const ctx=canvas.getContext('2d');
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(pixels,0,0,canvas.width,canvas.height);ctx.restore();
+ }
  function roomArt(canvas,k){
    const slot=[0,1,3,4,5,2,6,7,8,9,10,11,12,13,14,15,16,17][k];
    const tile=slot%3,sheet=Math.floor(slot/3);
@@ -103,6 +128,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
      ctx.imageSmoothingQuality='high';
      ctx.drawImage(img,0,t,w,bottom-t,0,0,width,canvas.height);
      window.evening?.dress(n,canvas);
+     duskRoom(canvas);
      canvas.dataset.painted='yes';
    }
    if(canvas.closest('.flat')&&!canvas.dataset.watched){canvas.dataset.watched='1';new ResizeObserver(()=>requestAnimationFrame(()=>{if(img.naturalWidth&&canvas.offsetWidth)draw()})).observe(canvas.parentElement)}
@@ -114,7 +140,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    const n=(8-r)*2+1+side,y=66+r*60;
    const label='Кв. '+n+' · '+(residents.map(i=>names[i]).join(' и ')||'Свободна');
    const art='<canvas width="156" height="68" aria-hidden="true"></canvas>';
-   const figures=residents.map(i=>'<span class="resident" data-person="'+i+'" style="'+characterStyle(i)+'" title="'+names[i]+' · '+occupations[i]+'"></span>').join('');
+   const figures=residents.map(i=>'<span class="resident" data-person="'+i+'" style="'+characterStyle(i)+'" title="'+names[i]+'"></span>').join('');
    return '<button class="flat" data-apt="'+n+'" aria-label="'+label+'" title="'+label+'" style="left:'+px(side?421:127)+';top:'+px(y+2)+'">'+art+figures+'</button>'+
      '<button class="frontDoor" data-door="'+n+'" aria-label="Дверь. '+label+'" title="'+label+'" style="left:'+px(side?392:265)+';top:'+px(y+11)+'"></button>'
  }
@@ -139,7 +165,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
      f.context.drawImage(on?f.alt:f.base,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);
    }
  };
- const district=prepareDistrict(find('.buildingBody'));
+ const district=prepareDistrict(plot);
  let floor=0, selected=null;
  function aim(){
    const size=tower.offsetWidth;
@@ -277,7 +303,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
  const wire=document.createElement('canvas');
  wire.width=240;wire.height=52;wire.className='skyWire';
  wire.setAttribute('aria-hidden','true');
- find('.buildingBody').append(wire);
+ plot.append(wire);
  const pen=wire.getContext('2d');
  function cables(x){return 21+Math.round(17*Math.sin(x*Math.PI/252)-x*.018)}
  for(let x=0;x<240;x++){
@@ -317,7 +343,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    const a=find('[data-apt="'+number+'"]'),person=ev.target.closest('[data-person]');
    zoom(Math.ceil(number/2),number);
    a.classList.add('chosen');
-   who.textContent=person?names[person.dataset.person]+' · '+occupations[person.dataset.person]:a.getAttribute('aria-label')
+   who.textContent=person?names[person.dataset.person]:a.getAttribute('aria-label')
  });
  // Architectural layers share a 676 x 676 pixel grid. The nine floors each
 // occupy 60 rows, starting at y=66. Keep the two apartment openings per
@@ -418,7 +444,7 @@ function startAmbientWorld(host,motion,district){
 
 function paintBuilding(canvas, closed, forceLight=false, windows=null) {
  const ctx=canvas.getContext('2d');
- const ink='#282839', shadow='#464159', rim='#cec0ac', glass='#4c5875';
+ const ink='#302d4c', shadow='#494461', rim='#ba99a0', glass='#51587d';
  let seed=93157;
  function roll(n){seed=(1664525*seed+1013904223)>>>0;return Math.floor(seed/4294967296*n)}
  function pick(items){return items[roll(items.length)]}
@@ -441,7 +467,7 @@ function paintBuilding(canvas, closed, forceLight=false, windows=null) {
  }
  function windowUnit(x,y,w,h,lit,panes=3,homes=[]){
    // Slight differences in blinds and curtains help identify individual homes.
-   const body=pick(['#cebea7','#998f88','#bbb4b3','#9e989b']);
+   const body=pick(['#ad96a0','#827992','#a799b0','#958797']);
    const sourceLit=lit, palette=roll(3);
    lit=forceLight;
    const colors=lit?[['#b46548','#ffc27b','#ffdd98'],['#b97552','#ffda96','#fff2c6'],['#8e624e','#dda56f','#ffc081']][palette]:[['#384061','#53617e','#8d8ca0'],['#383c51','#5c5b6b','#827481'],['#323852','#475678','#797992']][palette];
@@ -449,7 +475,7 @@ function paintBuilding(canvas, closed, forceLight=false, windows=null) {
      const m=ctx.getTransform(),left=m.a<0?m.e-x-w:m.e+x;
      windows.push({x:left,y,w,h,homes,on:false});
    }
-   box(x-2,y-2,w+4,h+5,'#c7bac0');box(x-2,y-2,w+4,h+4,shadow);box(x-1,y-1,w+2,h+2,ink);
+   box(x-2,y-2,w+4,h+5,'#ae96ab');box(x-2,y-2,w+4,h+4,shadow);box(x-1,y-1,w+2,h+2,ink);
    box(x,y,w,h,body);box(x+2,y+2,w-4,h-4,colors[0]);
    const inset=roll(6)+1, curtain=sourceLit?roll(2):inset%2;
    box(x+2,y+2+inset,w-4,h-4-inset,colors[1]);
@@ -500,7 +526,7 @@ function paintBuilding(canvas, closed, forceLight=false, windows=null) {
      windowUnit(x+1,y+4,55,31,n%3===1,4,[home]);
      for(let p=0;p<4;p++)box(x+1+14*p,y+11,13,1,'#827c7d');
    }
-   box(x-2,y+34,61,23,c);box(x-2,y+33,61,2,'#d0c4bd');
+   box(x-2,y+34,61,23,c);box(x-2,y+33,61,2,'#b79caa');
    if(n%3===2){
      for(let p=1;p<57;p+=3)box(x+p,y+36,1,19,'#26273846')
    }else{
@@ -527,7 +553,7 @@ function paintBuilding(canvas, closed, forceLight=false, windows=null) {
    const bay=x+62;
    const variants=['window','glazed','open','window','open','glazed','window','window','open','glazed','window','open','glazed','open','window','glazed','open','window'];
    const kind=variants[(n-1)%variants.length];
-   panel(bay,y,60,60,pick(['#9b9091','#a69b96','#9a9799','#96909a']));
+   panel(bay,y,60,60,pick(['#867998','#968196','#857994','#807593']));
    if(kind==='window'){
      const w=29+(n%3)*7,h=29+(n%2)*5;
      windowUnit(bay+Math.round((60-w)/2)+(n%3-1)*3,y+10+(n%3)*2,w,h,[3,6,8,11,15,18].includes(n),n%3+2,[n]);
@@ -635,32 +661,40 @@ function paintBuilding(canvas, closed, forceLight=false, windows=null) {
    }
    if(f===1||f===6){box(74,49,10,5,'#806452');for(let k=0;k<8;k++)box(73+roll(13),41+roll(8),3,3,pick(['#657354','#87936a','#a09b69']))}
 
+   // Reflected skylight under the slab, with an amber pool under each landing lamp.
+   const sky=ctx.createLinearGradient(0,0,0,57);
+   sky.addColorStop(0,'#262043df');sky.addColorStop(.38,'#4b476d85');sky.addColorStop(1,'#302b55a1');
+   box(0,0,164,58,sky);
+   const lampX=[0,78,82,21,145,78,20,147,78,19][f];
+   glow(lampX,14,f%3===0?38:29,f===5?'#ffac6444':'#ffb35a9c');
+   box(lampX-6,7,12,4,'#544156');box(lampX-5,8,10,2,'#eda36b');box(lampX-3,8,6,2,'#ffecad');
+   box(3,56,158,2,'#35314f');box(lampX-12,54,24,1,'#f8ae6c66');
    ctx.restore()
  }
  function steps(){
    // Two concrete flights and broad intermediate landings, with iron rails and visible depth.
    // A consistent switchback layout is architecturally credible without identical glowing strips.
    function flight(ax,ay,bx,by,back){
-     const fill=back?'#6a6a67':'#95938b',edge=back?'#aaa59a':'#c0b9a9',shade=back?'#4b4d51':'#666864';
+     const fill=back?'#595371':'#79718a',edge=back?'#83788e':'#c5a398',shade=back?'#37334b':'#4a445d';
      ctx.fillStyle=shade;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(bx,by+5);ctx.lineTo(ax,ay+7);ctx.closePath();ctx.fill();
      const n=7,sgn=bx>ax?1:-1;
      for(let k=0;k<n;k++){
        const xx=ax+(bx-ax)*k/n, yy=ay+(by-ay)*k/n;
        const w=Math.ceil(Math.abs(bx-ax)/n)+1;box(sgn===1?xx:xx-w,yy-3,w,5,fill);box(sgn===1?xx:xx-w,yy-3,w,1,edge);box(sgn===1?xx:xx-w,yy+1,w,1,shade);
-       if(k%2===0)box(xx,yy-13,1,13,back?'#495753':'#394744');
+       if(k%2===0)box(xx,yy-13,1,13,back?'#4b4358':'#37344f');
      }
-     box(bx,by-13,1,13,'#394744');line(ax,ay-14,bx,by-14,back?'#566560':'#465b51',2);
+     box(bx,by-13,1,13,'#394744');line(ax,ay-14,bx,by-14,back?'#544960':'#39324c',2);
    }
    for(let f=1;f<=8;f++){
      const y=66+(9-f)*60+55;
      // Rear run starts at lower landing, forward run passes back to upper landing.
-     box(332,y-3,13,6,'#77766d');box(332,y-3,13,1,'#bcb3a3');
+     box(332,y-3,13,6,'#69627a');box(332,y-3,13,1,'#bcb3a3');
      flight(342,y,382,y-30,true);
-     box(380,y-33,13,6,'#77776f');box(380,y-33,13,1,'#c0b5a2');
+     box(380,y-33,13,6,'#625974');box(380,y-33,13,1,'#c0b5a2');
      flight(382,y-30,342,y-60,false);
      box(331,y-63,17,6,'#929187');box(331,y-63,17,1,'#c9c1b0');
      // Straight landing rail with a deliberately simple vertical picket pattern.
-     box(381,y-46,11,2,'#40534d');for(let k=0;k<3;k++)box(382+k*4,y-44,1,12,'#43554e');
+     box(381,y-46,11,2,'#39334c');for(let k=0;k<3;k++)box(382+k*4,y-44,1,12,'#413951');
    }
  }
  function streetFacade(y,f){
@@ -751,7 +785,63 @@ function paintBuilding(canvas, closed, forceLight=false, windows=null) {
      box(x,y,60,4,'#34345027');box(x,y,60,1,'#332b4361')
    }
  }
- street()
+ street();
+ // Late sunlight catches the projecting edges and the west-facing balconies.
+ ctx.save();ctx.globalCompositeOperation='source-atop';
+ for(const [x,w] of [[63,64],[549,64]]){
+   const shade=ctx.createLinearGradient(0,55,0,610);
+   shade.addColorStop(0,'#5a508239');shade.addColorStop(.58,'#72537447');shade.addColorStop(1,'#2828468f');
+   box(x,54,w,555,shade);
+   for(let floor=0;floor<9;floor++){
+     const y=66+floor*60;
+     box(x,y,w,6,'#231d413a');box(x,y,w,2,'#211d4259');
+     box(x+3,y+57,w-6,1,'#f1aba863');
+     for(let i=0;i<34;i++){
+       const u=x+roll(59),v=y+roll(55);
+       box(u,v,1+roll(4),1+roll(3),pick(['#29234521','#f9b39817','#3427481f']));
+     }
+   }
+ }
+ box(65,57,2,547,'#ffb59888');box(67,63,2,543,'#ffd09835');
+ box(607,55,5,551,'#231b4359');
+ box(0,0,676,66,'#54497456');
+ box(65,53,545,1,'#f5ad95');
+ for(let i=0;i<9;i++){
+   const y=66+i*60;
+   box(125,y,427,2,'#2d2946');box(126,y+58,130,1,'#916f81');box(420,y+58,130,1,'#916f81');
+ }
+ ctx.restore();
+ // Looped aerial leads, rain pipes and irregular joints in the precast concrete.
+ for(const [a,b,y,fall] of [[104,247,35,10],[413,554,30,13],[104,247,37,12]]){
+   for(let i=a;i<=b;i++)box(i,y+fall*Math.sin(Math.PI*(i-a)/(b-a)),1,1,'#393450');
+ }
+ for(const x of [122,550]){
+   box(x,61,5,544,'#292645');box(x+1,61,3,544,'#695e7b');box(x+1,61,1,544,'#b795a4');
+   for(let y=69;y<601;y+=30){box(x-1,y,7,2,'#3b3552');box(x,y,4,1,'#977c90')}
+ }
+ glow(338,594,39,'#ffac593b');
+ // A row of worn paving stones connects the last riser to the street.
+ for(let y=642;y<662;y++){
+   const half=44+Math.floor((y-642)*.65);
+   box(337-half,y,2*half+2,1,y===661?'#302e46aa':'#554e60');
+   box(339-half,y,2*half-2,1,y%6?'#796d78':'#504c62');
+   if(y%6===1)box(338-half,y,2*half,1,'#9b8489');
+   for(let j=0;j<4;j++)box(338-half+roll(half*2),y,roll(3)+1,1,'#aba1a337');
+   box(338+(Math.floor(y/6)%2?10:-10),y,1,1,'#484055');
+ }
+ glow(338,634,31,'#ffb25d35');
+ // Broken paving, blade clusters and narrow shadows tie the step to the path.
+ for(let i=0;i<270;i++){
+   const x=roll(676);
+   if(x>284&&x<392)continue;
+   box(x,643+roll(8),roll(5)+1,1,pick(['#3a354eca','#5c5b518c','#92806f82']));
+ }
+ for(const x of [0,391]){
+   for(let i=0;i<130;i++){
+     const u=x+roll(282),h=1+roll(7);
+     line(u,643,u+roll(5)-2,643-h,pick(['#626b42','#444958','#8e8050','#303849']));
+   }
+ }
 }
 
  // Hand-drawn 16-pixel toolbar artwork. Dots are transparent.

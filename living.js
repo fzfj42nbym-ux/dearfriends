@@ -59,7 +59,7 @@ window.clubLife=(()=>{
    const litHomes=new Set();
    for(const flat of document.querySelectorAll('.flat')){
      const figures=[...flat.querySelectorAll('.resident[data-person]')];
-     for(const figure of figures){const i=Number(figure.dataset.person),m=byChar(tenants[i]);const can=!!m&&m.email.toLowerCase()!==myEmail;figure.classList.toggle('can-chat',can);figure.title=names[i]+' · '+occupations[i]+(can?' · Написать':'')}
+     for(const figure of figures){const i=Number(figure.dataset.person),m=byChar(tenants[i]);const can=!!m&&m.email.toLowerCase()!==myEmail;figure.classList.toggle('can-chat',can);figure.title=names[i]+(can?' · Написать':'')}
      const family=figures.map(n=>byChar(tenants[n.dataset.person])).filter(Boolean);
      const lit=family.some(hot);
      if(lit)litHomes.add(Number(flat.dataset.apt));

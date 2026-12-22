@@ -1,6 +1,7 @@
 // A guided camera over the real house. No duplicate conversations or presence writes.
 (() => {
  const home=document.getElementById('residence'),tower=home.querySelector('.tower'),well=home.querySelector('.well');
+ const plot=home.querySelector('.courtyardScene');
  const motionOff=matchMedia('(prefers-reduced-motion: reduce)');
  const route=[
   [0,'Обычный вечер в нашем доме','Июль 2006-го. На весь двор визжат тормоза. Саша опять не вписался в поворот.','19:07'],
@@ -45,8 +46,9 @@
  let performanceLayer;
  let index=0,flat=null,auto=false,delay,animation,pos,base,lastWheel=0,startTouch;
  function measure(){
-  tower.style.transform='none';
+  plot.style.transform='none';
   const w=well.getBoundingClientRect(),t=tower.getBoundingClientRect();
+  plot.style.transformOrigin=(t.left-w.left)+'px '+(t.top-w.top)+'px';
   base={x:w.left+w.width/2-t.left,y:w.top+w.height*.46-t.top,size:t.width,
     width:Math.min(w.width*.86,w.height*1.14,860)};
  }
@@ -56,7 +58,7 @@
   return {cx:(apt%2?191:485)*base.size/676,cy:(95.5+(9-Math.ceil(apt/2))*60)*base.size/676,scale:base.width*676/(128*base.size)};
  }
  function place(){
-  tower.style.transform='translate3d('+(base.x-pos.cx*pos.scale)+'px,'+(base.y-pos.cy*pos.scale)+'px,0) scale('+pos.scale+')';
+  plot.style.transform='translate3d('+(base.x-pos.cx*pos.scale)+'px,'+(base.y-pos.cy*pos.scale)+'px,0) scale('+pos.scale+')';
  }
  function still(){return motionOff.matches||!window.HouseFX}
  function move(){
@@ -113,7 +115,7 @@
  };
  dialog.querySelector('.walkTop button').onclick=()=>dialog.close();
  dialog.onclose=()=>{
-  clearTimeout(delay);animation?.pause();leaveFlat();home.classList.remove('touring');tower.style.removeProperty('transform');
+  clearTimeout(delay);animation?.pause();leaveFlat();home.classList.remove('touring');plot.style.removeProperty('transform');plot.style.removeProperty('transform-origin');
   start.focus({preventScroll:true});
  };
  prev.onclick=()=>manual(index-1);next.onclick=()=>manual(index+1);

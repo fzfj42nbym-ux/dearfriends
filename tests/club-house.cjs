@@ -12,6 +12,8 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
   return r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aOZkAAAAASUVORK5CYII=','base64')})
  });
  await page.addInitScript(()=>{
+  // club.test is a route fixture without a real worker origin. Push has its own integration suite.
+  Object.defineProperty(navigator,'serviceWorker',{value:{register:async()=>({}),ready:Promise.resolve({}),addEventListener(){}}});
   const a={email:'a@example.invalid',name:'Миша',char:'misha'},b={email:'b@example.invalid',name:'Диана',char:'diana'};
   const c={email:'c@example.invalid',name:'Офлайн друг',char:null},demo={email:'demo@example.invalid',name:'Creator'},primer={email:'primer@example.com',name:'Пример'};
   const data=window.tables={members:[a,b,c,demo,primer],message_hides:[],club_lights:[{owner:b.email,touched:new Date().toISOString()}],club_wishes:[{id:'b',owner:b.email,body:'Книга'}],fund:[{amount:'200.10',by:a.email}],receipts:[{amount:'10.01',from_fund:true,by:b.email},{amount:'50.00',by:a.email}],chat:[],messages:[],conversation_members:[],conversations:[]};
@@ -179,9 +181,9 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  assert.equal(await page.locator('#homeVisit .dmResident').count(),1);
  await click('#homeVisit .dmResident');await page.waitForTimeout(200);
  assert.equal(await page.evaluate(()=>msgr.active),'abc');await close();
- await click('[href="#wishlists"]');await page.fill('.wish-book:first-child input','Кассета');await click('.wish-book:first-child form button');
+ await click('[href="#wishlists"]');await page.fill('#wishlists>.wish-book input','Кассета');await click('#wishlists>.wish-book form button');
  await page.waitForSelector('.sharedList li');
- await page.selectOption('.wish-book:first-child select','b@example.invalid');
+ await page.selectOption('#wishlists>.wish-book select','b@example.invalid');
  assert.equal(await page.locator('.sharedList button').count(),0);
  await close();
  assert.equal(await page.locator('#stkBtn,#stkPanel').count(),0);
@@ -241,6 +243,7 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  assert.equal(await page.evaluate(()=>appNavigation.active),'library');
  await close();await page.setViewportSize({width:390,height:844});page.setDefaultTimeout(6500);
  await require('./activity.cjs')(page);
+ await require('./twilight.cjs')(page);
  assert.deepEqual(errors,[]);console.log('PASS auth, fund, messages, wishes, recommendations');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.stack.slice(0,800));process.exit(1)})

@@ -731,7 +731,7 @@ html.fx .hero h1 .grad{background:none;animation:none}
 html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),var(--c));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 6s linear infinite}
 </style>
 <link rel="stylesheet" href="house.css?v=13"><link rel="stylesheet" href="polish.css?v=15"><link rel="stylesheet" href="retro-ux.css?v=15"><link rel="stylesheet" href="chat-v6.css?v=5">
-<link rel="stylesheet" href="chat-tools.css?v=1"><link rel="stylesheet" href="club-plans.css?v=1"><link rel="stylesheet" href="club-polish.css?v=1"><link rel="stylesheet" href="activity.css?v=1">
+<link rel="stylesheet" href="chat-tools.css?v=1"><link rel="stylesheet" href="club-plans.css?v=1"><link rel="stylesheet" href="club-polish.css?v=1"><link rel="stylesheet" href="activity.css?v=1"><link rel="stylesheet" href="twilight.css?v=1">
 <meta name="referrer" content="no-referrer">
 </head>
 <body>
@@ -1850,7 +1850,7 @@ const clubFinance=(()=>{
     const expenses=state.receipts.filter(r=>r.from_fund);
     const spent=expenses.reduce((sum,r)=>sum+(centsOf(r.amount)??0),0);
     const total=-spent+state.fund.reduce((sum,row)=>sum+(centsOf(row.amount)??0),0);
-    $('#fundTotal').textContent=money(total);$('#fundTotal').dataset.cents=String(total);
+    $('#fundTotal').textContent=money(total);$('#fundTotal').dataset.cents=String(total);window.houseUI?.fund(spent,total);
     $('#expenses').innerHTML='<b>Расходы · '+esc(money(spent))+'</b>'+expenses.map(r=>'<p>−'+esc(money(centsOf(r.amount)))+' · '+esc(r.note||'Покупка')+' · '+esc(person(r.by))+' · '+esc(stamp(r.ts))+'</p>').join('');
     $('#spend').onclick=()=>{$('#payment').value='fund';openSection('receipts');$('#rcSum').focus()};
     $('#fundCount').textContent=String(state.fund.length);$('#fundPeople').textContent=String(new Set(state.fund.map(r=>normalize(r.by))).size);
@@ -1906,7 +1906,7 @@ const clubFinance=(()=>{
     const [fund,receipts,members]=results;state.members=members.status==='fulfilled'?members.value.filter(m=>m.char):null;
     if(fund.status==='fulfilled'){state.fund=(fund.value||[]).sort((a,b)=>Number(b.ts)-Number(a.ts));uiStatus('#fdStatus')}
     else uiStatus('#fdStatus','Не удалось загрузить фонд. Нажми «Обновить».',true);
-    if(receipts.status==='rejected'){$('#fundTotal').textContent='—';$('#expenses').textContent='Не удалось проверить расходы';uiStatus('#rcStatus','Не удалось загрузить чеки. Нажми «Обновить».',true);return {fund:fund.status==='fulfilled',receipts:false,members:members.status==='fulfilled',photos:false}}
+    if(receipts.status==='rejected'){$('#fundTotal').textContent='—';window.houseUI?.fund();$('#expenses').textContent='Не удалось проверить расходы';uiStatus('#rcStatus','Не удалось загрузить чеки. Нажми «Обновить».',true);return {fund:fund.status==='fulfilled',receipts:false,members:members.status==='fulfilled',photos:false}}
     let photoFailure=false;
     const signed=await Promise.all((receipts.value||[]).map(async row=>{
       if(!row.path)return {...row,url:''};
@@ -1919,7 +1919,7 @@ const clubFinance=(()=>{
       }catch(error){if(clubCurrent(ctx)&&seq===state.seq)photoFailure=true;return {...row,url:''}}
     }));
     if(!clubCurrent(ctx)||seq!==state.seq)return;
-    state.receipts=signed.filter(Boolean).sort((a,b)=>Number(b.ts)-Number(a.ts));if(fund.status==='fulfilled')renderFund(ctx);else $('#fundTotal').textContent='—';renderReceipts(ctx);
+    state.receipts=signed.filter(Boolean).sort((a,b)=>Number(b.ts)-Number(a.ts));if(fund.status==='fulfilled')renderFund(ctx);else {$('#fundTotal').textContent='—';window.houseUI?.fund()}renderReceipts(ctx);
     if(members.status==='rejected')uiStatus('#rcStatus','Чеки загружены, но список участников недоступен. Балансы пока не рассчитаны.',true);
     else if(photoFailure)uiStatus('#rcStatus','Чеки загружены. Некоторые фото временно недоступны.',true);
     else uiStatus('#rcStatus');
@@ -2360,12 +2360,15 @@ new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.classList&&n.
 <script src="chat-audio.js?v=2"></script>
 <script src="chat-upload.js?v=1"></script>
 <script src="courtyard-audio.js?v=1"></script>
-<script src="house.js?v=decworld16"></script>
+<script src="house.js?v=twilight1"></script>
 <script src="club-nav.js?v=retro-ux1"></script>
 <script src="wishes.js?v=house2"></script>
 <script src="signals.js?v=retro-ux1"></script>
 <script src="living.js?v=presence18"></script>
 <script src="chat-tools.js?v=1"></script><script src="club-plans.js?v=2"></script>
 <script src="activity.js?v=1"></script>
+<script src="assets/vendor/house-fx.js" defer></script>
+<script src="twilight.js?v=1"></script>
+<script src="walk.js?v=1"></script>
 <script>boot()</script></body>
 </html>

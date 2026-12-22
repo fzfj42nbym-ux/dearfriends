@@ -94,7 +94,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
      const [a,b]=[[535,990],[532,988],[510,977],[535,990],[515,969],[534,990]][sheet];
      const t=own?0:[0,a+3,b+3][tile],bottom=own?h:[a-3,b-3,h][tile];
      const inHouse=canvas.closest('.flat');
-     const width=inHouse?Math.min(w,Math.ceil(inHouse.getBoundingClientRect().width*devicePixelRatio*1.35)||320):w;
+     const width=inHouse&&!canvas.dataset.tour?Math.min(w,Math.ceil(inHouse.offsetWidth*devicePixelRatio*1.35)||320):w;
      if(canvas.dataset.painted&&canvas.width===width)return;
      canvas.width=width;canvas.height=Math.round((bottom-t)*width/w);
      const ctx=canvas.getContext('2d');
@@ -102,7 +102,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
      ctx.drawImage(img,0,t,w,bottom-t,0,0,width,canvas.height);
      canvas.dataset.painted='yes';
    }
-   if(canvas.closest('.flat'))new ResizeObserver(()=>requestAnimationFrame(()=>{if(img.naturalWidth&&canvas.offsetWidth)draw()})).observe(canvas.parentElement);
+   if(canvas.closest('.flat')&&!canvas.dataset.watched){canvas.dataset.watched='1';new ResizeObserver(()=>requestAnimationFrame(()=>{if(img.naturalWidth&&canvas.offsetWidth)draw()})).observe(canvas.parentElement)}
    if(img.naturalWidth)draw();else img.addEventListener('load',draw,{once:true})
  }
  function apartment(residents,r,side){
@@ -114,7 +114,14 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
      '<button class="frontDoor" data-door="'+n+'" aria-label="Дверь. '+label+'" title="'+label+'" style="left:'+px(side?392:265)+';top:'+px(y+11)+'"></button>'
  }
  find('.apartments').innerHTML=rooms.map((pair,r)=>pair.map((people,l)=>apartment(people,r,l)).join('')).join('');
- host.querySelectorAll('.flat canvas').forEach(roomArt);
+ const roomCanvases=Array.from(host.querySelectorAll('.flat canvas'));
+ roomCanvases.forEach(roomArt);
+ window.paintTourRoom=(flat,full)=>{
+   const canvas=flat.querySelector('canvas'),k=roomCanvases.indexOf(canvas);
+   if(k<0)return;
+   if(full)canvas.dataset.tour='true';else delete canvas.dataset.tour;
+   roomArt(canvas,k);
+ };
  const facadeWindows=[prepareFacade(find('.shell'),false),prepareFacade(find('.elevation'),true)];
  // Presence is semantic state, not an ambient effect. Keep it even when
  // motion is disabled or the user is visiting another room.
@@ -769,6 +776,90 @@ function clubIcon(name) {
     '................'
   ];
   const art = {
+    birthdays: [
+      ".....o....o.....",
+      "....oYo..oYo....",
+      ".....#....#.....",
+      "....#b#..#b#....",
+      "....#b#..#b#....",
+      "..############..",
+      ".#wwwwwrwwwwww#.",
+      ".#wiwiwwwiwwwi#.",
+      ".#kiKikwkikwiK#.",
+      ".#kkKkkKkkkKkk#.",
+      ".#ppprpprpprpr#.",
+      ".#wwwwwwwwwwwi#.",
+      ".#KKKKKKKKKKKK#.",
+      "#iiiiiiiiiiiiis#",
+      ".##############."
+    ],
+    challenges: [
+      "...##########...",
+      "..#wyyyyyyyyY#..",
+      "##owYYyyyyYYoO##",
+      "#y#yYYoYYoYYo#Y#",
+      "#Y#yYYooooYYo#o#",
+      ".#oyYYoooYYYoO#.",
+      "..##yYYoYYYo##..",
+      "....#yYYYYo#....",
+      ".....##oo##.....",
+      "......#Yo#......",
+      ".....#yYYo#.....",
+      "....########....",
+      "...#SOyyyyOS#...",
+      "...#SSooooSS#...",
+      "..############.."
+    ],
+    wishlists: [
+      "...###....###...",
+      "..#yYY#..#yYY#..",
+      "..#Yooy##yooY#..",
+      "...##yYYYYy##...",
+      ".##############.",
+      "#pprrryYYyrrrrR#",
+      "#rrrrryYYyrrrRR#",
+      ".##############.",
+      ".#pppryYYyrrrR#.",
+      ".#prrryYYyrrrR#.",
+      ".#prrryYYyrrrR#.",
+      ".#prrryYYyrrrR#.",
+      ".#RRRRyYYyRRRm#.",
+      ".##############."
+    ],
+    fund: [
+      ".....#####......",
+      "....#yyYYo#.....",
+      "....#yYoYo#.....",
+      ".....#####......",
+      "..###pppp###.##.",
+      ".#ppprrrrppp#p#.",
+      "#ppppppppppppr#.",
+      "#pppppppppp#pp##",
+      "#rppppppppppppr#",
+      "#rppppppppppRpr#",
+      ".#rrpppppppppr#.",
+      "..#rrrrrrrrrr#..",
+      "..#pr######pr#..",
+      "..###.....###..."
+    ],
+    receipts: [
+      "..############..",
+      "..#wwwwwwwwwi#..",
+      "..#wGGGGwwwwi#..",
+      "..#wwwwwwwwwi#..",
+      "..#wSSSSwwSSi#..",
+      "..#wwwwwwwwwi#..",
+      "..#wSSSSSwSSi#..",
+      "..#wwwwwwwwwi#..",
+      "..#wSSSwwwSSi#..",
+      "..#wwwwwwwwwi#..",
+      "..#wssssssssi#..",
+      "..#wwwwwwGGGi#..",
+      "..#wwwwwwwwwi#..",
+      "..#ii#ii#ii#i#..",
+      "...##.##.##.#..."
+    ],
+
     home: [
       '................',
       '.......##.###...',

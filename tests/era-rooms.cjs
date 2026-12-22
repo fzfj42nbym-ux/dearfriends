@@ -39,7 +39,13 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
    data.conversations=[{id:'abc',kind:'dm'}];data.conversation_members=[a,...[b,c].filter(m=>input?.p_emails?.includes(m.email))].map(m=>({email:m.email,conversation_id:'abc'}));return {data:'abc'};
   }})};
  });
- const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../index.html')).href;
+ // Serve fixture assets under one origin so canvas pixel reads work in both engines.
+ const url='https://club.test/index.html';
+ await page.route('https://club.test/**',r=>{
+  const path=require('node:path'),root=path.resolve(__dirname,'..');
+  const file=path.resolve(root,'.'+decodeURIComponent(new URL(r.request().url()).pathname));
+  return file.startsWith(root+path.sep)&&require('node:fs').existsSync(file)?r.fulfill({path:file}):r.abort();
+ });
 
  await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});await page.waitForSelector('#gate',{state:'hidden',timeout:20000});page.setDefaultTimeout(15000);
  await page.waitForFunction(()=>[...document.querySelectorAll('.flat canvas')].length===18&&[...document.querySelectorAll('.flat canvas')].every(c=>c.dataset.painted==='yes'));

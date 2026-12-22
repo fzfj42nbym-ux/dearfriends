@@ -1,0 +1,49 @@
+/* Message navigation in the house's desktop palette. */
+#chat {
+  --chat-ink:#193f72;
+  --chat-match:#ffe793;
+  --chat-active:#316caa;
+}
+#chat #chatSearchRow{align-items:center;padding:5px 8px;gap:4px;background:var(--chrome)}
+#chat #chatSearch{width:0;min-height:40px}
+#chat #chatMatchCount{color:var(--chat-ink);font:700 12px Tahoma,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#chat .chat-arrow,#chat #chatSearchClose{
+  display:inline-grid;place-items:center;flex:none;color:var(--chat-ink);padding:0;
+  width:40px;height:40px;cursor:pointer;line-height:1;
+}
+#chat .chat-arrow.down svg{transform:rotate(180deg)}
+#chat .chat-arrow:disabled{opacity:.42;cursor:default}
+#chat .chat-arrow[hidden]{display:none!important}
+#chat #msgrMsgs mark{color:var(--fg);background:var(--chat-match)}
+#chat #msgrMsgs .mm:is([aria-current=true],.chat-context){
+  outline:2px solid var(--chat-active);outline-offset:0;
+}
+#chat #msgrMsgs .mm{flex:none;overflow-wrap:anywhere;line-height:1.45}
+#chat #msgrMsgs .chat-show-context{
+  display:block;font:700 12px Tahoma,sans-serif;text-align:left;background:transparent;
+  padding:0;border:none;border-top:1px dotted var(--line);margin:5px 0 0;
+  min-height:34px;width:100%;cursor:pointer;color:var(--chat-ink);
+}
+#chat #msgrMsgs .chat-show-context:hover{text-decoration:underline}
+#chat #msgrMsgs .mm time{font-size:11px}
+#chat #msgrMsgs .mm .mm-body{font-size:15px}
+#chat .chat-jump{position:relative;flex:none;height:0;z-index:2}
+#chat .chat-jump .chat-arrow{
+  position:absolute;bottom:10px;right:14px;width:44px;height:44px;
+  background:var(--bar);color:white;border:1px solid var(--chat-ink);
+  box-shadow:0 2px 6px #193f7240,inset 0 1px #ffffff90;
+}
+#chat .chat-jump span:not(:empty){
+  position:absolute;left:-9px;top:-8px;min-width:21px;padding:3px 4px;
+  background:var(--a);color:white;border:1px solid white;
+  font:700 12px Tahoma,sans-serif;
+}
+#chat :is(.chat-arrow,#chatSearchClose,.chat-show-context):focus-visible{
+  outline:2px solid var(--chat-active);outline-offset:2px;
+}
+@media(max-width:800px){
+  #chat #chatSearchRow{padding:3px 5px;gap:2px}
+  #chat #chatSearchRow :is(.chat-arrow,#chatSearchClose),#chat #chatFind{min-height:44px;width:44px}
+  #chat #chatSearch{min-height:44px;font-size:16px}
+  #chat #msgrMsgs .chat-show-context{min-height:40px}
+}

@@ -731,6 +731,8 @@ html.fx .hero h1 .grad{background:none;animation:none}
 html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),var(--c));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 6s linear infinite}
 </style>
 <link rel="stylesheet" href="house.css?v=13"><link rel="stylesheet" href="polish.css?v=15"><link rel="stylesheet" href="retro-ux.css?v=15"><link rel="stylesheet" href="chat-v6.css?v=5">
+<link rel="stylesheet" href="chat-tools.css?v=1"><link rel="stylesheet" href="club-plans.css?v=1"><link rel="stylesheet" href="club-polish.css?v=1">
+<meta name="referrer" content="no-referrer">
 </head>
 <body>
 <!-- Общие иконки: локальный SVG, единая сетка 24 × 24. -->
@@ -883,7 +885,7 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 <dialog class="chat-dialog" id="chatNickDialog" aria-labelledby="chatNickTitle"><form id="chatNickForm"><h3 id="chatNickTitle">Твой никнейм</h3><label for="chatNick">Имя в переписке</label><input id="chatNick" maxlength="32" autocomplete="off" placeholder="Оставь пустым для обычного имени"><small>Ник увидят все друзья, персонаж останется прежним.</small><p id="chatNickStatus" role="status"></p><div class="chat-dialog-actions"><button class="mini" type="button" data-chat-close>Отмена</button><button class="btn" type="submit">Сохранить</button></div></form></dialog>
 <dialog class="chat-dialog" id="chatDeleteDialog" aria-labelledby="chatDeleteTitle"><h3 id="chatDeleteTitle">Действия с сообщением</h3><div id="chatReactionMenu" hidden><small>Поставить реакцию</small><div id="chatReactionChoices" class="chat-reaction-choices"></div></div><p id="chatDeletePrompt">Выбери, у кого оно исчезнет из переписки.</p><p id="chatDeleteStatus" role="status"></p><div class="chat-delete-actions"><button class="mini" id="chatDeleteSelf" type="button">Только у меня</button><button class="mini chat-danger" id="chatDeleteAll" type="button">У всех участников</button><button class="mini" type="button" data-chat-close>Отмена</button></div></dialog>
 <dialog class="chat-dialog chat-media-dialog" id="chatMediaDialog" aria-labelledby="chatMediaTitle"><h3 id="chatMediaTitle">Вложение</h3><div id="chatMediaContent" role="status"></div><button class="mini" type="button" data-chat-close>Закрыть</button></dialog></section>
-<div id="lb" role="dialog" aria-modal="true" aria-label="Просмотр фото"><button class="mini icon-action" id="lbClose" type="button" aria-label="Закрыть фото"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg></button><img alt=""></div>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Просмотр фото"><button class="mini icon-action" id="lbClose" type="button" aria-label="Закрыть фото"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg></button><img alt=""><div id="albumBar"><button type="button" aria-label="Предыдущее фото">←</button><span aria-live="polite"></span><button type="button" aria-label="Следующее фото">→</button></div></div>
 <div id="gate"><div class="postcard" aria-hidden="true"><strong>dear friends</strong><span>Дом друзей</span></div><div class="gate-card" data-lenis-prevent><span class="logo">◐ dear friends</span><h2 id="gateTitle">Открываем дом…</h2>
 <button class="mini" id="resumeLogin" type="button" hidden>Повторить подключение</button>
 <form id="gtForm" hidden>
@@ -901,7 +903,7 @@ html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),v
 <div class="pick" id="pickDm"><form onsubmit="return false"><b>Написать другу</b><p class="pick-hint">Сообщение сохранится в личном чате, даже если друг не в сети.</p><input id="pickDmSearch" type="search" placeholder="Найти друга…" aria-label="Поиск по друзьям" autocomplete="off"><div class="pick-list" id="pickDmList"></div><button class="icon-action mini" type="button" id="pickDmClose" style="align-self:flex-start"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg><span>закрыть</span></button></form></div>
 <div class="pick" id="pickGrp"><form id="pickGrpF"><b>Новая группа</b><input id="grpT" placeholder="Название группы" aria-label="Название группы" maxlength="80" required><div class="pick-list" id="pickGrpList"></div><p class="note" id="pickGrpStatus" role="status"></p><button class="btn icon-action" type="submit" style="margin:4px 0 0"><svg class="ui-icon" data-icon="users" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-users"></use></svg><span>Создать группу</span></button><button class="icon-action mini" type="button" id="pickGrpClose"><svg class="ui-icon" data-icon="close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-close"></use></svg><span>закрыть</span></button></form></div>
 <div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" crossorigin="anonymous" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena"></script>
 <script>
 const $=s=>document.querySelector(s);
 function uiIcon(name){return `<svg class="ui-icon" data-icon="${name}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dfi-${name}"></use></svg>`}
@@ -1025,14 +1027,43 @@ let nick='';try{nick=localStorage.getItem('nick')||''}catch(e){}
 function ask(){if(!nick){nick=(prompt('Как тебя зовут?')||'Гость').slice(0,20);try{localStorage.setItem('nick',nick)}catch(e){}}return nick}
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.15});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
-let photoFocus=null;
-function closePhoto(){const opened=$('#lb').classList.contains('on');$('#lb').classList.remove('on');if(opened&&photoFocus&&photoFocus.isConnected)photoFocus.focus({preventScroll:true});photoFocus=null}
+const viewer=$('#lb'), albumBar=$('#albumBar');
+let photoFocus=null, touchStart=null;
+function closePhoto(){
+ viewer.classList.remove('on');viewer.querySelector('img').removeAttribute('src');
+ if(photoFocus)(photoFocus.isConnected?photoFocus:$('#photoUpload')).focus({preventScroll:true});
+ photoFocus=null;touchStart=null;
+}
+function showPhoto(step){
+ const shots=[...document.querySelectorAll('#gal .gal-shot')];
+ if(!shots.length)return closePhoto();
+ const i=(Math.max(0,shots.indexOf(photoFocus))+step+shots.length)%shots.length;
+ photoFocus=shots[i];
+ const img=photoFocus.querySelector('img'),full=viewer.querySelector('img');
+ full.src=img.src;full.alt=img.alt;
+ albumBar.querySelector('span').textContent=(i+1)+' из '+shots.length+' · '+photoFocus.parentElement.querySelector('small').textContent;
+ albumBar.querySelectorAll('button').forEach(btn=>btn.hidden=shots.length===1);
+}
 document.addEventListener('click',e=>{
-  const shot=e.target.closest('.gal-shot'),img=shot?shot.querySelector('img'):e.target.matches('.gal img')?e.target:null;
-  if(img){photoFocus=shot||img;$('#lb img').src=img.src;$('#lb img').alt=img.alt;$('#lb').classList.add('on');$('#lbClose').focus()}
-  else if(e.target.closest('#lb'))closePhoto();
+ const shot=e.target.closest('#gal .gal-shot');
+ if(shot){photoFocus=shot;showPhoto(0);viewer.classList.add('on');$('#lbClose').focus()}
+ else if(e.target===viewer||e.target.closest('#lbClose'))closePhoto();
 });
-$('#lb').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();$('#lbClose').focus()}});
+albumBar.firstElementChild.onclick=()=>showPhoto(-1);
+albumBar.lastElementChild.onclick=()=>showPhoto(1);
+viewer.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();showPhoto(e.key==='ArrowRight'?1:-1)}
+ if(e.key==='Tab'){
+  const buttons=[...viewer.querySelectorAll('button:not([hidden])')];
+  e.preventDefault();buttons[(buttons.indexOf(document.activeElement)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();
+ }
+});
+viewer.addEventListener('touchstart',e=>{touchStart=e.touches.length===1?e.touches[0]:null},{passive:true});
+viewer.addEventListener('touchend',e=>{
+ if(!touchStart||window.visualViewport?.scale>1)return;
+ const t=e.changedTouches[0], dx=t.clientX-touchStart.clientX, dy=t.clientY-touchStart.clientY;
+ touchStart=null;if(Math.abs(dx)>Math.max(48,Math.abs(dy)*1.5))showPhoto(dx<0?1:-1);
+},{passive:true});
 // ---- Supabase: вход для своих, общие данные, фото, помощь
 const SB_URL='https://dlvjdnligiizwnpibwin.supabase.co';
 const SB_KEY='sb_publishable_FIV_gWZaY8E2MY9AiiNP9Q_dKO47wgS'; // publishable key — публичный, публиковать можно
@@ -1043,29 +1074,31 @@ let myEmail='';
 const local={ev:[],ch:[],help:[],helpResponses:[]};
 const homeReadSeq={events:0,help:0};
 // --- отрисовка
-function renderEv(rows){
-  rows=rows||[];renderHomeAnnouncements(rows);const L=$('#evList');
-  if(!rows.length){L.innerHTML=`<div class="ev ui-empty">${uiEmpty("calendar","Пока пусто — добавь первое событие")}</div>`;return}
-  L.innerHTML=rows.map(x=>{const dt=new Date(x.date+'T00:00:00').toLocaleDateString('ru',{day:'numeric',month:'long'});
-  const del=SB&&x.by&&x.by===myEmail?`<button class="del" type="button" data-ev="${x.id}" title="Удалить событие" aria-label="Удалить событие">${uiIcon("trash")}</button>`:'';
-  return `<div class="ev"><div class="d icon-action">${uiIcon("calendar")}<span>${esc(dt).toUpperCase()}</span></div><h3>${esc(x.title)}</h3><small>${x.place?uiIcon('pin')+' '+esc(x.place):''}</small>${del}</div>`}).join('');
-}
+function renderEv(rows){rows=rows||[];renderHomeAnnouncements(rows);clubPlans.events(rows);}
 const gallery={rows:new Map(),seq:0,target:null,deleting:false};
 function isOwnPhoto(r){return !!r?.by&&String(r.by).toLowerCase()===myEmail}
 async function renderGal(rows,client=SB,seq=++gallery.seq){
  if(!client||SB!==client)return;
  rows=rows||[];gallery.rows=new Map(rows.map(r=>[String(r.id),r]));
- const entries=await Promise.all(rows.map(async r=>{
-  try{const {data}=await client.storage.from('photos').createSignedUrl(r.path,3600);return {r,url:data?.signedUrl||''}}
+ const bucket=client.storage.from('photos');
+ let urls=[];
+ if(rows.length&&bucket.createSignedUrls){
+  try{const result=await bucket.createSignedUrls(rows.map(r=>r.path),3600);urls=result.data||[]}catch{}
+ }
+ const entries=await Promise.all(rows.map(async (r,i)=>{
+  if(urls.length)return {r,url:urls[i]?.signedUrl||''};
+  try{const {data}=await bucket.createSignedUrl(r.path,3600);return {r,url:data?.signedUrl||''}}
   catch{return {r,url:''}}
  }));
  if(SB!==client||seq!==gallery.seq)return;
  const root=$('#gal');
- if(!entries.length){root.innerHTML='<p class="ui-empty gal-empty">'+uiEmpty('photo','Пока нет фотографий')+'</p>';return}
+ if(!entries.length){root.innerHTML='<p class="ui-empty gal-empty">'+uiEmpty('photo','Здесь будет общий альбом')+'<span>Добавь первое фото со встречи. Его увидят только участники клуба.</span>'+'</p>';return}
  root.innerHTML=entries.map(({r,url},i)=>{
   const photo=url?`<button class="gal-shot" type="button" aria-label="Открыть фото ${i+1}"><img loading="lazy" decoding="async" src="${esc(url)}" alt="Фото клуба ${i+1}"><span class="gal-zoom">${uiIcon('zoom')}</span></button>`:'<div class="gal-unavailable">Фото недоступно</div>';
   const remove=isOwnPhoto(r)?`<button class="mini gallery-delete" type="button" data-photo-delete="${esc(r.id)}" aria-label="Удалить фото" title="Удалить фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>`:'';
-  return '<article class="gal-card">'+photo+remove+'</article>';
+  const date=new Date(r.ts),name=isOwnPhoto(r)?'Ты':memberName(msgr.mem.get(String(r.by).toLowerCase()));
+  const caption=name+(isNaN(date)?'':' · '+date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}));
+  return '<article class="gal-card">'+photo+remove+'<small>'+esc(caption)+'</small></article>';
  }).join('');
 }
 $('#gal').addEventListener('click',e=>{
@@ -1130,7 +1163,7 @@ async function membersMap(){
   msgr.mem=new Map((data||[]).map(m=>[(m.email||'').toLowerCase(),m]));
   msgr.charOf=new Map();
   (data||[]).forEach(m=>{if(m.char)msgr.charOf.set(m.char,(m.email||'').toLowerCase())});
-  window.clubLife?.roster();
+  window.clubLife?.roster();window.clubPlans?.roster();
   const me=msgr.mem.get(myEmail);
   if(me){nick=memberName(me);$('#chatOwnName').textContent=nick;$('#chatOwnAvatar').innerHTML=AVA(myEmail);$('#user').textContent=nick}
 }
@@ -1190,7 +1223,7 @@ function renderMsgs(rows,{follow=true,scrollTop=0}={}){
   rows=rows||[];msgr.rows=rows;const box=$('#msgrMsgs');followChat=follow;
   const query=$('#chatSearch').value.trim().toLocaleLowerCase('ru-RU');
   const filtered=rows.filter(r=>!isDemoMember({name:r.author_name||r.name,email:r.author_email})&&(!query||[chatAuthor(r),r.text,...(Array.isArray(r.attachments)?r.attachments.map(a=>a.name):[])].join(' ').toLocaleLowerCase('ru-RU').includes(query)));
-  if(!filtered.length){box.innerHTML=`<div class="ev ui-empty">${uiEmpty("chat",query?"Ничего не найдено в последних сообщениях":"Пока пусто — напиши первым")}</div>`;window.chatAudio?.sync();window.clubLife?.greet();return}
+  if(!filtered.length){box.innerHTML=`<div class="ev ui-empty">${uiEmpty("chat",query?"Ничего не найдено в последних сообщениях":"Пока пусто — напиши первым")}</div>`;window.chatAudio?.sync();window.clubLife?.greet();window.chatTools?.render(filtered,follow);return}
   const isAll=msgr.active==='all';let previous='';
   box.innerHTML=filtered.map(r=>{
     const me=displayOwnMessage(r,isAll),who=chatAuthor(r),ro=msgr.rx[r.id];
@@ -1202,23 +1235,16 @@ function renderMsgs(rows,{follow=true,scrollTop=0}={}){
     const date=new Date(Number(r.ts)),valid=r.ts!=null&&Number.isFinite(date.getTime()),day=valid?date.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
     const separator=day&&day!==previous?`<div class="chat-date">${esc(day)}</div>`:'';previous=day;
     const time=valid?`<time datetime="${date.toISOString()}" title="${esc(date.toLocaleString('ru-RU'))}">${date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</time>`:'';
-    return `${separator}<div class="mm ${me?'me':''}"><b>${avaFor(r)}<span>${esc(who)}</span><span class="chat-message-actions">${!isAll?`<button class="chat-more mini" type="button" data-react-message="${esc(r.id)}" aria-label="Реакции" title="Реакции">⋯</button>`:''}${ownMessage(r)?`<button class="chat-delete-icon mini" type="button" data-delete-message="${esc(r.id)}" aria-label="Удалить сообщение" title="Удалить сообщение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>`:''}</span></b>${body}${attachments}${time}${rx?`<span class="rx">${rx}</span>`:''}</div>`;
+    return `${separator}<div class="mm ${me?'me':''}" data-message-id="${esc(r.id)}"><b>${avaFor(r)}<span>${esc(who)}</span><span class="chat-message-actions">${!isAll?`<button class="chat-more mini" type="button" data-react-message="${esc(r.id)}" aria-label="Реакции" title="Реакции">⋯</button>`:''}${ownMessage(r)?`<button class="chat-delete-icon mini" type="button" data-delete-message="${esc(r.id)}" aria-label="Удалить сообщение" title="Удалить сообщение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>`:''}</span></b>${body}${attachments}${time}${rx?`<span class="rx">${rx}</span>`:''}</div>`;
   }).join('');
-  window.chatAudio?.sync();window.clubLife?.greet();box.scrollTop=follow?box.scrollHeight:scrollTop;
+  window.chatAudio?.sync();window.clubLife?.greet();box.scrollTop=follow?box.scrollHeight:scrollTop;window.chatTools?.render(filtered,follow);
 }
-function renderHelp(rows=[],rs=[]){
-  window.houseSignal?.('help',rows);
-  const mine=new Set((rs||[]).filter(r=>r.email===myEmail).map(r=>r.help_id));
-  const cnt={};(rs||[]).forEach(r=>cnt[r.help_id]=(cnt[r.help_id]||0)+1);
-  const hl=rows||[];renderHomeHelp(hl);const L=$('#hpList');
-  if(!hl.length){L.innerHTML=`<div class="ev ui-empty">${uiEmpty("heart","Пока тихо — здесь появятся просьбы о помощи и сборы")}</div>`;return}
-  L.innerHTML=hl.map(x=>`<div class="ev${x.urgent?' urg':''}"><div class="d icon-action">${uiIcon(x.urgent?'alert':'heart')}<span>${x.urgent?'SOS':'Просьба'}</span></div><h3>${esc(x.title)}</h3>${x.text?`<small>${esc(x.text)}</small>`:''}<button class="hbtn icon-action${mine.has(x.id)?' on':''}" type="button" data-hp="${x.id}">${uiIcon(mine.has(x.id)?'check':'handshake')} ${mine.has(x.id)?'Ты откликнулся':'Могу помочь'}${cnt[x.id]?` · ${cnt[x.id]}`:''}</button></div>`).join('');
-}
+function renderHelp(rows=[],rs=[]){window.houseSignal?.('help',rows);renderHomeHelp(rows);clubPlans.help(rows,rs);}
 async function loadHelp(){
   const client=SB,seq=++homeReadSeq.help;if(!client)return;
   renderHomeHelp([],{state:'loading'});
   try{
-    const [requests,responses]=await Promise.all([client.from('help').select('*').order('ts',{ascending:false}).limit(20),client.from('help_resp').select('help_id,email')]);
+    const [requests,responses]=await Promise.all([client.from('help').select('*').order('ts',{ascending:false}).limit(100),client.from('help_resp').select('help_id,email')]);
     if(SB!==client||seq!==homeReadSeq.help)return;
     if(requests.error||responses.error)throw requests.error||responses.error;
     renderHelp(requests.data||[],responses.data||[]);
@@ -1270,7 +1296,7 @@ async function refreshConvs(){
 function showConversationList({focus=false}={}){
   const previous=msgr.active;
   if(previous)msgr.drafts.set(previous,$('#msgrT').value);
-  window.chatVoice?.cancel();window.chatAudio?.reset();
+  window.chatVoice?.cancel();window.chatAudio?.reset();window.chatTools?.reset();
   msgr.active=null;msgr.loadSeq++;msgr.loading=false;msgr.rows=[];msgr.rx={};
   $('#msgrT').value='';$('#chatSearch').value='';$('#chatSearchRow').hidden=true;
   $('#msgr').classList.add('list-mode');$('#convTitle').textContent='Выбери чат';
@@ -1283,7 +1309,7 @@ async function openConv(id,{refresh=false,follow=false}={}){
   if(!id)return;
   const box=$('#msgrMsgs');
   if(!refresh){
-    window.chatVoice?.cancel();window.chatAudio?.reset();
+    window.chatVoice?.cancel();window.chatAudio?.reset();window.chatTools?.reset();
     if(msgr.active)msgr.drafts.set(msgr.active,$('#msgrT').value);msgr.active=id;
     $('#msgrT').value=msgr.drafts.get(id)||'';
     $('#msgr').classList.remove('list-mode');renderConvList();
@@ -1412,7 +1438,22 @@ async function downloadChatAttachment(a){
  try{
   const url=await signedChatURL(a,{download:true,client});
   if(client!==SB||scope!==msgr.active)return;
-  const link=document.createElement('a');link.href=url;link.download=a.name||'Файл';link.rel='noopener';document.body.append(link);link.click();link.remove();
+  // WebKit can ignore download on cross-origin anchors in installed web apps.
+  // Keep large files streaming from storage and force a non-executable MIME for local blobs.
+  let local=null;
+  if(/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium/.test(navigator.userAgent)&&a.size>0&&a.size<=5242880){
+   try{
+    const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});
+    if(response.ok&&Number(response.headers.get('content-length')||0)<=5242880){
+     const blob=await response.blob();
+     if(client!==SB||scope!==msgr.active)return;
+     local=URL.createObjectURL(blob.slice(0,blob.size,'application/octet-stream'));
+     setTimeout(()=>URL.revokeObjectURL(local),60000);
+    }
+   }catch{/* Signed download remains available. */}
+  }
+  if(client!==SB||scope!==msgr.active)return;
+  const link=document.createElement('a');link.href=local||url;link.download=a.name||'Файл';link.rel='noopener';document.body.append(link);link.click();link.remove();
   messageStatus('Скачивание началось. Проверь список загрузок браузера.',false,scope);
  }catch{if(client===SB&&scope===msgr.active)messageStatus('Не удалось скачать файл. Попробуй ещё раз.',true,scope)}
 }
@@ -1495,50 +1536,41 @@ async function loadPhotos(){const client=SB,seq=++gallery.seq;if(!client)return;
  catch{if(SB===client&&seq===gallery.seq)uiStatus('#galleryStatus','Не удалось загрузить фотографии.',true)}
 }
 // --- формы
-$('#evForm').onsubmit=async e=>{e.preventDefault();
-  const x={title:$('#evT').value,date:$('#evD').value,place:$('#evP').value};
-  const {error}=await SB.from('events').insert({...x,by:myEmail});if(error)return toast('Не удалось сохранить встречу');
-  e.target.reset();loadEvents();
-};
-$('#hpForm').onsubmit=async e=>{e.preventDefault();
-  const row={title:$('#hpT').value,text:$('#hpD').value,urgent:$('#hpU').checked};
-  if(!SB){local.help.push({...row,id:Date.now(),ts:Date.now(),by:'demo-guest'});renderHelp(local.help,local.helpResponses);e.target.reset();return}
-  const client=SB,result=await client.from('help').insert({...row,by:myEmail});
-  if(SB!==client)return;
-  if(result.error)alert('Не получилось: '+result.error.message);else{e.target.reset();loadHelp()}
-};
+
 $('#photoUpload').onclick=()=>$('#file').click();
 addEventListener('keydown',e=>{if(e.key==='Escape')closePhoto()});
+function photoExtension(file){return ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif','image/heic':'heic','image/heif':'heif','image/bmp':'bmp'})[file.type]||''}
 let uploadingGallery=false;
 $('#file').onchange=async e=>{
  const client=SB,files=[...e.target.files];e.target.value='';
  if(!client){uiStatus('#galleryStatus','Загрузка фото появится после входа в клуб.',true);return}
  if(uploadingGallery||!files.length)return;
+ if(files.some(f=>!photoExtension(f)||!f.size||f.size>25*1024*1024)){
+  uiStatus('#galleryStatus','Выбери изображения до 25 МБ каждое. Подойдут JPEG, PNG, GIF, WebP, AVIF, HEIC, HEIF или BMP.',true);return;
+ }
  uploadingGallery=true;$('#photoUpload').disabled=true;
  try{
   for(let i=0;i<files.length;i++){
    const f=files[i];if(!f.size)throw Error('Пустой файл');
-   const ext=(f.name.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase(),path=crypto.randomUUID()+ext;
+   const path=crypto.randomUUID()+'.'+photoExtension(f);
    let lastPercent=-1;
    checked(await window.clubUpload(client,'photos',path,f,{onProgress:(bytes,total)=>{
     const percent=total?Math.min(100,Math.floor(bytes/total*100)):0;if(percent===lastPercent)return;lastPercent=percent;
     if(SB===client)uiStatus('#galleryStatus','Загружаю фото '+(i+1)+' из '+files.length+' · '+percent+'%');
    }}));
-   if(SB!==client)return;checked(await client.from('photos').insert({path,by:myEmail}));
+   if(SB!==client)return;
+   const posted=await client.from('photos').insert({path,by:myEmail});
+   if(posted.error&&posted.status>=400&&posted.status<500){
+    try{await client.storage.from('photos').remove([path])}catch{}
+   }
+   checked(posted);
   }
   uiStatus('#galleryStatus','Фото загружены.');
  }catch(e){if(SB===client)uiStatus('#galleryStatus','Не удалось загрузить фото. Проверь подключение и повтори попытку.',true)}
  finally{uploadingGallery=false;$('#photoUpload').disabled=false;if(SB===client)loadPhotos()}
 };
 document.addEventListener('click',async e=>{
-  const d=e.target.closest('.del');
-  if(d&&SB){await SB.from('events').delete().eq('id',+d.dataset.ev);loadEvents();return}
-  const b=e.target.closest('.hbtn');
-  if(b&&!SB){const id=+b.dataset.hp,index=local.helpResponses.findIndex(row=>row.help_id===id);if(index>=0)local.helpResponses.splice(index,1);else local.helpResponses.push({help_id:id,email:''});renderHelp(local.help,local.helpResponses);return}
-  if(b&&SB){const id=+b.dataset.hp;
-    if(b.classList.contains('on'))await SB.from('help_resp').delete().eq('help_id',id).eq('email',myEmail);
-    else await SB.from('help_resp').insert({help_id:id,email:myEmail});
-    loadHelp();return}
+
   const rx=e.target.closest('[data-sendrx],[data-rx]');
   if(rx&&SB){
     const fromMenu=!!rx.dataset.sendrx,[mid,emoji]=(rx.dataset.sendrx||rx.dataset.rx).split('|'),scope=msgr.active,client=SB;
@@ -1910,8 +1942,8 @@ const clubFinance=(()=>{
     }catch(error){if(clubCurrent(ctx))uiStatus('#fdStatus','Не получилось записать взнос. Сумма и комментарий сохранены — попробуй ещё раз.',true)}
     finally{if(clubCurrent(ctx)){state.fundBusy=false;$('#fdForm button[type="submit"]').disabled=false}}
   };
-  function validatePhoto(file){if(!file)return '';if(!/^image\//i.test(file.type)||file.type==='image/svg+xml')return 'Выбери фотографию или растровое изображение.';if(file.size>10*1024*1024)return 'Фото должно быть не больше 10 МБ.';return ''}
-  function photoExtension(file){return ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif','image/heic':'heic','image/heif':'heif','image/bmp':'bmp'})[file.type]||'img'}
+  function validatePhoto(file){if(!file)return '';if(!file.size||!photoExtension(file))return 'Выбери фотографию или растровое изображение.';if(file.size>10*1024*1024)return 'Фото должно быть не больше 10 МБ.';return ''}
+
   $('#rcForm').onsubmit=async event=>{
     event.preventDefault();if(state.receiptBusy)return;
     const ctx=clubContext(),input=$('#rcSum'),note=$('#rcNote'),file=$('#rcFile').files[0],cents=inputCents(input),photoError=validatePhoto(file);
@@ -2269,7 +2301,7 @@ function submitHandledForm(form){
   if(!form.noValidate&&!form.reportValidity())return;
   form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
 }
-$('#out').onclick=async()=>{window.chatVoice?.cancel();window.chatAudio?.reset();try{await Promise.race([window.stopHousePush?.(),new Promise(resolve=>setTimeout(resolve,3000))])}catch{}if(SB)await SB.auth.signOut({scope:'local'});location.reload()};
+$('#out').onclick=async()=>{window.chatVoice?.cancel();window.chatAudio?.reset();window.chatTools?.reset();try{await Promise.race([window.stopHousePush?.(),new Promise(resolve=>setTimeout(resolve,3000))])}catch{}if(SB)await SB.auth.signOut({scope:'local'});location.reload()};
 [$('#msgrForm'),$('#evForm'),$('#hpForm'),$('#fdForm'),$('#rcForm'),$('#bdForm'),$('#chForm')].forEach(form=>{
   form.addEventListener('click',e=>{
     const button=e.target.closest('button');
@@ -2321,10 +2353,11 @@ new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.classList&&n.
 <script src="chat-audio.js?v=2"></script>
 <script src="chat-upload.js?v=1"></script>
 <script src="courtyard-audio.js?v=1"></script>
-<script src="house.js?v=world16"></script>
+<script src="house.js?v=decworld16"></script>
 <script src="club-nav.js?v=retro-ux1"></script>
 <script src="wishes.js?v=house2"></script>
 <script src="signals.js?v=retro-ux1"></script>
-<script src="living.js?v=presence16"></script>
+<script src="living.js?v=presence17"></script>
+<script src="chat-tools.js?v=1"></script><script src="club-plans.js?v=1"></script>
 <script>boot()</script></body>
 </html>

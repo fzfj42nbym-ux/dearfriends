@@ -48,6 +48,12 @@ window.clubLife=(()=>{
    const people=[...msgr.mem.values()];
    const count=people.filter(m=>m.char&&hot(m)).length;
    const total=[...unread.values()].reduce((s,r)=>s+r.count,0);
+   const chatLink=document.querySelector('#sectionNav a[href="#chat"]');
+   if(chatLink){
+     if(total)chatLink.dataset.unread=total>99?'99+':String(total);
+     else delete chatLink.dataset.unread;
+     chatLink.setAttribute('aria-label',total?'Чат, непрочитанных сообщений '+total:'Чат');
+   }
    hub.innerHTML=dfIcon('home')+'<span>Дома · '+count+'</span>'+(total?'<b>✉ '+total+'</b>':'')+(today.length?'<b>🎂</b>':'');
    hub.title='Домофон · кто дома, сообщения и выбор месяца';
    const litHomes=new Set();

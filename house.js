@@ -102,7 +102,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
      ctx.drawImage(img,0,t,w,bottom-t,0,0,width,canvas.height);
      canvas.dataset.painted='yes';
    }
-   if(canvas.closest('.flat'))new ResizeObserver(()=>{if(img.naturalWidth&&canvas.offsetWidth)draw()}).observe(canvas.parentElement);
+   if(canvas.closest('.flat'))new ResizeObserver(()=>requestAnimationFrame(()=>{if(img.naturalWidth&&canvas.offsetWidth)draw()})).observe(canvas.parentElement);
    if(img.naturalWidth)draw();else img.addEventListener('load',draw,{once:true})
  }
  function apartment(residents,r,side){

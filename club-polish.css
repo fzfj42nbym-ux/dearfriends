@@ -1,0 +1,44 @@
+/* Общие отступы для окон дома */
+[data-style=house] #sectionWindowBody .club-feature{padding:clamp(14px,3vw,30px);max-width:880px}
+#sectionWindowBody .club-section-head{margin-bottom:16px}
+#sectionWindowBody .club-section-head h3{margin:4px 0 8px;line-height:1.2;color:#234e83}
+#sectionWindowBody .club-section-head button{margin-top:10px;min-height:40px}
+#sectionWindowBody .club-status:empty,#galleryStatus:empty{display:none}
+#sectionWindowBody .club-form{gap:14px;align-items:end;margin:18px 0}
+#sectionWindowBody .club-form label{font-size:13px;color:#304560}
+#sectionWindowBody .club-form :is(button,input,select,textarea){max-width:100%;margin:0;min-height:44px}
+#sectionWindowBody .club-form input[type=file]{font-size:13px}
+#sectionWindowBody .club-feature :is(button,.ev){white-space:normal;overflow-wrap:anywhere;max-width:100%}
+[data-style=house] #sectionWindowBody .lib-search input{padding-left:42px}
+#sectionWindowBody .lib-search>.ui-icon{pointer-events:none}
+#sectionWindowBody .lib-toolbar select{max-width:100%}
+#sectionWindowBody :is(.lib-toolbar,.lib-rec,.lib-tab,.club-feature .ui-empty){border-radius:3px}
+#sectionWindowBody :is(button,a,input,select,textarea):focus-visible,#lb button:focus-visible{outline:3px solid #e89132;outline-offset:1px}
+#sectionNav a[href="#chat"][data-unread]{position:relative}
+#sectionNav a[href="#chat"][data-unread]::after{content:attr(data-unread);position:absolute;right:1px;top:1px;background:#a02f24;color:white;min-width:17px;font:bold 11px/17px Tahoma,sans-serif;padding:0 3px;border-radius:10px;box-shadow:0 0 0 1px white}
+#gallery{max-width:1100px;margin:auto}
+#gal .gal-empty{display:grid;justify-items:center;gap:12px;padding:36px 16px;background:#f9f8f2;border:1px dashed #9baac0;text-align:center;column-span:all}
+#gal .gal-empty>span:last-child{font-size:14px;max-width:38ch;line-height:1.5;color:#465977}
+#gal .gal-card{padding:5px;border:1px solid #acb7c4;background:white;box-shadow:1px 2px 0 #0001}
+#gal .gal-card small{display:block;color:#344b69;padding:8px 4px 4px;font:13px/1.35 Tahoma,sans-serif;overflow-wrap:anywhere}
+#gal .gal-card .gallery-delete{background:#fffc;width:42px;height:42px}
+#lb.on{background:#0d1626f7;grid-template-rows:minmax(0,1fr) auto;padding:68px 12px max(16px,env(safe-area-inset-bottom));gap:16px}
+#lb.on img{max-height:100%;max-width:100%;object-fit:contain;min-height:0;border-radius:2px;touch-action:pan-y pinch-zoom}
+#albumBar{display:flex;align-items:center;gap:16px;font:14px/1.4 Tahoma,sans-serif;color:white;text-align:center;overflow-wrap:anywhere}
+#albumBar button{background:#264b78;border:1px solid #95b7db;color:white;min-width:48px;min-height:44px;font:22px Arial;cursor:pointer}
+@media(max-width:600px){
+ [data-style=house] #sectionWindowBody:has(.club-feature){padding:10px}
+ #sectionWindowBody .club-form{grid-template-columns:minmax(0,1fr)}
+ #sectionWindowBody .club-feature .ev{padding:12px}
+ #sectionWindowBody .club-section-head h3{font-size:22px}
+ #sectionWindowBody .lib-toolbar{padding:10px}
+ #sectionWindowBody .lib-toolbar>label{min-width:0}
+}
+
+#sectionWindowBody .wish-book form button{margin:0;min-height:44px}
+#sectionWindowBody .wish-book form{align-items:center}
+#sectionWindowBody .wish-book :is(input,select){max-width:100%}
+@media(max-width:480px){
+ #sectionWindowBody .wish-book form{flex-wrap:wrap}
+ #sectionWindowBody .wish-book form input{flex-basis:100%}
+}

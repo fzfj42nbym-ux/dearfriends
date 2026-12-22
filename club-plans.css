@@ -1,0 +1,65 @@
+/* Calendar and mutual aid in the shared house window. */
+#sectionWindowBody :is(#events,#help) {
+  --plans-paper: var(--card);
+  --plans-selected: var(--retro-selection, #dce9f7);
+  --plans-divider: #a7b3bf;
+  max-width:1100px;
+  margin-inline:auto;
+}
+#sectionWindowBody :is(#evForm,#hpForm) {
+  display:grid;
+  grid-template-columns:minmax(0,1.3fr) minmax(150px,.8fr) minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  margin:0;
+}
+#sectionWindowBody #hpForm {grid-template-columns:repeat(2,minmax(0,1fr)) auto auto}
+#sectionWindowBody :is(#evForm,#hpForm) input:not([type=checkbox]){min-width:0;width:100%}
+#sectionWindowBody #hpForm label {display:flex;align-items:center;gap:7px;min-height:44px;font-size:14px;cursor:pointer}
+#hpU {width:18px;height:18px;margin:0;accent-color:var(--b)}
+#sectionWindowBody :is(#evForm,#hpForm) button{justify-content:center;min-height:44px;padding:8px 14px;font-size:14px}
+.plans-note {margin:8px 0 0;color:var(--c);font:14px/1.35 Tahoma,Arial,sans-serif}
+.plans-note:empty {display:none}
+.plans-note[data-error=true] {color:var(--a)}
+.plans-switch {display:flex;flex-wrap:wrap;gap:4px;padding-block:16px 10px}
+#sectionWindowBody :is(.plans-switch,.plan-actions) button {
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:6px;min-height:44px;min-width:44px;
+  padding:7px 12px;margin:0;cursor:pointer;
+  border:1px solid var(--plans-divider);border-radius:3px;
+  background:linear-gradient(var(--plans-paper),var(--chrome));box-shadow:var(--raised);
+  color:var(--fg);font-size:14px;line-height:1.2;
+}
+#sectionWindowBody .plans-switch button[aria-pressed=true],
+#sectionWindowBody .plan-actions button.on {
+  color:var(--b);background:var(--plans-selected);box-shadow:var(--sunken);border-color:var(--b)
+}
+#sectionWindowBody .plan-actions .plan-remove {margin-left:auto;color:var(--a);background:none;box-shadow:none;border-color:transparent}
+#sectionWindowBody :is(.plans-switch,.plan-actions) button:is(:hover,:focus-visible) {border-color:var(--b)}
+#sectionWindowBody :is(#events,#help) button:disabled{opacity:.6;cursor:progress}
+#sectionWindowBody :is(#evList,#hpList) {gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+#sectionWindowBody :is(#evList,#hpList) .ui-empty{grid-column:1/-1}
+#sectionWindowBody .plan-card.ev {
+  min-width:0;display:flex;flex-direction:column;align-items:stretch;
+  padding:16px;overflow-wrap:anywhere;gap:6px;background:var(--plans-paper)
+}
+#sectionWindowBody .plan-card .d {font:700 14px/1.35 Tahoma,Arial,sans-serif;color:var(--b);gap:6px;justify-content:flex-start}
+#sectionWindowBody .plan-card.urg {border-inline-start:4px solid var(--a)}
+#sectionWindowBody .plan-card.urg .d {color:var(--a)}
+#sectionWindowBody .plan-card h3 {margin:2px 0 0;line-height:1.25;font-size:18px}
+#sectionWindowBody .plan-card small {font-size:14px;line-height:1.4;white-space:pre-line}
+#sectionWindowBody .plan-card footer {display:grid;gap:4px;margin-top:auto;padding-top:6px}
+#sectionWindowBody .plan-card footer small {font-size:13px}
+.plan-actions {display:flex;align-items:center;gap:4px}
+.plan-actions:not(:empty) {margin-top:5px;border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:800px){
+  #sectionWindowBody :is(#evForm,#hpForm) {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  #sectionWindowBody #evForm #evT,#sectionWindowBody #hpForm :is(#hpT,#hpD) {grid-column:1/-1}
+  #sectionWindowBody #evForm button {grid-column:1/-1}
+  #sectionWindowBody .plans-switch button {font-size:13px;flex:auto;padding-inline:5px}
+  #sectionWindowBody .plan-card.ev {padding:13px}
+}
+@media(max-width:360px){
+  #sectionWindowBody #evForm {grid-template-columns:minmax(0,1fr)}
+  #sectionWindowBody #hpForm {grid-template-columns:auto minmax(0,1fr)}
+}

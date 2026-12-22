@@ -8,7 +8,7 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  await page.route(/^https?:/,r=>r.abort());
  await page.route('https://dlvjdnligiizwnpibwin.supabase.co/storage/v1/object/sign/**',r=>{
   const u=new URL(r.request().url());
-  if(u.searchParams.has('download'))return r.fulfill({status:200,headers:{'content-type':'application/octet-stream','content-disposition':'attachment; filename="fixture.txt"'},body:'fixture'});
+  if(u.searchParams.has('download'))return r.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/octet-stream','content-disposition':'attachment; filename="fixture.txt"'},body:'fixture'});
   return r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aOZkAAAAASUVORK5CYII=','base64')})
  });
  await page.addInitScript(()=>{
@@ -44,7 +44,13 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
    data.conversations=[{id:'abc',kind:'dm'}];data.conversation_members=[a,...[b,c].filter(m=>input?.p_emails?.includes(m.email))].map(m=>({email:m.email,conversation_id:'abc'}));return {data:'abc'};
   }})};
  });
- const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../index.html')).href;
+ // Serve fixture assets under one origin so canvas pixel reads work in both engines.
+ const url='https://club.test/index.html';
+ await page.route('https://club.test/**',r=>{
+  const path=require('node:path'),root=path.resolve(__dirname,'..');
+  const file=path.resolve(root,'.'+decodeURIComponent(new URL(r.request().url()).pathname));
+  return file.startsWith(root+path.sep)&&require('node:fs').existsSync(file)?r.fulfill({path:file}):r.abort();
+ });
  await page.goto(url+'?offline');
  await page.waitForSelector('#resumeLogin',{timeout:4500});
  assert.equal(await page.isVisible('#gtForm'),false);
@@ -149,9 +155,27 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
 
  await click('#neighbors');
  await click('#doorphone header button');
- assert.equal(await page.locator('.birthdayNote').count(),1);
+ assert.equal(await page.getAttribute('#sectionNav [href="#chat"]','data-unread'),'1');
  assert.equal(await page.locator('.flat.party').count(),1);
- assert.equal(await page.locator('.flat.mail.lit').count(),1);await click('[data-apt="13"]');await click('#visit');
+ assert.equal(await page.locator('.flat.mail.lit').count(),1);
+ await click('[href="#chat"]');await page.evaluate(()=>openConv('all'));
+ assert.equal(await page.locator('.birthdayNote').count(),1);
+ assert.equal(await page.getAttribute('#sectionNav [href="#chat"]','data-unread'),null);
+ await close();
+ await click('[href="#gallery"]');
+ await page.evaluate(async()=>{
+  const storage=SB.storage;
+  try{
+   SB.storage={from:()=>({createSignedUrls:async paths=>({data:paths.map(()=>({signedUrl:'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='}))})})};
+   await renderGal([1,2].map(id=>({id,path:id+'.gif',by:tables.members[0].email,ts:Date.now()})));
+  }finally{SB.storage=storage}
+ });
+ await click('.gal-shot');await page.keyboard.press('ArrowRight');
+ assert.match(await page.innerText('#albumBar span'),/^2 из 2/);
+ await page.keyboard.press('Escape');
+ assert.equal(await page.evaluate(()=>document.activeElement===document.querySelectorAll('.gal-shot')[1]),true);
+ await close();
+ await click('[data-apt="13"]');await click('#visit');
  assert.equal(await page.locator('#homeVisit .dmResident').count(),1);
  await click('#homeVisit .dmResident');await page.waitForTimeout(200);
  assert.equal(await page.evaluate(()=>msgr.active),'abc');await close();
@@ -177,7 +201,7 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  await click('[data-cid="abc"]');await page.locator('#chatFiles').setInputFiles({name:'заметка.txt',mimeType:'text/plain',buffer:Buffer.from('attachment test')});
  assert.equal(await page.locator('.chat-pending-item').count(),1);await click('#msgrSend');
  await page.waitForFunction(()=>tables.messages.some(m=>m.attachments?.length));
- await page.waitForSelector('.chat-attachment');const fileDownload=page.waitForEvent('download');await click('[data-chat-file]');await fileDownload;assert(await page.evaluate(()=>signedRequests.some(r=>r.opts?.download==='заметка.txt')));assert.equal(await page.locator('#chatMediaDialog').isVisible(),false);
+ await page.waitForSelector('.chat-attachment');const fileDownload=page.waitForEvent('download',{timeout:10000});await click('[data-chat-file]');await fileDownload;assert(await page.evaluate(()=>signedRequests.some(r=>r.opts?.download==='заметка.txt')));assert.equal(await page.locator('#chatMediaDialog').isVisible(),false);
  await click('#chatFind');await page.fill('#chatSearch','заметка');assert.equal(await page.locator('#msgrMsgs .mm').count(),1);await click('#chatSearchClose');
  await page.locator('.mm:has(.chat-attachment) [data-delete-message]').click();await click('#chatDeleteAll');await page.waitForFunction(()=>!tables.messages.some(m=>m.attachments?.length));
  await page.evaluate(async()=>{tables.messages.push({id:9000,conversation_id:'abc',author_email:'c@example.invalid',author_name:'Офлайн друг',text:'Входящее',ts:Date.now()});await refreshActive()});
@@ -217,4 +241,4 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  assert.equal(await page.evaluate(()=>appNavigation.active),'library');
  assert.deepEqual(errors,[]);console.log('PASS auth, fund, messages, wishes, recommendations');
  }finally{await browser.close()}
-})().catch(e=>{console.error(e.message.slice(0,550));process.exit(1)})
+})().catch(e=>{console.error(e.stack.slice(0,800));process.exit(1)})

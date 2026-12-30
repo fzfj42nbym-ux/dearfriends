@@ -1,0 +1,100 @@
+/* Dear Friends desktop theme, drawn from the approved December concept. */
+html.df-desktop[data-style=house]{--desktop-bar:49px;--desktop-task:linear-gradient(#414469,#282c4c);--desktop-outline:#a6a8c0}
+.df-desktop[data-style=house] body{overflow:hidden;padding:0;display:flex;flex-direction:column}
+.df-desktop[data-style=house] #homeDashboard{order:0;position:relative;flex:1;min-height:0;width:100%;margin:0;padding:0!important;overflow:hidden;background:#454572}
+.df-desktop[data-style=house] #residence{width:100%;height:100%;margin:0;position:relative}
+.df-desktop:not(.df-house-open) #residence{pointer-events:none;user-select:none}
+.df-desktop:not(.df-house-open) #residence>.buildingBar{display:none!important}
+.df-desktop:not(.df-house-open) #residence .buildingBody{position:absolute;inset:0;width:100%;height:100%;min-height:100%}
+.df-desktop:not(.df-house-open) #residence .well{width:100%;height:100%;overflow:hidden}
+.df-desktop:not(.df-house-open) #residence .courtyardScene{width:100%;height:100%;min-height:100%;background-size:cover;background-position:center bottom}
+.df-desktop:not(.df-house-open) #residence .districtMotion{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom}
+.df-desktop:not(.df-house-open) #residence .tower{position:absolute;bottom:0;left:63%;transform:translateX(-50%);width:min(95cqh,66cqw);height:min(95cqh,66cqw);aspect-ratio:1;margin:0!important}
+.df-desktop:not(.df-house-open) #residence .yardSide{display:block;width:min(22%,230px)}
+.df-desktop:not(.df-house-open) #residence .yardSide[data-side=left]{left:25%}
+.df-desktop:not(.df-house-open) #residence .yardSide[data-side=right]{right:4%}
+.df-desktop:not(.df-house-open) #residence :is(.skyWire,.yardSignal){display:none!important}
+.df-desktop:not(.df-house-open) #homeDashboard:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#1a183548,transparent 42%)}
+.df-desktop #sectionNav.club-tools{position:absolute;inset:24px auto auto 22px;z-index:4;width:auto;max-width:none;display:grid;grid-template-columns:repeat(2,106px);grid-template-rows:repeat(6,88px);grid-auto-flow:column;gap:8px 7px;align-items:stretch;justify-content:start;padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none;overflow:visible}
+.df-desktop #sectionNav.club-tools :is(a,.desktop-shortcut){position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;height:100%;min-width:0;min-height:0;padding:4px;margin:0;border:1px solid transparent;border-radius:4px!important;box-shadow:none;background:transparent;text-decoration:none;text-align:center;color:#fffefa!important;text-shadow:0 2px 3px #201c39,1px 0 #211e3c,-1px 0 #211e3c;font:600 13px/1.26 Tahoma,Arial,sans-serif;cursor:pointer;transition:background .12s,border-color .12s}
+.df-desktop #sectionNav.club-tools :is(a,.desktop-shortcut):is(:hover,:focus-visible,[aria-current]){background:#d7dcff28;border-color:#e1dcff54;outline-offset:1px}
+.df-desktop #sectionNav.club-tools .club-pixel-icon{width:46px;height:46px;filter:drop-shadow(0 3px 1px #23203955);shape-rendering:crispEdges}
+.df-desktop #sectionNav .nav-label{display:block;white-space:normal}.df-desktop #sectionNav .nav-mobile-label{display:none}
+.df-desktop #sectionNav #clubStart,.df-desktop #sectionNav #clubStartPanel{display:none!important}
+.df-desktop.df-house-open #sectionNav{display:none!important}
+.df-desktop body:has(#sectionWindow:not([hidden])) #sectionNav{visibility:visible;pointer-events:none}
+.df-desktop #sectionNav a[data-notice]::after{content:attr(data-notice);position:absolute;padding:0 3px;border-radius:10px;font:700 11px/20px Tahoma,Arial,sans-serif}
+.df-desktop #sectionNav a:is([data-unread],[data-notice])::after{right:9px;top:5px;min-width:20px;line-height:20px;background:#e68b81;color:#271c30;box-shadow:0 0 0 1px #ffe4cd;text-shadow:none}
+.df-desktop[data-style=house] #mainNav{order:1;position:relative;inset:auto;width:100%;height:var(--desktop-bar);min-height:var(--desktop-bar);flex:none;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:5px 12px;background:var(--desktop-task);border:0;border-top:1px solid var(--desktop-outline);box-shadow:0 -1px 0 #23243c,0 1px 0 #181d36 inset;z-index:25;overflow:visible}
+.df-desktop[data-style=house] #mainNav .logo{display:flex;align-items:center;justify-content:center;flex:none;min-height:36px;padding:4px 12px;border:1px solid #7780a6;border-radius:5px;background:linear-gradient(#565a84,#393e63);box-shadow:inset 0 1px #ffffff26;text-decoration:none}
+.df-desktop[data-style=house] #mainNav .logo .yardBrand{display:flex;align-items:center;gap:8px;font:600 19px/1 Courtyard,monospace;color:#fff3dc;white-space:nowrap;letter-spacing:0}
+.df-desktop[data-style=house] #mainNav .logo .club-pixel-icon{width:25px;height:25px}
+.df-desktop[data-style=house] #mainNav .nav-content{display:flex;flex:1;min-width:0;align-items:center;gap:8px}
+.df-desktop #mainNav #accountNav{margin-left:auto;display:flex;align-items:center;gap:4px;flex:none;min-width:0}
+.df-desktop #mainNav .desktop-pins{display:flex;align-items:center;gap:6px;min-width:0}
+.df-desktop #mainNav :is(.desktop-pin,#neighbors,#quickRoom,#fx,#pushBell,#out){display:flex;justify-content:center;align-items:center;min-height:34px;max-height:36px;gap:6px;padding:4px 8px;border:1px solid #747da14f;border-radius:3px!important;background:#24284470;color:#f4eeff;box-shadow:none;font:600 12px/1.2 Tahoma,Arial,sans-serif;cursor:pointer;text-decoration:none}
+.df-desktop #mainNav :is(.desktop-pin,#neighbors,#quickRoom,#fx,#pushBell,#out):is(:hover,:focus-visible,[aria-pressed=true]){background:#8c91c33b;border-color:#b4b8db;box-shadow:inset 0 1px 4px #13162d}
+.df-desktop #mainNav :is(.desktop-pin,#neighbors,#quickRoom,#fx,#pushBell,#out) .club-pixel-icon{width:25px;height:25px;flex:none}
+.df-desktop #mainNav .desktop-pin[hidden],.df-desktop #mainNav #out[hidden]{display:none}
+.df-desktop #mainNav #neighbors{max-width:130px;overflow:hidden;white-space:nowrap}
+.df-desktop #mainNav #neighbors span{overflow:hidden;text-overflow:ellipsis}.df-desktop #mainNav #neighbors b{font-size:10px}
+.df-desktop #mainNav #quickRoom{width:35px;min-width:35px;padding:4px}.df-desktop #mainNav #quickRoom :is(span,kbd){display:none}
+.df-desktop #mainNav .systemTray{display:flex;align-items:center;gap:5px;padding:0;margin:0;box-shadow:none;color:#f6eeff}
+.df-desktop #mainNav .systemTray time{font:600 16px/1 Courtyard,monospace;white-space:nowrap;display:block;margin:0 4px}
+.df-desktop #mainNav #accountNav #user{display:block;color:#ddd9ee;max-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:12px Tahoma,Arial,sans-serif}
+.df-desktop #mainNav #accountNav :is(#out,#pushBell){min-width:35px;width:35px;height:35px;min-height:35px;padding:4px}.df-desktop #outLabel{display:none}
+.df-desktop #wellBack{display:flex;align-items:center;gap:6px;margin-right:auto}.df-desktop #wellBack svg{width:20px;height:20px}
+.df-desktop[data-style=house] #sectionWindow{inset:0 0 var(--desktop-bar);height:auto;padding:16px;background:transparent;z-index:24;place-items:center;pointer-events:auto}
+.df-desktop[data-style=house] #sectionWindow .section-window-card{display:flex;flex-direction:column;width:min(900px,100%);height:min(620px,100%);border:1px solid #a8aaca;border-radius:8px 8px 3px 3px!important;background:#f4f3f8;box-shadow:0 22px 65px #17172d8c,0 0 0 1px #292b46;overflow:hidden}
+.df-desktop[data-style=house] #sectionWindow .section-window-card.desktop-maximized{width:100%;height:100%}
+.df-desktop[data-style=house] #sectionWindow .houseRail{display:none!important}
+.df-desktop[data-style=house] #sectionWindow .section-window-head{flex:none;min-height:43px;gap:5px;padding:6px 6px 6px 12px;display:flex;justify-content:flex-start;background:linear-gradient(#555a84,#393d62);border-bottom:1px solid #2c3155;box-shadow:inset 0 1px #c2c2e288}
+.df-desktop[data-style=house] #sectionWindowTitle{flex:1;min-width:0;font:600 21px/1.1 Courtyard,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.df-desktop[data-style=house] #sectionWindowTitle span{overflow:hidden;text-overflow:ellipsis}
+.df-desktop[data-style=house] #sectionWindow .section-window-head :is(.desktop-window-button,#sectionWindowClose,.findRoom){display:flex;justify-content:center;align-items:center;min-width:32px;width:32px;height:30px;min-height:30px;margin:0;padding:0;border:1px solid #a0a5c9;border-radius:3px!important;background:#7c82a846;box-shadow:inset 0 1px #ffffff3d;color:#fff;font:700 18px/1 Tahoma,Arial,sans-serif;cursor:pointer}
+.df-desktop[data-style=house] #sectionWindow .section-window-head #sectionWindowClose{background:#a75d64;border-color:#dbb4bc}
+.df-desktop #sectionWindow .section-window-head .findRoom :is(span,kbd){display:none}
+.df-desktop #sectionWindow #chat{padding:10px;overflow:hidden}
+.df-desktop #sectionWindow .msgr{min-height:0}
+.df-desktop #sectionWindowBody{flex:1;min-height:0}
+@media (min-width:801px) and (max-height:680px){.df-desktop #sectionNav.club-tools{top:12px;left:12px;grid-template-columns:repeat(3,104px);grid-template-rows:repeat(4,86px);gap:4px}}
+@media(max-width:800px){
+ html.df-desktop[data-style=house]{--desktop-bar:calc(65px + env(safe-area-inset-bottom))}
+ .df-desktop:not(.df-house-open) #residence .tower,.df-desktop:not(.df-house-open) #residence .yardSide,.df-desktop:not(.df-house-open) #residence .worldBirdFlock{visibility:hidden!important}
+ .df-desktop:not(.df-house-open) #residence .courtyardScene{background-size:auto 100%}
+ .df-desktop:not(.df-house-open) #residence .districtMotion{object-fit:cover;object-position:center bottom}
+ .df-desktop:not(.df-house-open) #homeDashboard:after{background:linear-gradient(180deg,#2c2d5a50,#39385c0d 62%,transparent 85%)}
+ .df-desktop #sectionNav.club-tools{inset:clamp(16px,5vh,48px) 0 auto;justify-content:center;grid-template-columns:repeat(3,minmax(78px,108px));grid-template-rows:repeat(4,minmax(74px,min(103px,12dvh)));grid-auto-flow:row;gap:9px 7px;padding:0 16px}
+ .df-desktop #sectionNav.club-tools :is(a,.desktop-shortcut){gap:6px;font-size:13px;padding:2px;max-height:103px}
+ .df-desktop #sectionNav.club-tools .club-pixel-icon{width:62px;height:62px}
+ .df-desktop #sectionNav a[data-notice]::after{content:attr(data-notice);position:absolute;padding:0 3px;border-radius:10px;font:700 11px/20px Tahoma,Arial,sans-serif}
+.df-desktop #sectionNav a:is([data-unread],[data-notice])::after{right:8px;top:3px}
+ .df-desktop[data-style=house] #mainNav{padding:7px max(7px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left));gap:4px}
+ .df-desktop[data-style=house] #mainNav .logo{min-height:44px;width:42px;padding:5px}
+ .df-desktop[data-style=house] #mainNav .logo .yardBrand{font-size:0;gap:0}.df-desktop[data-style=house] #mainNav .logo .club-pixel-icon{width:31px;height:31px}
+ .df-desktop #mainNav .nav-content{gap:4px}.df-desktop #mainNav .desktop-pins{gap:4px}
+ .df-desktop #mainNav :is(.desktop-pin,#neighbors,#quickRoom,#fx,#pushBell,#out){min-height:44px;width:39px;min-width:39px;padding:4px;max-height:none}
+ .df-desktop #mainNav .desktop-pin span,.df-desktop #mainNav #neighbors span,.df-desktop #mainNav #neighbors b,.df-desktop #mainNav #user{display:none!important}
+ .df-desktop #mainNav #neighbors{max-width:39px}
+ .df-desktop #mainNav .systemTray{gap:0}.df-desktop #mainNav .systemTray time{display:none}.df-desktop #mainNav #quickRoom{display:flex;width:34px;min-width:34px;height:44px}
+ .df-desktop #mainNav #accountNav{gap:3px}.df-desktop #mainNav #accountNav :is(#out,#pushBell){width:39px;min-width:39px;height:44px;min-height:44px}
+ .df-desktop[data-style=house] #sectionWindow{inset:0 0 var(--desktop-bar);height:auto;padding:0;background:#f4f3f8}
+ .df-desktop[data-style=house] #sectionWindow .section-window-card{width:100%;height:100%;border:0;border-radius:0!important;box-shadow:none}
+ .df-desktop[data-style=house] #sectionWindow .section-window-head{height:52px;min-height:52px;padding:4px 8px;gap:5px}
+ .df-desktop[data-style=house] #sectionWindowTitle{font-size:20px}
+ .df-desktop[data-style=house] #sectionWindow .section-window-head :is(.desktop-window-button,#sectionWindowClose,.findRoom){width:42px;min-width:42px;min-height:41px;height:41px}
+ .df-desktop[data-style=house] #sectionWindow .section-window-head #desktopMaximize{display:none}
+ .df-desktop[data-style=house] #sectionWindow #chat{padding:6px}
+ .df-desktop.app-keyboard[data-style=house] #sectionWindow{top:var(--chat-top,0px);bottom:auto;height:var(--app-visible-height,100dvh)}
+ .df-desktop.app-keyboard #mainNav{visibility:hidden;pointer-events:none}
+}
+@media(max-width:360px){.df-desktop #sectionNav.club-tools{gap:6px;top:20px;grid-template-rows:repeat(4,minmax(67px,min(94px,12dvh)))}.df-desktop #sectionNav.club-tools .club-pixel-icon{width:54px;height:54px}.df-desktop #sectionNav.club-tools :is(a,.desktop-shortcut){font-size:12px}.df-desktop #mainNav #neighbors{display:none}.df-desktop #mainNav .desktop-pin{width:36px;min-width:36px}.df-desktop #mainNav .desktop-pins:has(.desktop-resume:not([hidden])) [data-desktop-pin="gallery"]{display:none}}
+@media(max-height:520px) and (max-width:800px){.df-desktop #sectionNav.club-tools{inset:8px 0 auto;grid-template-columns:repeat(6,minmax(40px,90px));grid-template-rows:repeat(2,74px);gap:4px;padding:0 8px}.df-desktop #sectionNav.club-tools .club-pixel-icon{width:40px;height:40px}.df-desktop #sectionNav.club-tools :is(a,.desktop-shortcut){font-size:11px;gap:2px}}
+@media(prefers-reduced-motion:reduce){.df-desktop #sectionNav.club-tools :is(a,.desktop-shortcut){transition:none}}
+/* The old intercom was positioned over the courtyard. After moving it into
+   the taskbar it must participate in normal flex layout; hidden task buttons
+   must not reserve a phantom slot. */
+.df-desktop #mainNav #neighbors{position:static;inset:auto;z-index:auto;flex:none}
+.df-desktop #mainNav :is(.desktop-pin,#neighbors,#quickRoom,#fx,#pushBell,#out)[hidden]{display:none!important}
+.df-desktop #mainNav .desktop-pin{flex:none}
+@media(max-width:360px){.df-desktop #mainNav #neighbors{display:none!important}}

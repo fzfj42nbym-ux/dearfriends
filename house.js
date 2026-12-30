@@ -180,6 +180,7 @@ tenants.forEach((id,i)=>{CHARS[id]=()=>pixelFigure(i)});
    who.textContent='';
    aim()
  }
+  window.dfHouseOverview=()=>zoom(0);
   // Toolbar artwork and a local clock, active only in the house theme.
  const addIcon=(el,id)=>{
    if(el)el.insertAdjacentHTML('afterbegin',clubIcon(id));

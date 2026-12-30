@@ -77,14 +77,9 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
   const links=page.locator('#sectionNav a[href^="#"]');
   assert.equal(await links.count(),10);assert.equal(await page.locator('.lift,[data-level],#sticker-studio,#whole,#closer,#exterior').count(),0);
   assert.equal(await page.locator('#club-room,#clubRoomFrame,[href="#club-room"]').count(),0);
-  assert.equal(await page.locator('#sectionNav > a:visible').count(),5);
-  await page.click('#clubStart');
-  assert.equal(await page.locator('#clubStartPanel a:visible').count(),5);
-  await page.keyboard.press('Escape');
-  assert.equal(await page.isVisible('#clubStartPanel'),false);
-  assert.equal(await page.locator('#clubStart').evaluate(el=>document.activeElement===el),true);
+  assert.equal(await page.locator('#sectionNav > a:visible').count(),10);
+  assert.equal(await page.locator('#sectionNav .desktop-shortcut:visible').count(),2);
   for(const link of await links.all()){
-   if(!await link.isVisible())await page.click('#clubStart');
    const section=(await link.getAttribute('href')).slice(1);
    await link.click();
    assert.equal(await page.evaluate(()=>appNavigation.active),section);
@@ -113,16 +108,17 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  console.log('PASS 18 labelled doors and decorative animals; original room colors retained');
  assert.equal(await page.locator('#who').textContent(),'');
  assert.equal(await page.locator('#who').isVisible(),false);
- const bounds=await page.evaluate(()=>({body:document.querySelector('.buildingBody').getBoundingClientRect().bottom,bar:document.querySelector('.buildingBar').getBoundingClientRect().top,dock:document.querySelector('#sectionNav').getBoundingClientRect().top,end:document.querySelector('.buildingBar').getBoundingClientRect().bottom}));
+ await page.click('#desktopHouse');
+ const bounds=await page.evaluate(()=>({body:document.querySelector('.buildingBody').getBoundingClientRect().bottom,bar:document.querySelector('.buildingBar').getBoundingClientRect().top,dock:document.querySelector('#mainNav').getBoundingClientRect().top,end:document.querySelector('.buildingBar').getBoundingClientRect().bottom}));
  assert(bounds.bar>=bounds.body-1&&bounds.end<=bounds.dock+1);
  await page.click('[data-apt="13"]');assert.equal(await page.locator('#residence').evaluate(el=>el.classList.contains('overview')),false);
  await page.click('#mainNav .logo');assert.equal(await page.locator('#residence').evaluate(el=>el.classList.contains('overview')),true);
  const counter=await page.evaluate(()=>({parent:document.querySelector('#neighbors').parentElement.className,left:document.querySelector('#neighbors').getBoundingClientRect().left,bar:document.querySelector('.buildingBar').getBoundingClientRect().left}));
- assert.equal(counter.parent,'buildingBar');assert(counter.left-counter.bar<16);
+ assert.equal(counter.parent,'nav-content');assert(counter.left>=0);
  await page.click('#neighbors');assert.equal(await page.locator('#doorphone').evaluate(el=>el.open),true);await page.click('#doorphone header button');
  console.log('PASS status bar, icon-only signout, home reset and presence button');
  page.setDefaultTimeout(2800);
- const click=async s=>{const target=page.locator(s).first();if(s.startsWith('[href=')&&!await target.isVisible())await page.click('#clubStart');return target.click()},close=()=>click('#sectionWindowClose');
+ const click=async s=>{const target=page.locator(s).first();if(s.startsWith('[href=')&&!await target.isVisible())await page.click('#mainNav .logo');return target.click()},close=()=>click('#sectionWindowClose');
  await click('[href="#chat"]');
  await page.evaluate(async()=>{
   tables.chat=Array.from({length:50},(_,i)=>({id:i,name:'Миша',text:'Сообщение '+i,ts:Date.now()-i}));
@@ -184,7 +180,7 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  await page.keyboard.press('Escape');
  assert.equal(await page.evaluate(()=>document.activeElement===document.querySelectorAll('.gal-shot')[1]),true);
  await close();
- await click('[data-apt="13"]');await click('#visit');
+ await click('#desktopHouse');await click('[data-apt="13"]');await click('#visit');
  assert.equal(await page.locator('#homeVisit .dmResident').count(),1);
  await click('#homeVisit .dmResident');await page.waitForTimeout(200);
  assert.equal(await page.evaluate(()=>msgr.active),'abc');await close();

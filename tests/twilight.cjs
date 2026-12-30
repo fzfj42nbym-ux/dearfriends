@@ -9,6 +9,7 @@ module.exports=async page=>{
  assert.equal(await page.textContent('.fundRing span'),'5%');
  await page.click('#sectionWindowClose');
  // The camera must never scroll the foundation independently of the yard.
+ await page.click('#desktopHouse');
  await page.click('.enter');
  const offsets=await page.evaluate(()=>{
   const well=document.querySelector('.well');
@@ -22,7 +23,7 @@ module.exports=async page=>{
  assert.equal(offsets.atTop[0]-offsets.atBottom[0],offsets.atTop[2]-offsets.atBottom[2]);
  assert.equal(offsets.atTop[1]-offsets.atBottom[1],offsets.atTop[2]-offsets.atBottom[2]);
  await page.click('#mainNav .logo');
- await page.click('#tourStart');
+ await page.click('#desktopWalk');
  await page.waitForTimeout(1400);
  assert.equal(await page.locator('.walkFocus').count(),0,'no automatic movement with reduce');
  await page.keyboard.press('ArrowUp');
@@ -30,7 +31,7 @@ module.exports=async page=>{
  await page.keyboard.press('Escape');
  await page.waitForSelector('#floorWalk',{state:'hidden'});
  await page.emulateMedia({reducedMotion:'no-preference'});
- await page.click('#tourStart');
+ await page.click('#desktopWalk');
  await page.waitForSelector('.walkFocus[data-apt="1"]');
  await page.waitForFunction(()=>document.querySelector('.tower').getBoundingClientRect().width>1000);
  await page.click('.walkControls button:nth-child(2)');
@@ -85,9 +86,10 @@ module.exports=async page=>{
  assert.equal(await page.evaluate(()=>document.querySelector('.courtyardScene').style.transform),'');
  await page.keyboard.press('Control+k');await page.fill('.searchLine input','галерея');
  await page.keyboard.press('Enter');await page.waitForSelector('#gallery:not([hidden])');
- await page.click('.railLink[data-room="events"]');
+ await page.keyboard.press('Control+k');await page.fill('.searchLine input','события');
+ await page.keyboard.press('Enter');
  assert.equal(await page.getAttribute('#sectionWindowBody','data-open-section'),'events');
  assert.equal(await page.locator('.districtCard').count(),0,'no duplicate section banners');
  await page.click('#sectionWindowClose');
- console.log('PASS launcher, fund, reduced motion, Anime.js camera, 11 apartments, desktop rail, exit');
+ console.log('PASS launcher, fund, reduced motion, Anime.js camera, 11 apartments, desktop shortcuts, exit');
 };

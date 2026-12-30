@@ -10,6 +10,8 @@
  }
  window.houseSignal=(id,rows)=>{
    const b=buttons[id];b.hidden=!rows.length;
+   const link=document.querySelector('#sectionNav a[href="#'+id+'"]');
+   if(link){if(rows.length){link.dataset.notice=rows.length>99?'99+':String(rows.length);link.setAttribute('aria-label',(link.title||id)+', '+rows.length)}else{delete link.dataset.notice;link.setAttribute('aria-label',link.title||id)}}
    if(!rows.length)return;
    b.title=id==='events'?rows[0].title:'Нужна помощь';
    b.querySelector('span').textContent=id==='events'?new Date(rows[0].date+'T12:00:00').toLocaleDateString('ru',{day:'numeric',month:'short'}):'Помощь · '+rows.length;

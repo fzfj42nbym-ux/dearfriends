@@ -52,7 +52,7 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  const scenes=[{n:18,file:'room-vitya-v9.webp',label:'Витя'},{n:15,file:'room-vlad-alice-v9.webp',label:'Влад'},{n:13,file:'room-misha-diana-v10.webp',label:'Миша'},{n:12,file:'room-lena-v9.webp',label:'Лена'},{n:1,file:'room-tubas-v9.webp',label:'Тубас'}];
  for(const scene of scenes){
   assert.equal(await page.locator('[data-apt="'+scene.n+'"] canvas').getAttribute('data-room-art'),scene.file);
-  await page.evaluate(n=>{document.querySelector('#mainNav .logo').click();document.querySelector('[data-apt="'+n+'"]').click();document.querySelector('#visit').click()},scene.n);
+  await page.evaluate(n=>{document.querySelector('#mainNav .logo').click();document.querySelector('#desktopHouse').click();document.querySelector('[data-apt="'+n+'"]').click();document.querySelector('#visit').click()},scene.n);
   await page.waitForFunction(file=>document.querySelector('#homeVisit canvas')?.dataset.roomArt===file&&document.querySelector('#homeVisit canvas')?.dataset.painted==='yes',scene.file);
   assert.match(await page.locator('#homeVisit .roomStatus').innerText(),new RegExp(scene.label));
   if(scene.n===13){assert.match(await page.locator('#homeVisit .roomStatus').innerText(),/Диана/);assert.doesNotMatch(await page.locator('#homeVisit .roomStatus').innerText(),/Вяжет|Работает за компьютером/)}
@@ -73,7 +73,7 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
 
  // The original help indicator remains, without a duplicate waving resident.
  await page.evaluate(async()=>{
-  document.querySelector('#mainNav .logo').click();
+  document.querySelector('#mainNav .logo').click();document.querySelector('#desktopHouse').click();
   tables.help=[{id:501,title:'Нужна помощь',text:'Тестовая просьба',by:'b@example.invalid',ts:new Date().toISOString()}];await loadHelp()
  });
  assert.equal(await page.locator('.help-wave,.wave-palm,.help-wave-visit').count(),0);
@@ -112,7 +112,7 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  const darkFacade=await page.locator('.shell').evaluate(c=>c.toDataURL());
  const darkElevation=await page.locator('.elevation').evaluate(c=>c.toDataURL());
  assert.match(await flat.locator('canvas').evaluate(el=>getComputedStyle(el).filter),/brightness\(0.34\)/);
- await page.evaluate(()=>{document.querySelector('#mainNav .logo').click();document.querySelector('[data-apt="13"]').click();document.querySelector('#visit').click()});
+ await page.evaluate(()=>{document.querySelector('#mainNav .logo').click();document.querySelector('#desktopHouse').click();document.querySelector('[data-apt="13"]').click();document.querySelector('#visit').click()});
  await page.waitForFunction(()=>document.querySelector('#homeVisit canvas')?.dataset.painted==='yes');
  assert.equal(await page.locator('#homeVisit').evaluate(el=>el.classList.contains('room-lights-off')),true);
  if(process.env.ERA_SCREENSHOTS)await page.screenshot({path:process.env.ERA_SCREENSHOTS+'/room-dark.png'});
@@ -131,25 +131,25 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  await page.locator('#homeVisit .leaveRoom').click();
  console.log('PASS both residents offline: dark room; one online: lights on, no backend changes');
  // Click the illustrated offline resident, not the apartment door.
- await page.evaluate(()=>{mockHousePresence(['a@example.invalid']);document.querySelector('#mainNav .logo').click()});
+ await page.evaluate(()=>{mockHousePresence(['a@example.invalid']);document.querySelector('#mainNav .logo').click();document.querySelector('#desktopHouse').click()});
  await page.locator('.resident[data-person="3"]').click();
  await page.waitForFunction(()=>appNavigation.active==='chat'&&msgr.active==='abc');
  assert.match(await page.locator('#convTitle').innerText(),/Диана/);
  assert(await page.evaluate(()=>tables.conversation_members.some(r=>r.email==='b@example.invalid')));
- await page.locator('#sectionWindowClose').click();
+ await page.locator('#sectionWindowClose').click();await page.locator('#mainNav .logo').click();
  await page.locator('#sectionNav [href="#chat"]').click();
  assert.equal(await page.evaluate(()=>msgr.active),null);assert.equal(await page.locator('#convList .mv.on').count(),0);
  assert.equal(await page.locator('#chat-list-placeholder,.chat-list-placeholder').isVisible(),true);
  await page.locator('[data-cid="all"]').click();await page.waitForFunction(()=>msgr.active==='all');
  await page.locator('#sectionWindowClose').click();
- await page.evaluate(()=>{document.querySelector('#mainNav .logo').click();document.querySelector('[data-apt="13"]').click();document.querySelector('#visit').click()});
+ await page.evaluate(()=>{document.querySelector('#mainNav .logo').click();document.querySelector('#desktopHouse').click();document.querySelector('[data-apt="13"]').click();document.querySelector('#visit').click()});
  await page.locator('#homeVisit [data-character="diana"]').click();
  await page.waitForFunction(()=>appNavigation.active==='chat'&&msgr.active==='abc');
  await page.locator('#sectionWindowClose').click();
  console.log('PASS click offline character from house and room, chat opens list, explicit global selection');
 
 
- await page.setViewportSize({width:390,height:844});await page.evaluate(()=>document.querySelector('#mainNav .logo').click());
+ await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{document.querySelector('#mainNav .logo').click();document.querySelector('#desktopHouse').click()});
  await page.waitForTimeout(300);
  assert.equal(await page.locator('.frontDoor').count(),18);assert.equal(await page.locator('.flat').count(),18);
  assert.equal(await page.locator('.yardAnimal').count(),2);assert.equal(await page.locator('.worldBirdFlock').count(),1);assert.equal(await page.locator('.roofSteam').count(),1);
@@ -204,7 +204,7 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  await page.locator('#fx').click();
  await page.waitForFunction(()=>yardSources.started===1);
  assert.equal(await page.locator('#fx').getAttribute('aria-pressed'),'true');
- await page.locator('#sectionNav [href="#chat"]').click();
+ await page.locator('#mainNav .logo').click();await page.locator('#sectionNav [href="#chat"]').click();
  await page.waitForFunction(()=>yardSources.stopped===1);
  await page.locator('#sectionWindowClose').click();
  await page.waitForFunction(()=>yardSources.started===2);
@@ -212,7 +212,7 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  assert.equal(await page.locator('#fx').getAttribute('aria-pressed'),'false');
  console.log('PASS courtyard audio opt-in, stops in chat, resumes on home, mutes correctly');
 
- await page.evaluate(()=>{document.querySelector('[data-apt="13"]').click();document.querySelector('#visit').click()});
+ await page.evaluate(()=>{document.querySelector('#desktopHouse').click();document.querySelector('[data-apt="13"]').click();document.querySelector('#visit').click()});
  await page.waitForFunction(()=>document.querySelector('#homeVisit canvas')?.dataset.painted==='yes');
  if(process.env.ERA_SCREENSHOTS)await page.screenshot({path:process.env.ERA_SCREENSHOTS+'/room-mobile.png'});
  assert.deepEqual(errors,[]);console.log('PASS 18 rooms, five new scenes, activities, 17 portrait assets, desktop/mobile');

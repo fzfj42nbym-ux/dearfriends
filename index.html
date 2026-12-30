@@ -731,7 +731,7 @@ html.fx .hero h1 .grad{background:none;animation:none}
 html.fx .hero h1 .grad .ltr{background:linear-gradient(90deg,var(--a),var(--b),var(--c));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 6s linear infinite}
 </style>
 <link rel="stylesheet" href="house.css?v=13"><link rel="stylesheet" href="polish.css?v=15"><link rel="stylesheet" href="retro-ux.css?v=15"><link rel="stylesheet" href="chat-v6.css?v=5">
-<link rel="stylesheet" href="chat-tools.css?v=1"><link rel="stylesheet" href="club-plans.css?v=1"><link rel="stylesheet" href="club-polish.css?v=1"><link rel="stylesheet" href="activity.css?v=1"><link rel="stylesheet" href="twilight.css?v=4">
+<link rel="stylesheet" href="chat-tools.css?v=1"><link rel="stylesheet" href="club-plans.css?v=1"><link rel="stylesheet" href="club-polish.css?v=1"><link rel="stylesheet" href="activity.css?v=1"><link rel="stylesheet" href="twilight.css?v=4"><link rel="stylesheet" href="desktop-shell.css?v=1">
 <meta name="referrer" content="no-referrer">
 </head>
 <body>
@@ -921,7 +921,7 @@ function setCurrentSection(id){
 }
 function syncOverlayBackground(){
   const blocked=!$('#sectionWindow').hidden||!$('#gate').hidden;
-  $('#homeDashboard').inert=blocked;$('#mainNav').inert=blocked;
+  $('#homeDashboard').inert=blocked;$('#mainNav').inert=document.documentElement.classList.contains('df-desktop')?!$('#gate').hidden:blocked;
 }
 function usableFocus(node){return node&&node.isConnected&&!node.closest('[hidden],[inert]')&&node.getClientRects().length}
 function restoreSectionFocus(trigger){requestAnimationFrame(()=>{const replacement=trigger?.dataset?.homeLibraryKind?[...document.querySelectorAll('[data-home-library-kind]')].find(button=>button.dataset.homeLibraryKind===trigger.dataset.homeLibraryKind):null;const fallback=usableFocus(replacement)?replacement:(trigger?.closest('#clubStartPanel')&&usableFocus($('#clubStart'))?$('#clubStart'):$('#mainNav .logo'));(usableFocus(trigger)?trigger:fallback).focus({preventScroll:true})})}
@@ -936,7 +936,7 @@ function openSection(id,trigger=null,{history:writeHistory=true}={}){
   if(trigger&&!trigger.closest('#sectionWindow'))appNavigation.trigger=trigger;else if(!wasOpen)appNavigation.trigger=trigger||document.activeElement;
   appSections.forEach(node=>node.hidden=node!==section);
   body.dataset.openSection=id;$('#sectionWindowTitle').innerHTML=window.dfIcon(id)+'<span>'+esc(sectionMeta[id][1])+'</span>';
-  $('#sectionWindow').hidden=false;setCurrentSection(id);syncOverlayBackground();
+  $('#sectionWindow').hidden=false;setCurrentSection(id);syncOverlayBackground();if(document.documentElement.classList.contains('df-desktop'))$('#sectionWindowTitle').focus({preventScroll:true});
   // Вложенный lazy-iframe может не начать загрузку после показа скрытого окна.
   body.scrollTop=appNavigation.scroll.get(id)||0;
   if(id==='chat')updateComposer();
@@ -947,9 +947,9 @@ function openSection(id,trigger=null,{history:writeHistory=true}={}){
     history.pushState({dfWindow:true,dfWindowDepth:depth+1},'','#'+id);
   }
 }
-function closeSection({history:writeHistory=true,focus=true}={}){
+function closeSection({history:writeHistory=true,focus=true,preserveConversation=false}={}){
   const opened=!$('#sectionWindow').hidden,previous=appNavigation.active;
-  if(previous==='chat')showConversationList()
+  if(previous==='chat'&&!preserveConversation)showConversationList()
   if(previous)appNavigation.scroll.set(previous,$('#sectionWindowBody').scrollTop);
   document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
   $('#pickDm').classList.remove('on');$('#pickGrp').classList.remove('on');
@@ -963,7 +963,7 @@ function closeSection({history:writeHistory=true,focus=true}={}){
 }
 function measureNav(){
   const root=document.documentElement;root.style.setProperty('--nav-height',Math.ceil($('#mainNav').getBoundingClientRect().height)+'px');
-  root.style.setProperty('--app-nav-height',matchMedia('(max-width:800px)').matches?Math.ceil($('#sectionNav').getBoundingClientRect().height)+'px':'0px');
+  root.style.setProperty('--app-nav-height',matchMedia('(max-width:800px)').matches?Math.ceil((root.classList.contains('df-desktop')?$('#mainNav'):$('#sectionNav')).getBoundingClientRect().height)+'px':'0px');
 }
 function syncAppKeyboard(){
   const viewport=window.visualViewport,height=viewport?viewport.height:innerHeight,focused=document.activeElement;
@@ -1015,7 +1015,7 @@ document.addEventListener('keydown',event=>{
     if(!$('#sectionWindow').hidden){event.preventDefault();event.stopImmediatePropagation();closeSection();return}
   }
   if(event.key!=='Tab'||native||photo)return;
-  const scope=picker||(!$('#sectionWindow').hidden?$('#sectionWindow'):null);if(!scope)return;
+  const scope=picker||(!$('#sectionWindow').hidden&&!document.documentElement.classList.contains('df-desktop')?$('#sectionWindow'):null);if(!scope)return;
   const targets=[...scope.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(node=>!node.disabled&&!node.closest('[hidden]')&&node.getClientRects().length);
   if(!targets.length)return;const first=targets[0],last=targets[targets.length-1];
   if(event.shiftKey&&(document.activeElement===first||!scope.contains(document.activeElement))){event.preventDefault();last.focus()}
@@ -2371,15 +2371,16 @@ new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.classList&&n.
 <script src="chat-audio.js?v=2"></script>
 <script src="chat-upload.js?v=1"></script>
 <script src="courtyard-audio.js?v=1"></script>
-<script src="house.js?v=dusk2"></script>
+<script src="house.js?v=desktop1"></script>
 <script src="club-nav.js?v=retro-ux1"></script>
 <script src="wishes.js?v=house3"></script>
-<script src="signals.js?v=retro-ux1"></script>
+<script src="signals.js?v=desktop1"></script>
 <script src="living.js?v=dusk2"></script>
 <script src="chat-tools.js?v=1"></script><script src="club-plans.js?v=2"></script>
 <script src="activity.js?v=1"></script>
 <script src="assets/vendor/house-fx.js" defer></script>
 <script src="twilight.js?v=2"></script>
 <script src="walk.js?v=3"></script>
+<script src="desktop-shell.js?v=1"></script>
 <script>boot()</script></body>
 </html>

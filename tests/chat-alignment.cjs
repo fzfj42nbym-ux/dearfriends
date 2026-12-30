@@ -112,7 +112,7 @@ const {chromium,webkit}=require('playwright-core'),assert=require('node:assert/s
  assert.equal(await page.locator('#chatMediaDialog').isVisible(),false);
 
  await page.locator('#sectionWindowClose').click();
- await page.evaluate(()=>{document.querySelector('#mainNav .logo').click();document.querySelector('[data-apt="13"]').click();document.querySelector('#visit').click()});
+ await page.evaluate(()=>{document.querySelector('#mainNav .logo').click();document.querySelector('#desktopHouse').click();document.querySelector('[data-apt="13"]').click();document.querySelector('#visit').click()});
  await page.waitForFunction(()=>document.querySelector('#homeVisit canvas')?.dataset.painted==='yes');
  const room=page.locator('#homeVisit .roomStatus');
  assert.match(await room.innerText(),/Миша/);assert.match(await room.innerText(),/Диана/);
